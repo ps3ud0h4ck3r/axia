@@ -23,12 +23,13 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
 <style>.hd{padding-bottom:14px;max-width:1240px;margin:auto}.hd h1{font-size:clamp(36px,6vw,52px);letter-spacing:-.01em}.hd p{margin:12px 0 0;max-width:66ch;color:var(--mute)}.hd em{font-family:"STIX Two Text",serif;color:var(--ink)}</style>
 <header class="band hd">
   <h1>Axia</h1>
-  <p><em>Axia septemaequatio</em>, an organism made of sixteen equations: seven build its body, five give it a language, four let it move without legs. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing on the plate is drawn by hand: every organ, word and motion is computed live from its own law.</p>
+  <p><em>Axia septemaequatio</em>, an organism made of fifteen equations: seven build its body, five give it a language, three let it move without legs. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing on the plate is drawn by hand: every organ, word and motion is computed live from its own law.</p>
 </header>
 
 <style>.fig{position:relative;height:min(84vh,860px);min-height:540px;background:radial-gradient(ellipse at 40% 55%,#120b2a,#05060d 70%)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px) 0;max-width:1240px;margin:auto}.ctl small{color:var(--mute);font-size:13px;flex:1 1 260px}</style>
-<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas></section>
+<style>.vw{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}.vw button{min-width:44px;padding:0 14px;background:rgba(5,6,13,.78);backdrop-filter:blur(6px);font-weight:600}.vw button[aria-pressed=true]{background:var(--cy);color:#04121a;border-color:var(--cy)}</style>
+<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas><div class="vw"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button">Reset</button></div></section>
 <style>.talk{max-width:1240px;margin:auto;padding:16px max(5vw,16px) 0}
 .talk form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.talk label.t{flex:1 1 100%;font:600 15px Syne,sans-serif}
 .talk input[type=text]{flex:1 1 260px;font:16px "IBM Plex Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
@@ -39,7 +40,7 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
 #scr{position:relative;display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;min-height:24px}
 .tile{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;border:1px solid rgba(111,243,255,.28);background:rgba(5,6,13,.6);transition:transform .2s,background .2s}
 .tile.in{border-color:rgba(255,207,107,.45)}.tile.on{background:rgba(111,243,255,.16);transform:translateY(-3px)}.tile canvas{width:56px;height:56px}.tile span{font-size:12px;color:var(--mute);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
-<div class="ctl"><button id="bp" type="button">Pause</button><button id="bf" type="button">Fold into 4D</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button><small>Tap anywhere in its space: it warps toward the point and the touch ripples through its wave field. Species and morphology are invented; the mathematics is real.</small></div>
+<div class="ctl"><button id="bp" type="button">Pause</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button><small>Tap anywhere: it warps toward the point. Turn on 360° and drag to orbit around it. Zoom with + and −, a pinch, or Ctrl + scroll; when zoomed in, drag to look around. Species and morphology are invented; the mathematics is real.</small></div>
 <div class="talk">
   <form id="tf"><label class="t" for="tx">Speak to Axia</label><input id="tx" type="text" maxlength="160" autocomplete="off" placeholder="Type anything, in any language" value="Hello Axia, what are you?"><button id="bs" type="submit">Make it speak</button></form>
   <div class="opts"><label>Mood r <input id="mr" type="range" min="2.8" max="4" step="0.01" value="3.2"> <output id="mo">3.20 rhythmic</output></label><label><input id="tr" type="checkbox"> Translate aloud after it speaks</label></div>
@@ -117,7 +118,7 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
 
 <section class="band an">
   <h2>Motion: how Axia moves without legs</h2>
-  <p>Axia does not walk through space. It edits space, flows as a wave, and steps out of three dimensions altogether.</p>
+  <p>Axia does not walk through space. It edits space, flows as a wave, and when it has nowhere to be, it simply falls.</p>
   <div class="grid">
     <article class="card" style="--c:#c9b8ff"><b><i>·</i>Warp<span>Travel</span></b>
       <div class="eq">ds² = −c²dt² + (dx − v<sub>s</sub> f(r<sub>s</sub>) dt)² + dy² + dz²</div>
@@ -127,10 +128,6 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
       <div class="eq">u<sub>t</sub> + 6u u<sub>x</sub> + u<sub>xxx</sub> = 0</div>
       <p>The Korteweg–de Vries equation and its exact solution u = (c/2) sech²(√c/2 (x − ct)): a wave that travels without ever spreading out.</p>
       <p class="k">A soliton swells along the body from tail to brain whenever Axia warps, and a slower one runs through it at rest, like breath.</p></article>
-    <article class="card" style="--c:#e9e6f5"><b><i>·</i>Fold<span>Dimension jump</span></b>
-      <div class="eq">x′ = x cos θ − w sin θ</div>
-      <p>A rotation in the x–w plane, through the fourth spatial dimension where its Calabi–Yau soul already lives.</p>
-      <p class="k">Think of a coin turning edge-on to you: it thins to a line and seems to vanish, though it is all still there. Axia's body is a 3D slice of a 4D being, and as θ turns to 90° the slice turns edge-on to our space. Fully in w, it moves, then turns back and reappears elsewhere without crossing the space between. A diagram and captions on the plate walk through each stage. The soul never thins, because it was never fully here.</p></article>
     <article class="card" style="--c:#a0dcff"><b><i>·</i>Drift<span>At rest</span></b>
       <div class="eq">d²xᵘ/dτ² + Γᵘ<sub>αβ</sub> (dxᵅ/dτ)(dxᵝ/dτ) = 0</div>
       <p>The geodesic equation. Left alone, Axia does nothing at all: it simply falls freely through curved spacetime, in the weak-field limit an orbit around the centre of its world.</p>
@@ -146,8 +143,9 @@ const TAU=Math.PI*2,gs=x=>Math.exp(-x*x);
 let W=0,H=0,M=1,portrait=false,showL=true,paused=false,T=0,step=0,frame=0;
 let speakUntil=0,speakAmp=1,nextSpeak=2.5,heartFlash=0,brainFlash=0;
 const L={};
-/* motion state: position in units of M, geodesic velocity, warp, 4D fold, solitons */
-const Pm={x:.06,y:0},Vm={x:0,y:.0095};let warpS=null,vs=0,wdir={x:1,y:0},fold=null,theta=0,vis=1,nextFold=40,mode='geodesic drift';
+/* motion state: position in units of M, geodesic velocity, warp, solitons. camera: yaw, pitch, zoom, pan */
+const Pm={x:.06,y:0},Vm={x:0,y:.0095};let warpS=null,vs=0,wdir={x:1,y:0},mode='geodesic drift';
+let yaw=0,pitch=0,Zc=1,Ox=0,Oy=0,v360=false,MZ=1,Rc={x:0,y:0},cy_=1,sy_=0,cp_=1,sp_=0,dragging=false,k360=0;
 const sols=[{t0:-1,c:4,x0:-4}];let nextSol=12;
 const bounds=()=>portrait?{x:.08,y:.12}:{x:.18,y:.1};
 
@@ -169,30 +167,35 @@ const vert=[];for(let n=1;n<=NV;n++)vert.push({n,p:isP(n),u:vuf(n)});
 const tail=[];for(let n=NV+1;n<=420;n++)tail.push({n,p:isP(n),u:vuf(n)});
 
 /* ---- geometry ---- */
-function S(u){const br=M*.012*Math.sin(T*.6+u*5),ox=Pm.x*M,oy=Pm.y*M;
-  if(portrait)return{x:W*(.12+.66*u+.07*Math.sin(5*u))+ox,y:H*(.86-.62*u)+br+oy};
-  return{x:W*(.06+.72*u)+ox,y:H*(.7-.38*u+.07*Math.sin(6*u))+br+oy};}
+function S3(u){const br=M*.012*Math.sin(T*.6+u*5),ox=Pm.x*M,oy=Pm.y*M,z=M*(.16*Math.sin(Math.PI*u*1.3+.4)-.06);
+  if(portrait)return{x:W*(.12+.66*u+.07*Math.sin(5*u))+ox,y:H*(.86-.62*u)+br+oy,z};
+  return{x:W*(.06+.72*u)+ox,y:H*(.7-.38*u+.07*Math.sin(6*u))+br+oy,z};}
+/* camera: yaw about the vertical axis, pitch about the horizontal, perspective, then zoom and pan */
+function proj(x,y,z){const dx=x-Rc.x,dy=y-Rc.y,x1=dx*cy_+z*sy_,z1=-dx*sy_+z*cy_,y2=dy*cp_-z1*sp_,z2=dy*sp_+z1*cp_,F=2.4*M,s=F/(F-z2);
+  const fk=1-.24*k360,cx=Rc.x+(W*.5-Rc.x)*k360,cyy=Rc.y+(H*.48-Rc.y)*k360;return{x:(cx+x1*s*fk)*Zc+Ox,y:(cyy+y2*s*fk)*Zc+Oy,s:s*fk*Zc,z:z2};}
+function S(u){const p=S3(u);return proj(p.x,p.y,p.z);}
+function cam(){cy_=Math.cos(yaw);sy_=Math.sin(yaw);cp_=Math.cos(pitch);sp_=Math.sin(pitch);const a=S3(.55);Rc={x:a.x,y:a.y};MZ=M*Zc;}
 /* KdV one-soliton, u = (c/2) sech^2(sqrt(c)/2 (x - c t - x0)), with x = 20u along the body */
 const sech2=x=>{const c=Math.cosh(x);return 1/(c*c);};
 function solAt(u){let s=0;for(const q of sols){const t=T-q.t0;if(t<0)continue;s+=q.c/2*sech2(Math.sqrt(q.c)/2*(20*u-q.c*t-q.x0));}return s;}
-function fr(u){const a=S(u-.004),b=S(u+.004);let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;let nx=-ty,ny=tx;if(ny<0){nx=-nx;ny=-ny;}const p=S(u);return{x:p.x,y:p.y,tx,ty,nx,ny};}
+function fr(u){const a=S(u-.004),b=S(u+.004);let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;let nx=-ty,ny=tx;if(ny<0){nx=-nx;ny=-ny;}const p=S(u);return{x:p.x,y:p.y,tx,ty,nx,ny,s:p.s,z:p.z};}
 const wid=(u,sd)=>M*(.014+.06*Math.pow(Math.sin(Math.PI*Math.min(Math.max(u,0),1)),1.3)+.05*gs((u-.5)/.13)+.035*gs((u-.93)/.07))*(sd>0?1.25:.7)*(1+.07*Math.sin(T*1.3+u*9+sd))*(1+.1*solAt(u));
-function lay(){const f5=fr(.5),f1=fr(.985),f8=fr(.8),f3=fr(.33),rb=M*(portrait?.15:.13);
-  L.f5=f5;L.f3=f3;
-  L.B={x:f1.x+f1.tx*M*.07-f1.nx*M*.02,y:f1.y+f1.ty*M*.07-f1.ny*M*.02,r:rb,tx:f1.tx,ty:f1.ty,nx:f1.nx,ny:f1.ny};
-  const et=portrait?0:.5,en=portrait?1.5:1.6;L.E={x:L.B.x+f1.tx*rb*et+f1.nx*rb*en,y:L.B.y+f1.ty*rb*et+f1.ny*rb*en,r:M*(portrait?.06:.062)};
-  L.H={x:f5.x+f5.nx*M*.13,y:f5.y+f5.ny*M*.13,r:M*.1};
-  L.V={x:f8.x+f8.nx*M*.085,y:f8.y+f8.ny*M*.085,tx:f8.tx,ty:f8.ty,nx:f8.nx,ny:f8.ny};
-  L.S={x:f3.x-f3.nx*M*.29,y:f3.y-f3.ny*M*.29,r:M*.12};
-  L.A={x:L.B.x-f1.tx*rb*.95-f1.nx*rb*.55,y:L.B.y-f1.ty*rb*.95-f1.ny*rb*.55,r:M*.042};
-  L.C={x:f5.x,y:f5.y};}
+function fr3(u){const a=S3(u-.004),b=S3(u+.004);let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;let nx=-ty,ny=tx;if(ny<0){nx=-nx;ny=-ny;}const p=S3(u);return{x:p.x,y:p.y,z:p.z,tx,ty,nx,ny};}
+function Pt(f,t,n,dz,r){const q=proj(f.x+f.tx*t+f.nx*n,f.y+f.ty*t+f.ny*n,f.z+dz);q.r=r*q.s;q.dz=q.z-proj(f.x,f.y,f.z).z;q.tx=f.tx;q.ty=f.ty;q.nx=f.nx;q.ny=f.ny;return q;}
+function lay(){cam();const f5=fr3(.5),f1=fr3(.985),f8=fr3(.8),f3=fr3(.33),rb=M*(portrait?.15:.13),et=portrait?0:.5,en=portrait?1.5:1.6;
+  L.B=Pt(f1,M*.07,-M*.02,0,rb);
+  L.E=Pt(f1,M*.07+rb*et,-M*.02+rb*en,M*.08,M*(portrait?.06:.062));
+  L.H=Pt(f5,0,M*.13,M*.1,M*.1);
+  L.V=Pt(f8,0,M*.085,M*.05,M*.04);
+  L.S=Pt(f3,0,-M*.29,-M*.22,M*.12);
+  L.A=Pt(f1,M*.07-rb*.95,-M*.02-rb*.55,-M*.06,M*.042);
+  const c=S(.5);L.C={x:c.x,y:c.y,z:c.z};L.f5=fr(.5);L.f3=fr(.33);}
 
-/* ---- skin: gravitational lensing ---- */
 /* Alcubierre: radial shift proportional to the bubble's expansion theta = v_s (x_s/r) df/dr */
-function alc(x,y){if(vs<1e-4)return[x,y];const dx=x-L.C.x,dy=y-L.C.y,r=Math.hypot(dx,dy)+1e-3,R=M*.42,sg=6/R,
-  fp=sg/(2*Math.tanh(sg*R))*(sech2(sg*(r+R))-sech2(sg*(r-R))),th=vs*((dx*wdir.x+dy*wdir.y)/r)*fp,d=th*.03*M*M;return[x+dx/r*d,y+dy/r*d];}
-function lens(x,y){let dx=x-L.C.x,dy=y-L.C.y,b=Math.hypot(dx,dy)+1e-3,e=M*.1*vis,s=(b+Math.sqrt(b*b+4*e*e))/(2*b);x=L.C.x+dx*s;y=L.C.y+dy*s;
-  dx=x-L.H.x;dy=y-L.H.y;b=Math.hypot(dx,dy)+1e-3;e=M*.035*vis;s=(b+Math.sqrt(b*b+4*e*e))/(2*b);return[L.H.x+dx*s,L.H.y+dy*s];}
+function alc(x,y){if(vs<1e-4)return[x,y];const dx=x-L.C.x,dy=y-L.C.y,r=Math.hypot(dx,dy)+1e-3,R=MZ*.42,sg=6/R,
+  fp=sg/(2*Math.tanh(sg*R))*(sech2(sg*(r+R))-sech2(sg*(r-R))),th=vs*((dx*wdir.x+dy*wdir.y)/r)*fp,d=th*.03*MZ*MZ;return[x+dx/r*d,y+dy/r*d];}
+function lens(x,y){let dx=x-L.C.x,dy=y-L.C.y,b=Math.hypot(dx,dy)+1e-3,e=MZ*.1,s=(b+Math.sqrt(b*b+4*e*e))/(2*b);x=L.C.x+dx*s;y=L.C.y+dy*s;
+  dx=x-L.H.x;dy=y-L.H.y;b=Math.hypot(dx,dy)+1e-3;e=MZ*.035;s=(b+Math.sqrt(b*b+4*e*e))/(2*b);return[L.H.x+dx*s,L.H.y+dy*s];}
 
 /* ---- voice: wave equation ---- */
 let gw,gh,cs,u0,u1,u2,dmp,wc,wx,wimg;
@@ -216,15 +219,24 @@ function lstep(h){const a=lor(lz),b=lor(lz.map((v,i)=>v+a[i]*h/2)),c=lor(lz.map(
 /* ---- brain: Mandelbrot ---- */
 let MR=128,mc,mx,mimg;const pal=new Uint8ClampedArray(768);
 {const st=[[14,6,34],[90,40,190],[255,92,168],[255,207,107],[111,243,255],[60,30,140],[14,6,34]];for(let i=0;i<256;i++){const f=i/256*6,k=Math.floor(f),r=f-k;for(let c=0;c<3;c++)pal[i*3+c]=st[k][c]+(st[k+1][c]-st[k][c])*r;}}
-function initMandel(){MR=W<640?96:136;mc=document.createElement('canvas');mc.width=mc.height=MR;mx=mc.getContext('2d');mimg=mx.createImageData(MR,MR);}
-function renderMandel(){const zt=5.6*(1-Math.cos(T*.07)),f=Math.pow(.5,zt),sc=2.9*f,tx=-.743643887,ty=.131825904,cx=tx+(-.6-tx)*f,cy=ty-ty*f,mi=(80+zt*24)|0,d=mimg.data;
-  for(let j=0;j<MR;j++){const ci=cy+(j/MR-.5)*sc;for(let i=0;i<MR;i++){const cr=cx+(i/MR-.5)*sc;let x=0,y=0,x2=0,y2=0,n=0;
-    while(n<mi&&x2+y2<16){y=2*x*y+ci;x=x2-y2+cr;x2=x*x;y2=y*y;n++;}const q=(j*MR+i)*4;
-    if(n>=mi){d[q]=12;d[q+1]=5;d[q+2]=30;}else{const sm=n+1-Math.log(Math.log(x2+y2)*.5)/Math.LN2,p=(((sm*5+T*12)%256+256)%256|0)*3;d[q]=pal[p];d[q+1]=pal[p+1];d[q+2]=pal[p+2];}d[q+3]=255;}}
-  mx.putImageData(mimg,0,0);}
+let mf,mfx,mfimg,mcW=0,mcH=0,mcRect=null;const MF=80;
+function initMandel(){mf=document.createElement('canvas');mf.width=mf.height=MF;mfx=mf.getContext('2d');mfimg=mfx.createImageData(MF,MF);mc=document.createElement('canvas');mx=mc.getContext('2d');mcW=0;mcH=0;}
+function mfill(d,w,h,re0,im0,dre,dim,mi){for(let j=0;j<h;j++){const ci=im0+j*dim;for(let i=0;i<w;i++){const cr=re0+i*dre,q=(j*w+i)*4,xq=cr-.25,qq=xq*xq+ci*ci;let x=0,y=0,x2=0,y2=0,n=0;
+    if(qq*(qq+xq)<.25*ci*ci||(cr+1)*(cr+1)+ci*ci<.0625)n=mi;else while(n<mi&&x2+y2<16){y=2*x*y+ci;x=x2-y2+cr;x2=x*x;y2=y*y;n++;}
+    if(n>=mi){d[q]=12;d[q+1]=5;d[q+2]=30;}else{const sm=n+1-Math.log(Math.log(x2+y2)*.5)/Math.LN2,p=(((sm*5+T*12)%256+256)%256|0)*3;d[q]=pal[p];d[q+1]=pal[p+1];d[q+2]=pal[p+2];}d[q+3]=255;}}}
+function renderMandel(){const zt=5.6*(1-Math.cos(T*.07)),f=Math.pow(.5,zt),sc=2.9*f,tx=-.743643887,ty=.131825904,cx=tx+(-.6-tx)*f,cy=ty-ty*f;
+  mfill(mfimg.data,MF,MF,cx-sc/2,cy-sc/2,sc/MF,sc/MF,(80+zt*24)|0);mfx.putImageData(mfimg,0,0);
+  const b=L.B,size=b.r*2.3,bx=b.x-size/2,by=b.y-size/2,vx0=Math.max(bx,0),vy0=Math.max(by,0),vx1=Math.min(bx+size,W),vy1=Math.min(by+size,H);
+  if(vx1-vx0<2||vy1-vy0<2){mcRect=null;return;}
+  const cap=W<640?220:380,k=Math.min(.5,cap/Math.max(vx1-vx0,vy1-vy0)),w=Math.max(8,Math.ceil((vx1-vx0)*k)),h=Math.max(8,Math.ceil((vy1-vy0)*k));
+  if(w!==mcW||h!==mcH){mc.width=w;mc.height=h;mcW=w;mcH=h;mimg=mx.createImageData(w,h);}
+  const u=sc/size,dre=(vx1-vx0)/w*u,dim=(vy1-vy0)/h*u;
+  mfill(mimg.data,w,h,cx+(vx0-bx-size/2)*u+dre/2,cy+(vy0-by-size/2)*u+dim/2,dre,dim,(80+zt*24+Math.log2(Zc)*45)|0);
+  mx.putImageData(mimg,0,0);mcRect=[vx0,vy0,vx1-vx0,vy1-vy0];}
 
 /* ---- eye: Schrodinger superposition ---- */
-const ER=56,ec=document.createElement('canvas');ec.width=ec.height=ER;const ex=ec.getContext('2d'),eimg=ex.createImageData(ER,ER),prob=new Float32Array(ER*ER);
+let ER=56;const ec=document.createElement('canvas');ec.width=ec.height=ER;const ex=ec.getContext('2d');let eimg=ex.createImageData(ER,ER),prob=new Float32Array(ER*ER);
+function eyeRes(){const n=Math.max(56,Math.min(160,Math.round(L.E.r*1.1/8)*8));if(n!==ER){ER=n;ec.width=ec.height=n;eimg=ex.createImageData(n,n);prob=new Float32Array(n*n);}}
 const modes=[[1,1,.8,0],[2,1,.62,1.1],[1,3,.55,2.3],[3,2,.45,.4],[2,4,.36,3]];let best=[.5,.5];
 function renderEye(){let mxp=1e-9,bk=0;for(let j=0;j<ER;j++){const y=(j+.5)/ER;for(let i=0;i<ER;i++){const x=(i+.5)/ER;let R=0,I=0;
   for(const m of modes){const ph=-(m[0]*m[0]+m[1]*m[1])*.18*T+m[3],a=m[2]*Math.sin(m[0]*Math.PI*x)*Math.sin(m[1]*Math.PI*y);R+=a*Math.cos(ph);I+=a*Math.sin(ph);}
@@ -240,22 +252,25 @@ function initStars(){stars=[];const n=Math.min(700,Math.round(W*H/2400));for(let
   for(const[x,y,r,c]of[[.3,.35,.55,'rgba(110,60,200,.32)'],[.55,.7,.45,'rgba(255,92,168,.13)'],[.85,.3,.4,'rgba(40,140,190,.2)'],[.1,.8,.4,'rgba(80,40,160,.18)']]){const g=b.createRadialGradient(x*w,y*h,0,x*w,y*h,r*Math.max(w,h));g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=g;b.fillRect(0,0,w,h);}}
 
 /* ---- drawing ---- */
-function drawGrid(al,lw){const g=M/11,ox=(T*6)%g;ctx.lineWidth=lw;ctx.strokeStyle=`rgba(155,123,255,${al})`;ctx.beginPath();
-  for(let y=-g;y<=H+g;y+=g){let f=1;for(let x=-g;x<=W+g;x+=10){const p=warp(x+ox,y);f?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);f=0;}}
-  for(let x=-g;x<=W+g;x+=g){let f=1;for(let y=-g;y<=H+g;y+=10){const p=warp(x+ox,y);f?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);f=0;}}ctx.stroke();}
-function drawStars(){const e=M*.1*vis;for(const s of stars){const p=alc(...lens(s.x,s.y)),w=wd(p[0],p[1]),tw=s.b*(.75+.25*Math.sin(T*2+s.x));
+function zl(e){if(Zc<1.0001)return{Zl:1,fx:0,fy:0};return{Zl:Math.pow(Zc,e),fx:Ox/(1-Zc),fy:Oy/(1-Zc)};}
+function drawGrid(al,lw){const g=M/11,q=zl(.6),Zl=q.Zl,fx=q.fx,fy=q.fy,shx=((T*6+yaw*W*.3)%g+g)%g,shy=((pitch*H*.3)%g+g)%g,
+  x0=fx-fx/Zl,x1=fx+(W-fx)/Zl,y0=fy-fy/Zl,y1=fy+(H-fy)/Zl,st=10/Zl,mp=(x,y)=>warp(fx+(x-fx)*Zl,fy+(y-fy)*Zl);
+  ctx.lineWidth=lw;ctx.strokeStyle=`rgba(155,123,255,${al})`;ctx.beginPath();
+  for(let y=Math.floor(y0/g)*g-g;y<=y1+g;y+=g){let f=1;for(let x=x0-g;x<=x1+g;x+=st){const p=mp(x+shx,y+shy);f?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);f=0;}}
+  for(let x=Math.floor(x0/g)*g-g;x<=x1+g;x+=g){let f=1;for(let y=y0-g;y<=y1+g;y+=st){const p=mp(x+shx,y+shy);f?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]);f=0;}}ctx.stroke();}
+function drawStars(){const e=MZ*.1,q=zl(.3);for(const s of stars){let sx=((s.x+yaw*W*.15)%W+W)%W,sy=((s.y+pitch*H*.15)%H+H)%H;sx=q.fx+(sx-q.fx)*q.Zl;sy=q.fy+(sy-q.fy)*q.Zl;if(sx<-20||sy<-20||sx>W+20||sy>H+20)continue;const p=alc(...lens(sx,sy)),w=wd(p[0],p[1]),tw=s.b*(.75+.25*Math.sin(T*2+s.x));
     ctx.fillStyle=`rgba(236,233,247,${tw})`;ctx.fillRect(p[0]+w[0]-s.r/2,p[1]+w[1]-s.r/2,s.r,s.r);
-    const dx=s.x-L.C.x,dy=s.y-L.C.y,b=Math.hypot(dx,dy)+.01;if(b<e*4){const sm=(b-Math.sqrt(b*b+4*e*e))/(2*b),a=tw*Math.min(.8,e*e/(b*b)*.9);
+    const dx=sx-L.C.x,dy=sy-L.C.y,b=Math.hypot(dx,dy)+.01;if(b<e*4){const sm=(b-Math.sqrt(b*b+4*e*e))/(2*b),a=tw*Math.min(.8,e*e/(b*b)*.9);
       ctx.fillStyle=`rgba(200,190,255,${a})`;ctx.fillRect(L.C.x+dx*sm,L.C.y+dy*sm,s.r*.9,s.r*.9);}}}
 function drawWave(){const d=wimg.data,n=gw*gh;for(let k=0,q=0;k<n;k++,q+=4){const v=u1[k];if(v>0){d[q]=111;d[q+1]=243;d[q+2]=255;}else{d[q]=170;d[q+1]=120;d[q+2]=255;}d[q+3]=Math.min(1,Math.abs(v)*.6)*120;}
   wx.putImageData(wimg,0,0);ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(wc,-cs/2,-cs/2,gw*cs,gh*cs);ctx.restore();}
 function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
 
-function drawSoul(){const s=L.S,sc=s.r*.82,al=T*.21,ya=T*.13,pi=.55+.2*Math.sin(T*.07),n=5,st=9;
+function drawSoul(){const s=L.S,sc=s.r*.82,al=T*.21,ya=T*.13+yaw,pi=.55+.2*Math.sin(T*.07)+pitch,n=5,st=9;
   const ca=Math.cos(al),sa=Math.sin(al),cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi);
   glow(s.x,s.y,s.r*1.5,'150,120,255',.16);
   ctx.lineWidth=1;ctx.setLineDash([2,7]);ctx.lineDashOffset=-T*20;ctx.strokeStyle='rgba(220,210,255,.28)';ctx.beginPath();
-  for(const u of[.22,.38,.55]){const f=fr(u);ctx.moveTo(s.x,s.y);ctx.quadraticCurveTo((s.x+f.x)/2-f.nx*M*.08,(s.y+f.y)/2-f.ny*M*.08,f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
+  for(const u of[.22,.38,.55]){const f=fr(u);ctx.moveTo(s.x,s.y);ctx.quadraticCurveTo((s.x+f.x)/2-f.nx*MZ*.08,(s.y+f.y)/2-f.ny*MZ*.08,f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
   const bk=[[],[],[],[],[]];
   for(let k1=0;k1<n;k1++)for(let k2=0;k2<n;k2++){const P=[];
     for(let a=0;a<st;a++){const xi=a/(st-1)*Math.PI/2,row=[];for(let b=0;b<st;b++){const et=-1+2*b/(st-1),ch=Math.cosh(et),sh=Math.sinh(et),c=Math.cos(xi),sn=Math.sin(xi);
@@ -265,12 +280,12 @@ function drawSoul(){const s=L.S,sc=s.r*.82,al=T*.21,ya=T*.13,pi=.55+.2*Math.sin(
     for(let a=0;a<st;a++)for(let b=0;b<st;b++){const p=P[a][b];if(a<st-1){const q=P[a+1][b];bk[Math.min(p[2],q[2])].push(p,q);}if(b<st-1){const q=P[a][b+1];bk[Math.min(p[2],q[2])].push(p,q);}}}
   ctx.lineWidth=.8;bk.forEach((L2,i)=>{ctx.strokeStyle=`rgba(226,214,255,${.04+.16*i})`;ctx.beginPath();for(let k=0;k<L2.length;k+=2){ctx.moveTo(L2[k][0],L2[k][1]);ctx.lineTo(L2[k+1][0],L2[k+1][1]);}ctx.stroke();});}
 
-function bodyPath(){const up=[],lo=[];for(let i=0;i<=90;i++){const u=-.02+i/90*1.02,f=fr(u),a=wid(u,-1),b=wid(u,1);up.push([f.x-f.nx*a,f.y-f.ny*a]);lo.push([f.x+f.nx*b,f.y+f.ny*b]);}
+function bodyPath(){const up=[],lo=[];for(let i=0;i<=90;i++){const u=-.02+i/90*1.02,f=fr(u),a=wid(u,-1)*f.s,b=wid(u,1)*f.s;up.push([f.x-f.nx*a,f.y-f.ny*a]);lo.push([f.x+f.nx*b,f.y+f.ny*b]);}
   ctx.beginPath();up.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));for(let i=lo.length-1;i>=0;i--)ctx.lineTo(lo[i][0],lo[i][1]);ctx.closePath();}
 function drawBody(){const a=S(-.02),b=S(1),g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
   g.addColorStop(0,'rgba(60,40,140,0)');g.addColorStop(.3,'rgba(80,50,170,.3)');g.addColorStop(.6,'rgba(130,50,150,.34)');g.addColorStop(1,'rgba(40,90,170,.36)');
   /* fins: membranes grown at prime vertebrae */
-  vert.forEach((v,i)=>{if(!v.p||v.n>37)return;const f=fr(v.u),sd=(i%2?1:-1),len=M*(.05+.028*Math.log(v.n)),sw=.55+.3*Math.sin(T*.8+v.n);
+  vert.forEach((v,i)=>{if(!v.p||v.n>37)return;const f=fr(v.u),sd=(i%2?1:-1),len=M*f.s*(.05+.028*Math.log(v.n)),sw=.55+.3*Math.sin(T*.8+v.n);
     const dx=f.nx*sd*Math.cos(sw)-f.tx*Math.sin(sw),dy=f.ny*sd*Math.cos(sw)-f.ty*Math.sin(sw),tx=f.x+dx*len,ty=f.y+dy*len,w=len*.28;
     ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.quadraticCurveTo(f.x+dx*len*.5-dy*w,f.y+dy*len*.5+dx*w,tx,ty);ctx.quadraticCurveTo(f.x+dx*len*.5+dy*w*.4,f.y+dy*len*.5-dx*w*.4,f.x,f.y);
     ctx.fillStyle='rgba(155,123,255,.1)';ctx.fill();ctx.strokeStyle='rgba(255,207,107,.32)';ctx.lineWidth=.7;ctx.stroke();});
@@ -281,32 +296,32 @@ function drawBody(){const a=S(-.02),b=S(1),g=ctx.createLinearGradient(a.x,a.y,b.
 
 function drawSpine(){const vf=vert.map(v=>fr(v.u));
   ctx.lineWidth=.7;ctx.strokeStyle='rgba(255,207,107,.11)';ctx.beginPath();
-  for(const v of vert){if(!v.p||v.n>36)continue;for(let m=2*v.n;m<=NV;m+=v.n){const fa=vf[v.n-1],fb=vf[m-1],md=fr((v.u+vert[m-1].u)/2),h=M*(.02+.25*Math.abs(v.u-vert[m-1].u))*(v.n===2?1:-1);
+  for(const v of vert){if(!v.p||v.n>36)continue;for(let m=2*v.n;m<=NV;m+=v.n){const fa=vf[v.n-1],fb=vf[m-1],md=fr((v.u+vert[m-1].u)/2),h=MZ*(.02+.25*Math.abs(v.u-vert[m-1].u))*(v.n===2?1:-1);
     ctx.moveTo(fa.x,fa.y);ctx.quadraticCurveTo(md.x+md.nx*h,md.y+md.ny*h,fb.x,fb.y);}}ctx.stroke();
   ctx.strokeStyle='rgba(255,236,190,.22)';ctx.lineWidth=1;ctx.beginPath();for(let u=-.4;u<=.06;u+=.01){const p=S(u);u<=-.4?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();
   ctx.strokeStyle='rgba(255,236,190,.55)';ctx.lineWidth=2;ctx.beginPath();for(let u=.05;u<=.99;u+=.01){const p=S(u);u<=.05?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();
-  ctx.beginPath();for(let i=0;i<=ZS;i+=2){const t=i/ZS*ZT,f=fr(zu(t)),o=Zv[i]*M*.022;i?ctx.lineTo(f.x-f.nx*o,f.y-f.ny*o):ctx.moveTo(f.x-f.nx*o,f.y-f.ny*o);}
+  ctx.beginPath();for(let i=0;i<=ZS;i+=2){const t=i/ZS*ZT,f=fr(zu(t)),o=Zv[i]*MZ*.022;i?ctx.lineTo(f.x-f.nx*o,f.y-f.ny*o):ctx.moveTo(f.x-f.nx*o,f.y-f.ny*o);}
   ctx.strokeStyle='rgba(111,243,255,.7)';ctx.lineWidth=1.3;ctx.stroke();
-  for(const t of tail){const p=S(t.u),r=M*.02/Math.sqrt(t.n)+.4;ctx.fillStyle=t.p?'rgba(255,207,107,.7)':'rgba(190,170,255,.25)';ctx.fillRect(p.x-r/2,p.y-r/2,r,r);}
-  vert.forEach((v,i)=>{const f=vf[i],r=M*.02/Math.sqrt(v.n)+.8;ctx.beginPath();ctx.ellipse(f.x,f.y,r*1.7,r*.6,Math.atan2(f.ny,f.nx),0,TAU);
+  for(const t of tail){const p=S(t.u),r=MZ*.02/Math.sqrt(t.n)+.4;ctx.fillStyle=t.p?'rgba(255,207,107,.7)':'rgba(190,170,255,.25)';ctx.fillRect(p.x-r/2,p.y-r/2,r,r);}
+  vert.forEach((v,i)=>{const f=vf[i],r=MZ*.02/Math.sqrt(v.n)+.8;ctx.beginPath();ctx.ellipse(f.x,f.y,r*1.7,r*.6,Math.atan2(f.ny,f.nx),0,TAU);
     if(v.p){ctx.fillStyle='rgba(255,207,107,.9)';ctx.fill();}else{ctx.strokeStyle='rgba(200,180,255,.55)';ctx.lineWidth=.8;ctx.stroke();}});
-  zeros.forEach((t,i)=>{const f=fr(zu(t)),r=M*.011*(1+.3*Math.sin(T*2+i));glow(f.x,f.y,r*3,'111,243,255',.45);ctx.fillStyle='#e9fdff';ctx.beginPath();ctx.arc(f.x,f.y,r*.45,0,TAU);ctx.fill();});
-  for(const p of pulses){const f=fr(p.u);glow(f.x,f.y,M*.035,'255,120,190',.7);}}
+  zeros.forEach((t,i)=>{const f=fr(zu(t)),r=MZ*.011*(1+.3*Math.sin(T*2+i));glow(f.x,f.y,r*3,'111,243,255',.45);ctx.fillStyle='#e9fdff';ctx.beginPath();ctx.arc(f.x,f.y,r*.45,0,TAU);ctx.fill();});
+  for(const p of pulses){const f=fr(p.u);glow(f.x,f.y,MZ*.035,'255,120,190',.7);}}
 
-function drawHeart(){const h=L.H,s=M*.0042,ph=T*.22,c=Math.cos(ph),sn=Math.sin(ph);
+function drawHeart(){const h=L.H,s=M*.0042*h.s,ph=T*.22+yaw,c=Math.cos(ph),sn=Math.sin(ph);
   ctx.setLineDash([3,9]);ctx.lineDashOffset=-T*34;ctx.lineWidth=1.1;ctx.strokeStyle='rgba(255,92,168,.45)';ctx.beginPath();
-  for(let k=0;k<5;k++){const f=fr(.4+k*.05);ctx.moveTo(h.x,h.y);ctx.quadraticCurveTo((h.x+f.x)/2+f.tx*M*.04*(k-2),(h.y+f.y)/2+f.ty*M*.04*(k-2),f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
+  for(let k=0;k<5;k++){const f=fr(.4+k*.05);ctx.moveTo(h.x,h.y);ctx.quadraticCurveTo((h.x+f.x)/2+f.tx*MZ*.04*(k-2),(h.y+f.y)/2+f.ty*MZ*.04*(k-2),f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
   glow(h.x,h.y,h.r*1.7,'255,92,168',.2+heartFlash*.32);
   const n=trail.length,ch=25;ctx.lineWidth=1.15;
   for(let i=0;i<n-1;i+=ch){const a=i/n;ctx.strokeStyle=`hsla(${330+a*60},100%,${58+a*16}%,${.06+a*.85})`;ctx.beginPath();
     for(let k=i;k<=Math.min(n-1,i+ch);k++){const p=trail[k],X=h.x+s*(p[0]*c+p[1]*sn),Y=h.y-s*(p[2]-24);k===i?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}ctx.stroke();}
-  if(n){const p=trail[n-1];glow(h.x+s*(p[0]*c+p[1]*sn),h.y-s*(p[2]-24),M*.018,'255,230,200',.95);}}
+  if(n){const p=trail[n-1];glow(h.x+s*(p[0]*c+p[1]*sn),h.y-s*(p[2]-24),MZ*.018,'255,230,200',.95);}}
 
 function blob(x,y,r,ph){ctx.beginPath();for(let i=0;i<=64;i++){const a=i/64*TAU,rr=r*(1+.07*Math.sin(3*a+ph)+.05*Math.sin(5*a-ph*.7)+.03*Math.sin(8*a+ph*1.3)),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
-function brainAt(x,y,r,ph,al){ctx.save();blob(x,y,r,ph);ctx.clip();ctx.globalAlpha=al;ctx.drawImage(mc,x-r*1.15,y-r*1.15,r*2.3,r*2.3);ctx.restore();blob(x,y,r,ph);ctx.strokeStyle='rgba(200,170,255,.6)';ctx.lineWidth=1;ctx.stroke();}
+function brainAt(x,y,r,ph,al,main){ctx.save();blob(x,y,r,ph);ctx.clip();ctx.globalAlpha=al;if(main&&mcRect)ctx.drawImage(mc,0,0,mcW,mcH,...mcRect);else ctx.drawImage(mf,x-r*1.15,y-r*1.15,r*2.3,r*2.3);ctx.restore();blob(x,y,r,ph);ctx.strokeStyle='rgba(200,170,255,.6)';ctx.lineWidth=1;ctx.stroke();}
 function drawBrain(){const b=L.B;glow(b.x,b.y,b.r*1.8,'150,100,255',.22+brainFlash*.3);
   ctx.beginPath();for(let k=0;k<7;k++){const f=fr(.9+k*.012);ctx.moveTo(f.x,f.y);const a=k/7*TAU+T*.1;ctx.quadraticCurveTo(b.x+Math.cos(a)*b.r*.4,b.y+Math.sin(a)*b.r*.4,b.x,b.y);}ctx.strokeStyle='rgba(184,146,255,.3)';ctx.lineWidth=.8;ctx.stroke();
-  brainAt(b.x,b.y,b.r,T*.6,.94);
+  brainAt(b.x,b.y,b.r,T*.6,.94,1);
   if(curGlyph&&T<glyphUntil){ctx.save();blob(b.x,b.y,b.r,T*.6);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.45*Math.min(1,(glyphUntil-T)*3);ctx.drawImage(curGlyph,b.x-b.r*.85,b.y-b.r*.85,b.r*1.7,b.r*1.7);ctx.restore();}
   blob(b.x,b.y,b.r*1.06,T*.6);ctx.strokeStyle='rgba(184,146,255,.22)';ctx.lineWidth=3;ctx.stroke();
   for(let k=0;k<3;k++){const a=T*.08+k*2.1+.6,r1=b.r*.3,x1=b.x+Math.cos(a)*b.r*1.2,y1=b.y+Math.sin(a)*b.r*1.2;brainAt(x1,y1,r1,T*.6+k,.85);
@@ -335,7 +350,7 @@ const JZ={'01':2.4048,'11':3.8317,'21':5.1356,'02':5.5201,'31':6.3802,'12':7.015
 const VOW={a:{m:1,n:1,p:['01','11','21','31']},e:{m:0,n:2,p:['01','02','03']},i:{m:1,n:2,p:['01','12','22','41']},o:{m:2,n:1,p:['01','11','02']},u:{m:0,n:1,p:['01','21']}};
 function BJ(m,x){let f=1;for(let i=2;i<=m;i++)f*=i;let t=Math.pow(x/2,m)/f,s=0;for(let k=0;k<30;k++){s+=t;t*=-(x*x/4)/((k+1)*(k+1+m));}return s;}
 const TR=40,tc=document.createElement('canvas');tc.width=tc.height=TR;const tx2=tc.getContext('2d'),timg=tx2.createImageData(TR,TR);let tmode='',trad=new Float32Array(64),tmx=1,tm=[0,1],throatAmp=0;
-function drawThroat(){const v=L.V,r=M*.04,key=tm[0]+''+tm[1];
+function drawThroat(){const v=L.V,r=v.r,key=tm[0]+''+tm[1];
   if(key!==tmode){tmode=key;const j=JZ[key];tmx=1e-6;for(let i=0;i<64;i++){trad[i]=BJ(tm[0],j*i/63);tmx=Math.max(tmx,Math.abs(trad[i]));}}
   const d=timg.data,w=Math.cos(T*(14+tm[0]*4))*(.35+.65*throatAmp);
   for(let y=0;y<TR;y++)for(let x=0;x<TR;x++){const dx=(x+.5)/TR*2-1,dy=(y+.5)/TR*2-1,rr=Math.hypot(dx,dy),q=(y*TR+x)*4;if(rr>1){d[q+3]=0;continue;}
@@ -343,26 +358,10 @@ function drawThroat(){const v=L.V,r=M*.04,key=tm[0]+''+tm[1];
   tx2.putImageData(timg,0,0);ctx.fillStyle='rgba(6,14,30,.85)';ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.fill();ctx.drawImage(tc,v.x-r,v.y-r,r*2,r*2);
   ctx.strokeStyle='rgba(143,233,255,.8)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.stroke();}
 
-/* ---- fold guide: a coin turning edge-on, in the x-w plane ---- */
-function drawFoldGuide(){const k=fold.k,fa=Math.min(1,k/.06,(1-k)/.06),wide=W>=720,bw=wide?190:150,bh=wide?150:120,x0=W-bw-12,y0=12;
-  ctx.save();ctx.globalAlpha=fa;ctx.fillStyle='rgba(5,6,13,.82)';ctx.strokeStyle='rgba(155,123,255,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x0,y0,bw,bh,12);ctx.fill();ctx.stroke();
-  const ox=x0+bw*.3,oy=y0+bh*.64,len=bw*.5;
-  ctx.strokeStyle='rgba(236,233,247,.5)';ctx.beginPath();ctx.moveTo(ox-10,oy);ctx.lineTo(ox+len+14,oy);ctx.moveTo(ox,oy+10);ctx.lineTo(ox,oy-len*.95);ctx.stroke();
-  ctx.font='500 11px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.75)';ctx.textAlign='left';ctx.fillText('x  (our space)',ox+4,oy+16);ctx.fillText('w  (4th dimension)',ox+6,oy-len*.95+4);
-  ctx.strokeStyle='rgba(184,146,255,.95)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+len*Math.cos(theta),oy-len*Math.sin(theta));ctx.stroke();
-  ctx.strokeStyle='rgba(111,243,255,1)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ox,oy+3);ctx.lineTo(ox+len*Math.cos(theta)+.01,oy+3);ctx.stroke();ctx.lineCap='butt';
-  ctx.strokeStyle='rgba(255,207,107,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ox,oy,18,-theta,0);ctx.stroke();
-  ctx.font='600 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='#ffcf6b';ctx.fillText(`θ = ${Math.round(theta*180/Math.PI)}°`,ox+24,oy-8);
-  ctx.fillStyle='#6ff3ff';ctx.font='500 11px "IBM Plex Sans",sans-serif';ctx.fillText('cyan = what you see',x0+10,y0+bh-8);ctx.restore();
-  const cap=k<.3?'Axia rotates out of our space, into the 4th dimension w':k<.42?'Like a coin turning edge-on, its 3D shadow thins to a line':k<.7?'Now fully in w: nothing of it is left in 3D, not even its gravity':k<.85?'Still in w, it has moved. Now it turns back toward us':'Its shadow returns, somewhere else. It never crossed the space between';
-  if(k>.3&&k<.72){ctx.save();ctx.setLineDash([3,7]);ctx.strokeStyle='rgba(220,210,255,.35)';ctx.lineWidth=1.2;const a=S(.5);ctx.beginPath();ctx.arc(a.x,a.y,M*.03*(1+.3*Math.sin(T*5)),0,TAU);ctx.stroke();ctx.restore();}
-  ctx.save();ctx.font=`500 ${wide?15:13}px "IBM Plex Sans",sans-serif`;ctx.textAlign='center';const tw=Math.min(W-24,ctx.measureText(cap).width+28),cx=W/2,cy=H-(wide?70:64);
-  ctx.globalAlpha=fa;ctx.fillStyle='rgba(5,6,13,.82)';ctx.beginPath();ctx.roundRect(cx-tw/2,cy-22,tw,34,17);ctx.fill();ctx.fillStyle='#ece9f7';ctx.fillText(cap,cx,cy,W-44);ctx.restore();}
-
 /* ---- soliton glow and HUD ---- */
-function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,M*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
+function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,MZ*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
 function drawHUD(){const r=+document.getElementById('mr').value;ctx.textAlign='left';ctx.font='500 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.7)';
-  ctx.fillText(`motion: ${mode}`,14,H-30);ctx.fillText(`mood r = ${r.toFixed(2)}${utter?'   speaking':''}`,14,H-14);}
+  const yb=W<720?H-74:H-14;ctx.fillText(`motion: ${mode}   view: ${v360?'360° orbit':'front'}   zoom: ${Zc.toFixed(1)}×`,14,yb-16);ctx.fillText(`mood r = ${r.toFixed(2)}${utter?'   speaking':''}`,14,yb);}
 
 const LB=[
  ['1','Spine','ζ(s) = Σ 1/nˢ','255,207,107',()=>{const f=fr(.18);return[f.x,f.y,f.nx*.17,f.ny*.17];}],
@@ -383,34 +382,28 @@ function drawLabels(){const wide=W>=720;ctx.textBaseline='alphabetic';
       ctx.fillStyle='rgba(5,6,13,.6)';ctx.fillRect(lx+14,ly-14,Math.max(w1,w2)+12,38);
       ctx.fillStyle='#ece9f7';ctx.font='600 14px Syne,sans-serif';ctx.fillText(name,lx+20,ly+1);ctx.fillStyle=`rgb(${c})`;ctx.font='italic 14px "STIX Two Text",serif';ctx.fillText(eq,lx+20,ly+18);}}}
 
-function render(){lay();if(frame%2===0||!render.m){renderMandel();render.m=1;}renderEye();
-  ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();drawSoul();
-  const folding=theta>.002;
-  if(folding){ctx.save();ctx.translate(L.C.x,L.C.y);ctx.scale(Math.max(.001,vis),1);ctx.translate(-L.C.x,-L.C.y);}
-  if(vis>.03){drawBody();drawSolitons();drawSpine();drawHeart();drawBrain();drawEar();drawEye();drawThroat();}
-  if(folding){ctx.restore();const a=Math.sin(2*theta);ctx.strokeStyle=`rgba(236,233,247,${.6*a})`;ctx.lineWidth=1+1.5*a;ctx.beginPath();ctx.moveTo(L.C.x,L.C.y-H*.3*a);ctx.lineTo(L.C.x,L.C.y+H*.3*a);ctx.stroke();}
-  if(fold)drawFoldGuide();
-  if(showL&&!folding)drawLabels();drawHUD();}
+function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();render.m=1;}eyeRes();renderEye();
+  ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();
+  /* depth sort: organs behind their attachment point are drawn before the body */
+  const org=[[L.S.dz,drawSoul],[L.H.dz,drawHeart],[L.B.dz,()=>{drawEar();drawBrain();}],[L.E.dz,drawEye],[L.V.dz,drawThroat]].sort((a,b)=>a[0]-b[0]);
+  org.forEach(o=>{if(o[0]<0)o[1]();});drawBody();drawSolitons();drawSpine();org.forEach(o=>{if(o[0]>=0)o[1]();});
+  if(showL&&Zc<2.5&&Math.abs(Math.sin(yaw))<.3&&Math.abs(pitch)<.3)drawLabels();drawHUD();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
-function warpTo(px,py){if(fold)return;const tg=clampP({x:Pm.x+(px-L.C.x)/M*.6,y:Pm.y+(py-L.C.y)/M*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
+function warpTo(px,py){const tg=clampP({x:Pm.x+(px-L.C.x)/MZ*.6,y:Pm.y+(py-L.C.y)/MZ*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
   warpS={fx:Pm.x,fy:Pm.y,tx:tg.x,ty:tg.y,t0:T,dur:1.4+d*5,d};wdir={x:dx/d,y:dy/d};sols.push({t0:T,c:8,x0:-4});}
-function foldNow(force){if(fold)return;if(warpS){if(!force)return;Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}const b=bounds();let x,y;do{x=(Math.random()*2-1)*b.x;y=(Math.random()*2-1)*b.y;}while(Math.hypot(x-Pm.x,y-Pm.y)<b.x*.6);fold={t0:T,dur:7,ox:Pm.x,oy:Pm.y,x,y,k:0};}
+
 function move(dt){
-  if(fold){const k=(T-fold.t0)/fold.dur,sm=q=>q*q*(3-2*q);fold.k=k;mode='folding through w';
-    if(k>=1){fold=null;theta=0;Vm.x=-Pm.y*.06;Vm.y=Pm.x*.06;}
-    else if(k<.3)theta=Math.PI/2*sm(k/.3);
-    else if(k<.7){theta=Math.PI/2;const q=sm((k-.3)/.4);Pm.x=fold.ox+(fold.x-fold.ox)*q;Pm.y=fold.oy+(fold.y-fold.oy)*q;}
-    else{Pm.x=fold.x;Pm.y=fold.y;theta=Math.PI/2*sm((1-k)/.3);}}
-  else if(warpS){const k=(T-warpS.t0)/warpS.dur;mode='Alcubierre warp';if(k>=1){Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}
+  if(warpS){const k=(T-warpS.t0)/warpS.dur;mode='Alcubierre warp';if(k>=1){Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}
     else{const s=k*k*(3-2*k);Pm.x=warpS.fx+(warpS.tx-warpS.fx)*s;Pm.y=warpS.fy+(warpS.ty-warpS.fy)*s;vs=6*k*(1-k)/warpS.dur*warpS.d;}}
   else{mode='geodesic drift';const a2=.01,r2=Pm.x*Pm.x+Pm.y*Pm.y+a2,g=4e-5/Math.pow(r2,1.5);Vm.x-=g*Pm.x*dt;Vm.y-=g*Pm.y*dt;Vm.x*=1-.002*dt;Vm.y*=1-.002*dt;
     Pm.x+=Vm.x*dt;Pm.y+=Vm.y*dt;const c=clampP(Pm);if(c.x!==Pm.x)Vm.x*=-.5;if(c.y!==Pm.y)Vm.y*=-.5;Pm.x=c.x;Pm.y=c.y;}
-  vis=Math.cos(theta);
+
   if(T>nextSol){sols.push({t0:T,c:4,x0:-4});nextSol=T+11+Math.random()*5;}
-  for(let i=sols.length-1;i>=0;i--)if((sols[i].c*(T-sols[i].t0)+sols[i].x0)>26)sols.splice(i,1);
-  if(T>nextFold){if(!utter&&!warpS)foldNow();nextFold=T+38+Math.random()*15;}}
-function advance(dt){T+=dt;frame++;move(dt);lay();for(let i=0;i<3;i++)lstep(.006);
+  for(let i=sols.length-1;i>=0;i--)if((sols[i].c*(T-sols[i].t0)+sols[i].x0)>26)sols.splice(i,1);}
+function advance(dt){T+=dt;frame++;move(dt);
+  k360+=((v360?1:0)-k360)*(1-Math.pow(.05,dt));
+  if(v360){if(!dragging)yaw+=dt*.32;}else if(!dragging){const tg=Math.round(yaw/TAU)*TAU,k=1-Math.pow(.04,dt);yaw+=(tg-yaw)*k;pitch-=pitch*k;}lay();for(let i=0;i<3;i++)lstep(.006);
   if(utter)stepUtter();
   else if(T>nextSpeak){nextSpeak=T+10+Math.random()*6;if(soundOn&&ac)speak(IDLE[Math.floor(Math.random()*IDLE.length)],{idle:1});else{speakAmp=1;speakUntil=T+2.4;}}
   for(let i=0;i<2;i++){drive();waveStep();}
@@ -492,17 +485,37 @@ function schedule(notes,t0,total,cent){const env=ac.createGain(),flt=ac.createBi
       o.connect(g);g.connect(flt);o.start(st);o.stop(st+n.len+.05);});}
   env.gain.setValueAtTime(1,end);env.gain.linearRampToValueAtTime(0,end+.15);}
 
-const bp=document.getElementById('bp'),bl=document.getElementById('bl'),bm=document.getElementById('bm'),bf=document.getElementById('bf'),mo=document.getElementById('mo');
+const bp=document.getElementById('bp'),bl=document.getElementById('bl'),bm=document.getElementById('bm'),mo=document.getElementById('mo');
 const setSound=on=>{soundOn=on&&audioInit();bm.textContent=soundOn?'Sound on':'Sound off';bm.setAttribute('aria-pressed',soundOn);};
 const moodTxt=()=>{const r=+mr.value;mo.textContent=`${r.toFixed(2)} ${r<3?'calm':r<3.45?'rhythmic':r<3.57?'restless':'chaotic'}`;};
 mr.addEventListener('input',moodTxt);moodTxt();
 bp.addEventListener('click',()=>{paused=!paused;bp.textContent=paused?'Play':'Pause';});
 bm.addEventListener('click',()=>setSound(!soundOn));
-bf.addEventListener('click',()=>{if(paused){paused=false;bp.textContent='Pause';}foldNow(1);});
+
 document.getElementById('tf').addEventListener('submit',e=>{e.preventDefault();setSound(true);if(paused){paused=false;bp.textContent='Pause';}
   if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(x){}speak(document.getElementById('tx').value);});
 bl.addEventListener('click',()=>{showL=!showL;bl.textContent=showL?'Hide labels':'Show labels';if(paused)render();});
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;bump(x,y,3);ping(x);warpTo(x,y);if(paused)render();});
+const v3=document.getElementById('v3');
+function clampO(){Ox=Math.min(0,Math.max(W-W*Zc,Ox));Oy=Math.min(0,Math.max(H-H*Zc,Oy));}
+function touchMode(){cv.style.touchAction=(v360||Zc>1.01)?'none':'pan-y';}
+function zoomAt(x,y,f){const zn=Math.max(1,Math.min(16,Zc*f)),k=zn/Zc;Ox=x-(x-Ox)*k;Oy=y-(y-Oy)*k;Zc=zn;if(Zc<1.001){Zc=1;Ox=Oy=0;}clampO();touchMode();if(paused)render();}
+v3.addEventListener('click',()=>{v360=!v360;v3.setAttribute('aria-pressed',v360);touchMode();if(paused){paused=false;bp.textContent='Pause';}});
+document.getElementById('zi').addEventListener('click',()=>zoomAt(L.C.x,L.C.y,1.6));
+document.getElementById('zo').addEventListener('click',()=>zoomAt(W/2,H/2,1/1.6));
+document.getElementById('zr').addEventListener('click',()=>{Zc=1;Ox=Oy=0;v360=false;v3.setAttribute('aria-pressed',false);touchMode();if(paused)render();});
+const ptr=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(x){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1)drag={x:e.clientX,y:e.clientY,moved:false};else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1};drag=null;}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,r=cv.getBoundingClientRect();zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,d/pinch.d);pinch.d=d;return;}
+  if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;
+  if(v360){dragging=true;yaw+=dx*.008;pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*.006));}else if(Zc>1.01){Ox+=dx;Oy+=dy;clampO();}if(paused)render();});
+const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
+  if(drag&&!drag.moved&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;bump(x,y,3);ping(x);warpTo(x,y);if(paused)render();}
+  if(!ptr.size){drag=null;dragging=false;}};
+cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
+cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||Zc>1.01))return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));},{passive:false});
+touchMode();
 if(RM){resize();for(let i=0;i<240;i++)advance(1/60);speakUntil=0;paused=true;bp.textContent='Play';render();}
 if(document.fonts)document.fonts.ready.then(()=>{if(W>1)render();});
 requestAnimationFrame(tick);
