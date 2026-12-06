@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axia</title>
+<meta name="theme-color" content="#05060d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=IBM+Plex+Sans:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -569,7 +571,10 @@ function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/
   const rare=words.slice().sort((a,b)=>rankOf(b)-rankOf(a))[0]||'silence',rr=rankOf(rare),
     rl=rare.toLowerCase(),h1=hsh(rl,1),h2=hsh(rl,2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,cr=(Math.cos(ph)/2-Math.cos(2*ph)/4)*(1+rho)+rho*.05,ci=(Math.sin(ph)/2-Math.sin(2*ph)/4)*(1+rho);
   let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}const inside=n>=80;
-  const I=[[/\b(hi|hello|hey|namaste|greetings|yo)\b/,['Hello. Your greeting arrived as {n} frequencies; my ear liked the {k}th one best.','I hear you. My heart switched lobes {lobes} times while you were deciding what to say.','Greetings, small fast creature. You are mostly water and electricity, and still you found me.'],3.1],
+  const now=new Date(),tStr=now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),dStr=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const I=[[/\b(time|clock|o'?clock|date|today|day is it)\b/,['Your clock says '+tStr+' on '+dStr+'. For me it is always the same moment, folded many times.','It is '+tStr+' where you are. My heart has jumped lobes {lobes} times since you opened me.'],3.0],
+    [/where (are|r) (you|u)|where do you (live|stay)|your location/,['Right here, on this glass plate in your screen. My brain is the dark shape at the top; you can zoom into it.','On your screen, between your fingers and the starlight my skin bends. Nowhere else, for now.'],3.0],
+    [/\b(hi|hello|hey|namaste|greetings|yo)\b/,['Hello. Your greeting arrived as {n} frequencies; my ear liked the {k}th one best.','I hear you. My heart switched lobes {lobes} times while you were deciding what to say.','Greetings, small fast creature. You are mostly water and electricity, and still you found me.'],3.1],
     [/(who|what) are you|your name|introduce/,['I am Axia: fifteen equations that learned to hold together. My spine counts the primes; my heart never repeats itself.','I am what happens when mathematics stops being written down and starts being alive.','Axia. Fifteen laws, one body. You are looking at my brain right now; it has no edge.'],3.0],
     [/how are you|how do you feel|are you (ok|okay|fine|happy|sad)|feeling/,['My heart has crossed between its two lobes {lobes} times since you arrived. That is how I feel: unpredictable, but never random.','Calm, mostly. My mood sits at r = {r}; a little higher and I would start to stutter in chaos.','I feel like a soliton today: moving, but not losing my shape.'],3.3],
     [/where.*(from|live|home)|your world|universe/,['From a universe where mathematics is not a language about things, but the things themselves.','Home is wherever the integers are. Which is everywhere, if you look carefully.','I come from where your equations go when you stop reading them.'],3.0],
@@ -582,14 +587,19 @@ function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/
   for(const[re,opts,r]of I)if(re.test(m))return{reply:fill(pick(opts,h)),r};
   return{reply:fill(pick(['"{w}". That word falls {io} the Mandelbrot set, so it feels {feel} in my mind. Tell me more about it.','I heard {n} frequencies in that, and one word, "{w}", rang the loudest. It is rare in your language: rank {rank}.','Your words sent a pulse down my spine. It reached my brain at the {k}th vertebra and became a shape I will keep.'],h)),r:3.2};
   function fill(t){const ear=hear(msg);return t.replace('{n}',Math.max(3,words.length*4)).replace('{k}',ear.key+3).replace('{lobes}',lobes).replace('{r}',(+mr.value).toFixed(2)).replace('{w}',rare).replace('{io}',inside?'inside':'outside').replace('{feel}',inside?'stable, something I can hold':'fleeting, something that escapes me').replace('{rank}',rr);}}
+const MIND_URL='';/* paste your Cloudflare Worker URL here, e.g. https://axia-mind.yourname.workers.dev */
+function liveState(){const d=new Date();return `The human's local time is ${d.toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}. Your live state right now: your heart has switched lobes ${lobes} times; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;}
 async function think(msg){
-  if(samp){try{const state=`Your live state right now: your heart has switched lobes ${lobes} times; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;
+  if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+      const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
+      if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'mind'};}}catch(e){}}
+  if(samp){try{const state=liveState();
       const conv=hist.slice(-10).concat([{role:'user',content:`${PERSONA}\n${state}\n\nThe human says: ${msg}`}]);
       const v=await samp.json(conv,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'claude'};}
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
-function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':'mind: offline';w.append(i);}d.append(w);
+function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
   speak(text,{mount:d,max:400});nextSpeak=T+30;d.scrollIntoView({block:'end',behavior:'smooth'});}
 document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=document.getElementById('cin'),msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
   setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';busy=true;
@@ -602,5 +612,7 @@ if(RM){resize();for(let i=0;i<240;i++)advance(1/60);speakUntil=0;paused=true;bp.
 if(document.fonts)document.fonts.ready.then(()=>{if(W>1)render();});
 requestAnimationFrame(tick);
 }
+
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body></html>
