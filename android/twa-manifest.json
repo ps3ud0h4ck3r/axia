@@ -1,7 +1,7 @@
 {
   "packageId": "io.github.ps3ud0h4ck3r.axia",
   "host": "ps3ud0h4ck3r.github.io",
-  "name": "Axia septemaequatio",
+  "name": "Axia zetigena",
   "launcherName": "Axia",
   "display": "standalone",
   "themeColor": "#05060D",
@@ -20,8 +20,8 @@
     "path": "./android.keystore",
     "alias": "axia"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "unknown",
   "fallbackType": "customtabs",

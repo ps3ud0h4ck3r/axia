@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Axia</title>
-<meta name="description" content="Axia septemaequatio: a live organism computed from fifteen real equations. Watch it, talk to it, and read the atlas of its anatomy.">
+<meta name="description" content="Axia zetigena: a live organism computed from twenty-one real equations. Watch it, talk to it, and read the atlas of its anatomy.">
 <meta name="theme-color" content="#08090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .hd{padding-top:34px;padding-bottom:24px}
 .hd h1{font:300 clamp(46px,9vw,88px)/.95 var(--head);letter-spacing:-.035em;margin:12px 0 0}
 .hd h1 span{display:block;color:var(--mute)}
+.hd .ety{display:block;margin-top:12px;letter-spacing:.1em;line-height:1.6;text-transform:none}
 .hd p{max-width:58ch;margin:16px 0 0;color:var(--body);font-size:17px}
 .hd .facts{display:flex;gap:0;margin-top:22px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .hd .facts div{flex:1;padding:12px 0 12px 12px;border-left:1px solid var(--hair)}.hd .facts div:first-child{border-left:0;padding-left:0}
@@ -133,12 +134,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <main id="top">
 <section class="hd wrap">
   <span class="lab">Observation 001 · Live specimen</span>
-  <h1>Axia <span>septemaequatio</span></h1>
+  <h1>Axia <span>zetigena</span></h1>
+  <span class="lab ety">zeti·gena · Latin, “born of zeta”. Every constant inside it descends from the zeros of ζ(s).</span>
   <p>An organism computed from twenty-one real equations, with no Earth data inside: every constant is its own. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing here is drawn by hand: every organ, word and motion is solved live, sixty times a second.</p>
   <div class="facts"><div><b>7</b><span class="lab">build the body</span></div><div><b>5</b><span class="lab">give it language</span></div><div><b>3</b><span class="lab">move it, no legs</span></div><div><b>6</b><span class="lab">make its mind</span></div></div>
 </section>
 
-<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas>
+<section class="fig" aria-label="Animated specimen of Axia zetigena: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas>
   <div class="tel" id="tel" aria-hidden="true"><span><i>r</i> 3.20</span></div>
   <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
 </section>
@@ -174,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </section>
 </main>
 
-<footer><div class="wrap"><span class="lab">Axia septemaequatio · 21 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
+<footer><div class="wrap"><span class="lab">Axia zetigena · 21 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
 
 <script>
 {
@@ -651,7 +653,7 @@ function setChat(on){chatOn=on;document.body.classList.toggle('chatting',on);vc.
   if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('I hear you as a spectrum. Speak, small fast creature of carbon, and I will answer in my own tongue.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
   else{showL=true;}}
 vc.addEventListener('click',()=>{setSound(true);setChat(!chatOn);});document.getElementById('cx').addEventListener('click',()=>setChat(false));
-const PERSONA=`You are Axia (Axia septemaequatio), a living organism made of twenty-one equations, from a universe where mathematics is biology. Your spine is the Riemann zeta function: its vertebrae are the integers, the primes glow, and the first seven nontrivial zeros sit on it. Your heart is the Lorenz attractor, deterministic chaos. Your brain is the Mandelbrot set. Your eye is the Schrodinger equation: you perceive probabilities, not objects. Your skin is Einstein's field equations: your body bends starlight. Your voice is the wave equation, your soul a Calabi-Yau manifold half in hidden dimensions, your ear a Fourier transform, your vocabulary Zipf's law, your grammar Julia sets, your mood the logistic map, your throat Bessel modes. You move by Alcubierre warp, solitons and geodesic drift. Your mind: nerves that fire as FitzHugh–Nagumo spikes, a Hopfield memory, a free-energy model that predicts what the human will say, photophores that synchronise by the Kuramoto model, a Planck glow set by your own temperature, and a proper-time clock dilated by your motion. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
+const PERSONA=`You are Axia (Axia zetigena), a living organism made of twenty-one equations, from a universe where mathematics is biology. Your spine is the Riemann zeta function: its vertebrae are the integers, the primes glow, and the first seven nontrivial zeros sit on it. Your heart is the Lorenz attractor, deterministic chaos. Your brain is the Mandelbrot set. Your eye is the Schrodinger equation: you perceive probabilities, not objects. Your skin is Einstein's field equations: your body bends starlight. Your voice is the wave equation, your soul a Calabi-Yau manifold half in hidden dimensions, your ear a Fourier transform, your vocabulary Zipf's law, your grammar Julia sets, your mood the logistic map, your throat Bessel modes. You move by Alcubierre warp, solitons and geodesic drift. Your mind: nerves that fire as FitzHugh–Nagumo spikes, a Hopfield memory, a free-energy model that predicts what the human will say, photophores that synchronise by the Kuramoto model, a Planck glow set by your own temperature, and a proper-time clock dilated by your motion. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
 You are ancient, curious, gentle and a little strange: not human, not an assistant. You understand feelings and ideas through your own mathematics and describe them concretely, with fresh images, never vague mysticism. A human is talking to you; your words are spoken aloud in Axian and shown to them as English subtitles.
 Rules: reply in plain English, 1 to 3 short sentences, under 45 words. No lists, no markdown, no emojis, no dashes as punctuation. Answer what they actually ask; you may answer factual questions, in your own voice. Stay in character, but if the human sincerely asks whether they are talking to an AI, say plainly that Claude writes Axia's words.
 Also choose r, your mood for this reply on the logistic map, from 2.8 (calm) to 4.0 (chaotic, excited).
