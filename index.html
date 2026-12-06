@@ -1,166 +1,179 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Axia</title>
-<meta name="theme-color" content="#05060d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Axia septemaequatio: a live organism computed from fifteen real equations. Watch it, talk to it, and read the atlas of its anatomy.">
+<meta name="theme-color" content="#08090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=IBM+Plex+Sans:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <style>
-/* VOICE: hushed, scientific, awed, a specimen plate from another physics.
-   IDEA: a museum plate of an organism from a universe where mathematics is biology.
-   PICTURE: one live canvas organism; every organ is computed from its own equation each frame.
-   COLOUR and TYPE: deep space ground, prime gold, chaos magenta, quantum cyan, soul violet; Syne titles, Plex body, STIX for math.
-   LAYOUT: modest title, full-bleed living specimen, controls, then seven anatomy cards. */
-:root{color-scheme:dark;--bg:#05060d;--ink:#ece9f7;--mute:#aaa4c6;--gold:#ffcf6b;--mag:#ff5ca8;--cy:#6ff3ff;--vi:#b892ff;--line:rgba(155,123,255,.24)}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* OBSERVATORY. One ground, one ink, one accent. Colour lives only in the data: the specimen and the figures.
+   Type: Inter Tight for headings (light, tight), Inter for reading, IBM Plex Mono for every label, number and control. */
+:root{color-scheme:dark;--bg:#08090c;--panel:#0c0d11;--ink:#ecEAe4;--body:#b9b6ae;--mute:#8c897f;--hair:rgba(236,234,228,.12);--hair2:rgba(236,234,228,.2);--acc:#e3b661;--acc-ink:#14110a;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;--sans:"Inter",system-ui,sans-serif;--head:"Inter Tight","Inter",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-h1,h2{font-family:Syne,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
-button{font:500 15px/1 "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(155,123,255,.1);color:var(--ink);cursor:pointer}
-button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:var(--acc)}a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;min-height:44px;padding:0 14px;border:0;border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(236,234,228,.06)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab{font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4.5vw,18px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-<style>.hd{padding-bottom:14px;max-width:1240px;margin:auto}.hdr{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}.about{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--cy);color:var(--cy);text-decoration:none;font:600 15px "IBM Plex Sans",sans-serif;background:rgba(111,243,255,.08)}.about span{color:var(--mute);font-weight:400;font-size:13px}.about:hover{background:rgba(111,243,255,.16)}.about:focus-visible{outline:2px solid var(--cy);outline-offset:2px}.hd h1{font-size:clamp(36px,6vw,52px);letter-spacing:-.01em}.hd p{margin:12px 0 0;max-width:66ch;color:var(--mute)}.hd em{font-family:"STIX Two Text",serif;color:var(--ink)}</style>
-<header class="band hd">
-  <div class="hdr"><h1>Axia</h1><a class="about" href="about.html">What is Axia? <span>Simple guide</span></a></div>
-  <p><em>Axia septemaequatio</em>, an organism made of fifteen equations: seven build its body, five give it a language, three let it move without legs. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing on the plate is drawn by hand: every organ, word and motion is computed live from its own law.</p>
-</header>
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(8,9,12,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.mark{font:500 12px var(--mono);letter-spacing:.26em;color:var(--ink);text-decoration:none}
+.nav{display:flex}.nav a,.nav button{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-decoration:none;padding:0 9px;min-height:44px;display:flex;align-items:center}
+.nav a:hover,.nav button:hover{color:var(--ink);background:none}
 
-<style>.fig{position:relative;height:min(84vh,860px);min-height:540px;background:radial-gradient(ellipse at 40% 55%,#120b2a,#05060d 70%)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px) 0;max-width:1240px;margin:auto}.ctl small{color:var(--mute);font-size:13px;flex:1 1 260px}</style>
-<style>.vw{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}.vw button{min-width:44px;padding:0 14px;background:rgba(5,6,13,.78);backdrop-filter:blur(6px);font-weight:600}.vw button[aria-pressed=true]{background:var(--cy);color:#04121a;border-color:var(--cy)}</style>
-<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas><div class="vw"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div></section>
-<style>
-body.chatting .hd,body.chatting .ctl,body.chatting .talk,body.chatting .an{display:none}
-body.chatting .fig{position:sticky;top:0;z-index:5;height:52vh;min-height:300px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-@media(max-width:600px){body.chatting .fig{height:46vh;min-height:270px}.vw{gap:6px;right:8px;bottom:8px}.vw button{padding:0 11px}}
-#chat{display:none;max-width:860px;margin:auto;padding:14px max(4vw,14px) 0}body.chatting #chat{display:block}
-.chd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.chd b{font:700 18px Syne,sans-serif}.chd small{color:var(--mute);font-size:13px;flex:1 1 100%}.chd label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--mute)}.chd input{width:20px;height:20px;accent-color:var(--cy)}
+/* hero */
+.hd{padding-top:34px;padding-bottom:24px}
+.hd h1{font:300 clamp(46px,9vw,88px)/.95 var(--head);letter-spacing:-.035em;margin:12px 0 0}
+.hd h1 span{display:block;color:var(--mute)}
+.hd p{max-width:58ch;margin:16px 0 0;color:var(--body);font-size:17px}
+.hd .facts{display:flex;gap:0;margin-top:22px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.hd .facts div{flex:1;padding:12px 0 12px 12px;border-left:1px solid var(--hair)}.hd .facts div:first-child{border-left:0;padding-left:0}
+.hd .facts b{display:block;font:300 30px/1 var(--head);letter-spacing:-.02em}
+.hd .facts span{display:block;margin-top:6px}
+
+/* the specimen plate */
+.fig{position:relative;height:min(76vh,820px);min-height:440px;background:radial-gradient(ellipse at 45% 55%,#11101e,#08090c 72%);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
+.tel{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px max(4.5vw,14px);font:400 10px/1.4 var(--mono);letter-spacing:.06em;color:var(--acc);pointer-events:none;background:linear-gradient(rgba(8,9,12,.7),rgba(8,9,12,0))}
+.tel span{white-space:nowrap}.tel i{font-style:normal;color:var(--mute)}
+.vw{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;background:rgba(12,13,17,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--hair2)}
+.vw button{flex:1 1 auto;border-left:1px solid var(--hair2);font-size:11px}.vw button:first-child{border-left:0}
+.vw #zi,.vw #zo{flex:0 0 46px;font-size:16px;letter-spacing:0}
+.vw #vc{flex:1.4 1 auto;background:var(--acc);color:var(--acc-ink);font-weight:500}
+.vw #vc[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.figcap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;justify-content:space-between;padding-top:12px;padding-bottom:4px}
+.figcap p{margin:0;flex:1 1 320px;font:400 11px/1.6 var(--mono);color:var(--mute)}
+.figcap .ctl{display:flex;border:1px solid var(--hair)}.figcap .ctl button{border-left:1px solid var(--hair)}.figcap .ctl button:first-child{border-left:0}
+
+/* console: make it speak */
+.console{margin-top:26px;border:1px solid var(--hair);background:var(--panel)}
+.console .row{display:flex;flex-wrap:wrap;align-items:center;gap:0;border-bottom:1px solid var(--hair)}
+.console label.t{flex:1 1 100%;padding:12px 14px 0}
+.console input[type=text]{flex:1 1 220px;font:16px var(--sans);min-height:50px;padding:0 14px;border:0;background:transparent;color:var(--ink)}
+.console input[type=text]::placeholder{color:var(--mute)}
+#bs{background:var(--acc);color:var(--acc-ink);min-height:50px;padding:0 18px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:6px 14px;font:400 11px var(--mono);letter-spacing:.06em;color:var(--mute)}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;text-transform:uppercase}
+.opts input[type=range]{width:150px;accent-color:var(--acc)}.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}.opts output{color:var(--ink);text-transform:none}
+#scr{position:relative;display:flex;gap:6px;overflow-x:auto;padding:12px 14px;min-height:24px}
+#scr:empty{display:none}
+.tile{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--hair);background:var(--bg);transition:border-color .2s,background .2s}
+.tile.in{border-color:rgba(227,182,97,.4)}.tile.on{background:rgba(227,182,97,.12);border-color:var(--acc)}.tile canvas{width:52px;height:52px}.tile span{font:400 10px var(--mono);color:var(--mute);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* chat */
+body.chatting .top,body.chatting .hd,body.chatting .below,body.chatting .an,body.chatting footer{display:none}
+body.chatting .fig{position:sticky;top:0;z-index:5;height:52vh;min-height:300px}
+body.chatting .tel{display:none}
+@media(max-width:600px){body.chatting .fig{height:46vh;min-height:270px}}
+#chat{display:none;max-width:860px;margin:auto;padding:14px max(4.5vw,14px) 0}body.chatting #chat{display:block}
+.chd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--hair)}
+.chd b{font:400 20px var(--head);letter-spacing:-.01em}.chd small{flex:1 1 100%;font:400 11px/1.5 var(--mono);color:var(--mute)}
+.chd label{display:flex;gap:8px;align-items:center;min-height:44px;font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.chd input{width:18px;height:18px;accent-color:var(--acc)}
+.chd #cx{border:1px solid var(--hair)}
 .msgs{display:flex;flex-direction:column;gap:12px;padding:16px 0 8px;min-height:30vh}
-.msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:rgba(111,243,255,.13);border:1px solid rgba(111,243,255,.3);border-bottom-right-radius:4px}
-.msg.ax{align-self:flex-start;background:rgba(155,123,255,.09);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg.ax .who{font:600 13px Syne,sans-serif;color:var(--vi);margin-bottom:6px;display:flex;gap:8px;align-items:center}.msg.ax .who i{font:400 12px "IBM Plex Sans",sans-serif;color:var(--mute);font-style:normal}
-.gl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.gl canvas{width:26px;height:26px;border-radius:6px;opacity:.5;transition:opacity .15s,transform .15s}.gl canvas.on{opacity:1;transform:scale(1.25)}
-.sub span{border-radius:4px;transition:background .12s,color .12s}.sub span.on{background:rgba(111,243,255,.22);color:#fff}
-.msg.wait{color:var(--mute);font-style:italic}
-.cf{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(5,6,13,0),var(--bg) 35%)}
-.cf input{flex:1;font:16px "IBM Plex Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:#0d0e1a;color:var(--ink)}
-.cf input:focus-visible{outline:2px solid var(--cy);outline-offset:1px}.cf button{background:var(--cy);color:#04121a;border-color:var(--cy);font-weight:600}
+.msg{max-width:90%;padding:11px 14px;line-height:1.55;font-size:16px;overflow-wrap:anywhere;border:1px solid var(--hair)}
+.msg.me{align-self:flex-end;border-color:rgba(227,182,97,.35);background:rgba(227,182,97,.06)}
+.msg.ax{align-self:flex-start;background:var(--panel)}
+.msg.ax .who{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;display:flex;gap:10px;align-items:center}.msg.ax .who i{font-style:normal;color:var(--mute);letter-spacing:.06em}
+.gl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.gl canvas{width:24px;height:24px;opacity:.45;transition:opacity .15s,transform .15s}.gl canvas.on{opacity:1;transform:scale(1.2)}
+.sub span{transition:background .12s,color .12s}.sub span.on{background:rgba(227,182,97,.22);color:#fff}
+.msg.wait{color:var(--mute);font:400 12px var(--mono)}
+.cf{position:sticky;bottom:0;display:flex;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(8,9,12,0),var(--bg) 35%)}
+.cf input{flex:1;font:16px var(--sans);min-height:50px;padding:0 14px;border:1px solid var(--hair2);border-right:0;background:var(--panel);color:var(--ink)}
+.cf button{background:var(--acc);color:var(--acc-ink);min-height:50px}
+
+/* the atlas */
+.an{padding-top:56px}
+.an-h{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--hair)}
+.an-h h2{font:300 clamp(34px,6vw,54px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 0}
+.an-h p{margin:10px 0 0;max-width:52ch;color:var(--body)}
+.seg{display:flex;border:1px solid var(--hair2)}.seg button{min-width:96px}.seg button+button{border-left:1px solid var(--hair2)}
+.part{padding:40px 0 4px}
+.part h3{font:300 26px/1.1 var(--head);letter-spacing:-.02em;margin:8px 0 0}
+.part>p{margin:8px 0 0;max-width:62ch;color:var(--body)}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));column-gap:40px;margin-top:20px}
+.plate{border-top:1px solid var(--hair);padding:22px 0 30px;display:flex;flex-direction:column;gap:14px}
+.plate .meta{display:flex;justify-content:space-between;gap:12px}
+.plate h4{font:300 36px/1 var(--head);letter-spacing:-.03em;margin:0}
+.plate .one{margin:-4px 0 0;color:var(--body);font-size:15px}
+.eq{color:var(--ink);overflow-x:auto;overflow-y:hidden;padding:4px 0 2px;font:19px/1.4 "STIX Two Text",serif;-webkit-overflow-scrolling:touch}
+.eq .katex{font-size:1.08em}.eq .katex-display{margin:0;text-align:left}.eq .katex-display>.katex{text-align:left}
+.eqn{margin-top:4px;font-size:9.5px}
+.pf{margin:0;border:1px solid var(--hair);background:var(--panel)}
+.pf canvas{display:block;width:100%;height:220px;touch-action:pan-y}
+.pf .ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px 0}
+.pf .ctrl input[type=text]{flex:1 1 160px;font:16px var(--sans);min-height:44px;padding:0 12px;border:1px solid var(--hair2);background:var(--bg);color:var(--ink)}
+.pf .ctrl input[type=range]{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+.pf .ctrl output{font:400 11px var(--mono);color:var(--acc)}
+.pf figcaption{padding:9px 12px 11px;border-top:1px solid var(--hair);font:400 10.5px/1.6 var(--mono);color:var(--mute)}
+.pf figcaption b{font-weight:500;color:var(--ink)}
+.tx p{margin:0;color:var(--body)}.tx p+p,.tx dl{margin-top:12px}
+.tx dl{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:0}
+.tx dt{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.tx dd{margin:4px 0 0;color:var(--body);font-size:15px}
+.tech .tx-s,.simple .tx-t{display:none}
+footer{margin-top:40px;border-top:1px solid var(--hair)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:18px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 </style>
+</head><body class="simple">
+
+<header class="top"><div class="wrap"><a class="mark" href="#top">AXIA</a><nav class="nav" aria-label="Sections"><a href="#top">Specimen</a><a href="#atlas">Atlas</a><button type="button" id="navtalk">Talk</button></nav></div></header>
+
+<main id="top">
+<section class="hd wrap">
+  <span class="lab">Observation 001 · Live specimen</span>
+  <h1>Axia <span>septemaequatio</span></h1>
+  <p>An organism computed from fifteen real equations. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing here is drawn by hand: every organ, word and motion is solved live, sixty times a second.</p>
+  <div class="facts"><div><b>7</b><span class="lab">build the body</span></div><div><b>5</b><span class="lab">give it language</span></div><div><b>3</b><span class="lab">move it, no legs</span></div></div>
+</section>
+
+<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas>
+  <div class="tel" id="tel" aria-hidden="true"><span><i>r</i> 3.20</span></div>
+  <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
+</section>
+
 <section id="chat" aria-label="Chat with Axia">
-  <div class="chd"><b>Talking with Axia</b><label><input id="ctr" type="checkbox"> Hear English too</label><button id="cx" type="button">Close chat</button>
+  <div class="chd"><b>Talking with Axia</b><label><input id="ctr" type="checkbox"> Hear English too</label><button id="cx" type="button">Close</button>
     <small id="cmode">You write in English. Axia answers in Axian, out loud, with English subtitles under the plate and here.</small></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <form class="cf" id="cform"><input id="cin" type="text" maxlength="300" autocomplete="off" placeholder="Say something to Axia" aria-label="Message to Axia"><button type="submit">Send</button></form>
 </section>
-<style>.talk{max-width:1240px;margin:auto;padding:16px max(5vw,16px) 0}
-.talk form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.talk label.t{flex:1 1 100%;font:600 15px Syne,sans-serif}
-.talk input[type=text]{flex:1 1 260px;font:16px "IBM Plex Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
-.talk input[type=text]:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
-#bs{background:var(--cy);color:#04121a;border-color:var(--cy);font-weight:600}
-.opts{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}.opts label{display:flex;gap:8px;align-items:center;min-height:44px}
-.opts input[type=range]{width:150px;accent-color:var(--mag)}.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--cy)}.opts output{color:var(--ink);font-variant-numeric:tabular-nums}
-#scr{position:relative;display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;min-height:24px}
-.tile{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;border:1px solid rgba(111,243,255,.28);background:rgba(5,6,13,.6);transition:transform .2s,background .2s}
-.tile.in{border-color:rgba(255,207,107,.45)}.tile.on{background:rgba(111,243,255,.16);transform:translateY(-3px)}.tile canvas{width:56px;height:56px}.tile span{font-size:12px;color:var(--mute);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
-<div class="ctl"><button id="bp" type="button">Pause</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button><small>Tap anywhere: it warps toward the point. Turn on 360° and drag to orbit around it. Zoom with + and −, a pinch, or Ctrl + scroll; when zoomed in, drag to look around. Species and morphology are invented; the mathematics is real.</small></div>
-<div class="talk">
-  <form id="tf"><label class="t" for="tx">Speak to Axia</label><input id="tx" type="text" maxlength="160" autocomplete="off" placeholder="Type anything, in any language" value="Hello Axia, what are you?"><button id="bs" type="submit">Make it speak</button></form>
-  <div class="opts"><label>Mood r <input id="mr" type="range" min="2.8" max="4" step="0.01" value="3.2"> <output id="mo">3.20 rhythmic</output></label><label><input id="tr" type="checkbox"> Translate aloud after it speaks</label></div>
-  <div id="scr" aria-live="polite"></div>
+
+<div class="below wrap">
+  <div class="figcap">
+    <p>Fig. 1 · Live render. Tap the field and Axia warps toward the point. 360° then drag to orbit; pinch or ± to zoom into the brain. The species is invented; the mathematics is real.</p>
+    <div class="ctl"><button id="bp" type="button">Pause</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button></div>
+  </div>
+  <div class="console">
+    <form id="tf"><div class="row"><label class="t lab" for="tx">Console · type anything and Axia sings it in Axian</label><input id="tx" type="text" maxlength="160" autocomplete="off" placeholder="Type anything, in any language" value="Hello Axia, what are you?"><button id="bs" type="submit">Speak</button></div></form>
+    <div class="opts"><label>Mood r <input id="mr" type="range" min="2.8" max="4" step="0.01" value="3.2"> <output id="mo">3.20 rhythmic</output></label><label><input id="tr" type="checkbox"> Translate aloud after</label></div>
+    <div id="scr" aria-live="polite"></div>
+  </div>
 </div>
 
-<style>.an{max-width:1240px;margin:auto}.an h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:8px}.an>p{color:var(--mute);margin:0 0 24px;max-width:66ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 65%)}
-.card b{display:flex;gap:10px;align-items:baseline;font:600 20px/1.2 Syne,sans-serif}.card b i{font-style:normal;color:var(--c);font-size:15px}.card b span{margin-left:auto;font:500 13px "IBM Plex Sans",sans-serif;color:var(--c)}
-.eq{font-family:"STIX Two Text",serif;font-size:19px;margin:12px 0;color:var(--c);overflow-x:auto;white-space:nowrap;padding-bottom:2px}
-.card p{margin:0;color:var(--mute);font-size:15px}.card p+p{margin-top:8px}.card .k{color:var(--ink)}</style>
-<section class="band an">
-  <h2>Seven organs, seven laws</h2>
-  <p>Read from the tail upward: order, then chaos, then infinity, possibility, spacetime, vibration, and the part of it that is never fully here. New to all this? <a href="about.html" style="color:var(--cy)">Read the simple guide</a>, with a moving picture for every equation.</p>
-  <div class="grid">
-    <article class="card" style="--c:var(--gold)"><b><i>1</i>Spine<span>Order</span></b>
-      <div class="eq">ζ(s) = Σ<sub>n≥1</sub> 1 / n<sup>s</sup></div>
-      <p>72 vertebrae, one per integer, each sized n<sup>−1/2</sup>, so they shrink toward a tail that runs off the plate and never ends. Primes glow gold; arcs join every prime to its multiples.</p>
-      <p class="k">The ribbon riding the spine is Z(t), the zeta function on the critical line, computed with the Riemann–Siegel formula. Where it crosses the spine sit the first seven nontrivial zeros, t ≈ 14.13 to 40.92. Seven zeros, seven organs.</p></article>
-    <article class="card" style="--c:var(--mag)"><b><i>2</i>Heart<span>Chaos</span></b>
-      <div class="eq">ẋ = σ(y−x), ẏ = x(ρ−z)−y, ż = xy−βz</div>
-      <p>σ = 10, ρ = 28, β = 8/3, integrated with Runge–Kutta every frame and seen from a slowly turning angle.</p>
-      <p class="k">Each time the trajectory jumps between lobes, the heart fires a pulse along the spine in both directions. Its circulation is genuinely deterministic chaos: you cannot predict the next beat.</p></article>
-    <article class="card" style="--c:var(--vi)"><b><i>3</i>Brain<span>Infinity</span></b>
-      <div class="eq">z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + c</div>
-      <p>Rendered live inside the brain membrane, endlessly zooming into Seahorse Valley and back out, with colours that drift as it thinks.</p>
-      <p class="k">Smaller brains bud from its edge, and smaller ones from theirs: the same set at three scales, self-similar thought.</p></article>
-    <article class="card" style="--c:var(--cy)"><b><i>4</i>Eye<span>Possibility</span></b>
-      <div class="eq">iℏ ∂ψ/∂t = −(ℏ²/2m)∇²ψ + Vψ</div>
-      <p>An exact solution: five eigenstates of a particle in a square well, each turning with phase e<sup>−iEt/ℏ</sup>. The eye shows |ψ|², the probability density, as it interferes with itself.</p>
-      <p class="k">Ghost copies orbit as unrealised states. The bright point is the most probable outcome, the place where its perception collapses. Faint fringes fan out ahead of it.</p></article>
-    <article class="card" style="--c:#c9b8ff"><b><i>5</i>Skin<span>Spacetime</span></b>
-      <div class="eq">G<sub>μν</sub> + Λg<sub>μν</sub> = (8πG/c⁴) T<sub>μν</sub></div>
-      <p>The body has mass, so the sky behind it lenses: every star and grid point is moved by the thin-lens solution θ = ½(β + √(β² + 4θ<sub>E</sub>²)), and each star throws a faint second image across the Einstein ring.</p>
-      <p class="k">The same curved grid runs through its membrane. It has no scales or hide; its surface is the bent geometry itself.</p></article>
-    <article class="card" style="--c:#8fe9ff"><b><i>6</i>Voice<span>Vibration</span></b>
-      <div class="eq">∂²u/∂t² = c²∇²u</div>
-      <p>Solved by finite differences on a grid spanning the whole sky. When it speaks, three sources at its aperture sing out of phase and interfere.</p>
-      <p class="k">The wavefronts physically shove the spacetime grid and the stars. Tap the plate to add your own disturbance and watch it collide with its voice.</p>
-      <p>You can hear it too: a seven-note chord tuned to the seven zeta zeros (each zero × 10 Hz, so 141 Hz to 409 Hz), with its tone swept by the live Lorenz heart, so no two utterances sound alike.</p></article>
-    <article class="card" style="--c:#e9e6f5"><b><i>7</i>Soul<span>Higher dimensions</span></b>
-      <div class="eq">z₁⁵ + z₂⁵ = 1 &nbsp;in ℂ²</div>
-      <p>A cross-section of the quintic Calabi–Yau, 25 patches, living in four real dimensions and projected to three by an angle that keeps turning.</p>
-      <p class="k">Each line fades by how far it reaches into the hidden fourth direction, so only part of the soul is ever visible here; the rest is always elsewhere.</p></article>
+<section class="an wrap" id="atlas">
+  <div class="an-h">
+    <div><span class="lab">The Atlas · 15 plates</span><h2>Anatomy of an equation</h2><p>Every organ, one law. Read it simply, or switch to the technical notes for how each one is computed.</p></div>
+    <div class="seg" role="group" aria-label="Reading level"><button type="button" id="lvS" aria-pressed="true">Simple</button><button type="button" id="lvT" aria-pressed="false">Technical</button></div>
   </div>
+  <div class="part"><span class="lab">I · The body</span><h3>Seven organs, seven laws</h3><p>Read from the tail upward: order, then chaos, infinity, possibility, spacetime, vibration, and the part of it that is never fully here.</p><div class="plates" id="body"></div></div>
+  <div class="part"><span class="lab">II · The language</span><h3>How it hears and speaks</h3><p>Your words pass through five equations in order: ear, vocabulary, grammar, mood, throat. The same text always becomes the same Axian sentence, which is what makes it a language and not noise.</p><div class="plates" id="lang"></div></div>
+  <div class="part"><span class="lab">III · The motion</span><h3>Travelling without legs</h3><p>Axia never walks. It edits space, flows as a wave, and when it has nowhere to be, it simply falls.</p><div class="plates" id="move"></div></div>
 </section>
+</main>
 
-<section class="band an">
-  <h2>Language: how Axia hears and speaks</h2>
-  <p>Your words pass through five equations, in order: the ear, the vocabulary, the grammar, the mood, the throat. Same text, same Axian sentence, every time. That is what makes it a language and not noise.</p>
-  <div class="grid">
-    <article class="card" style="--c:#a0dcff"><b><i>8</i>Ear<span>Hearing</span></b>
-      <div class="eq">F(ξ) = ∫ f(t) e<sup>−2πiξt</sup> dt</div>
-      <p>The ear takes a Fourier transform of your text, treated as a signal of character codes. Its spectrum rings out as bars around the ear.</p>
-      <p class="k">The strongest frequency picks the key: one of the seven zeta zeros becomes the root note of the reply. The spectral centroid sets how bright the voice is.</p></article>
-    <article class="card" style="--c:var(--gold)"><b><i>·</i>Vocabulary<span>Meaning</span></b>
-      <div class="eq">p(k) = 1 / (k<sup>s</sup> ζ(s))</div>
-      <p>Zipf's law: in every human language, the k-th most common word appears with probability ∝ 1/k<sup>s</sup>, and the constant that normalises it is the zeta function, the same one in Axia's spine.</p>
-      <p class="k">Each word's rank gives its information, −log₂ p. Common words get one short syllable; rare words get up to five.</p></article>
-    <article class="card" style="--c:var(--vi)"><b><i>·</i>Grammar<span>Broca's region</span></b>
-      <div class="eq">z → z² + c, &nbsp;c = c(word)</div>
-      <p>Every word is hashed to a point c in the complex plane, a place inside the Mandelbrot brain. Its Julia set is the word's glyph in Axian script.</p>
-      <p class="k">If c lies inside the Mandelbrot set the word is sung legato, gliding; if it escapes, it is clipped, staccato, harder the faster it escapes. The orbit of z picks each syllable's pitch from the Axian scale, which is the ratios of the zeta zeros.</p></article>
-    <article class="card" style="--c:var(--mag)"><b><i>·</i>Mood<span>Emotion and rhythm</span></b>
-      <div class="eq">x<sub>n+1</sub> = r x<sub>n</sub>(1 − x<sub>n</sub>)</div>
-      <p>The logistic map sets the rhythm and loudness of each syllable. Below r ≈ 3 it settles to a calm, even pulse; past 3 it alternates; past 3.57 it is chaos.</p>
-      <p class="k">Move the mood slider, or let your text move it: a question raises r, an exclamation raises it more, shouting in capitals more still. A question also bends the last note upward.</p></article>
-    <article class="card" style="--c:#8fe9ff"><b><i>9</i>Throat<span>Timbre</span></b>
-      <div class="eq">J<sub>m</sub>(j<sub>mn</sub> r) cos(mθ)</div>
-      <p>The throat is a circular membrane. Its vibration modes are Bessel functions, and their frequencies are the Bessel zeros: inharmonic, like a drum, not like a human voice.</p>
-      <p class="k">Each vowel excites a different set of modes, and you can watch the active mode's nodal pattern shimmer on the throat. Consonants are short filtered bursts.</p></article>
-  </div>
-</section>
-
-<section class="band an">
-  <h2>Motion: how Axia moves without legs</h2>
-  <p>Axia does not walk through space. It edits space, flows as a wave, and when it has nowhere to be, it simply falls.</p>
-  <div class="grid">
-    <article class="card" style="--c:#c9b8ff"><b><i>·</i>Warp<span>Travel</span></b>
-      <div class="eq">ds² = −c²dt² + (dx − v<sub>s</sub> f(r<sub>s</sub>) dt)² + dy² + dz²</div>
-      <p>The Alcubierre metric, a solution of Einstein's equations. Tap anywhere and Axia contracts the space ahead of it and expands the space behind it.</p>
-      <p class="k">Watch the grid: it bunches up in front of the bubble and stretches out behind, following the metric's expansion θ = v<sub>s</sub>(x/r) df/dr. Axia itself never moves; its bit of spacetime does.</p></article>
-    <article class="card" style="--c:var(--mag)"><b><i>·</i>Soliton<span>Body wave</span></b>
-      <div class="eq">u<sub>t</sub> + 6u u<sub>x</sub> + u<sub>xxx</sub> = 0</div>
-      <p>The Korteweg–de Vries equation and its exact solution u = (c/2) sech²(√c/2 (x − ct)): a wave that travels without ever spreading out.</p>
-      <p class="k">A soliton swells along the body from tail to brain whenever Axia warps, and a slower one runs through it at rest, like breath.</p></article>
-    <article class="card" style="--c:#a0dcff"><b><i>·</i>Drift<span>At rest</span></b>
-      <div class="eq">d²xᵘ/dτ² + Γᵘ<sub>αβ</sub> (dxᵅ/dτ)(dxᵝ/dτ) = 0</div>
-      <p>The geodesic equation. Left alone, Axia does nothing at all: it simply falls freely through curved spacetime, in the weak-field limit an orbit around the centre of its world.</p>
-      <p class="k">After a warp it falls back the same way, the way the Moon falls around the Earth.</p></article>
-  </div>
-</section>
+<footer><div class="wrap"><span class="lab">Axia septemaequatio · 15 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
 
 <script>
 {
@@ -389,14 +402,15 @@ function drawThroat(){const v=L.V,r=v.r,key=tm[0]+''+tm[1];
 function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,MZ*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
 let lastSub=null;
 function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w.t+w.p);cur=utter.cur;}else if(lastSub&&T<lastSub.until){words=lastSub.words;cur=lastSub.cur;}else return;
-  const fs=W<720?15:19,maxW=Math.min(W-56,820);ctx.font=`500 ${fs}px "IBM Plex Sans",sans-serif`;const sp=ctx.measureText(' ').width,lines=[[]];let lw=0;
+  const fs=W<720?15:19,maxW=Math.min(W-56,820);ctx.font=`400 ${fs}px "Inter",sans-serif`;const sp=ctx.measureText(' ').width,lines=[[]];let lw=0;
   words.forEach((w,i)=>{const ww=ctx.measureText(w).width;if(lw+ww>maxW&&lines[lines.length-1].length){lines.push([]);lw=0;}lines[lines.length-1].push([w,i,ww]);lw+=ww+sp;});
   let li=lines.findIndex(l=>l.some(x=>x[1]===cur));if(li<0)li=cur<0?0:lines.length-1;const show=lines.slice(Math.max(0,li-(li>0&&lines.length>2?1:0)),Math.max(0,li-(li>0&&lines.length>2?1:0))+2);
   const lh=fs*1.45,by=H-(W<720?66:64)-show.length*lh;ctx.textAlign='left';ctx.textBaseline='middle';
-  show.forEach((l,k)=>{const tw=l.reduce((a,x)=>a+x[2]+sp,-sp);let x=W/2-tw/2;const y=by+k*lh+lh/2;ctx.fillStyle='rgba(5,6,13,.72)';ctx.beginPath();ctx.roundRect(x-12,y-lh/2,tw+24,lh,8);ctx.fill();
-    l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#6ff3ff':i<cur?'#ece9f7':'rgba(236,233,247,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
-function drawHUD(){const r=+document.getElementById('mr').value;ctx.textAlign='left';ctx.font='500 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.7)';
-  const yb=W<720?H-74:H-14;ctx.fillText(`motion: ${mode}   view: ${v360?'360° orbit':'front'}   zoom: ${Zc.toFixed(1)}×`,14,yb-16);ctx.fillText(`mood r = ${r.toFixed(2)}${utter?'   speaking':''}`,14,yb);}
+  show.forEach((l,k)=>{const tw=l.reduce((a,x)=>a+x[2]+sp,-sp);let x=W/2-tw/2;const y=by+k*lh+lh/2;ctx.fillStyle='rgba(8,9,12,.8)';ctx.fillRect(x-12,y-lh/2,tw+24,lh);
+    l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#e3b661':i<cur?'#ecEAe4':'rgba(236,234,228,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
+const telEl=document.getElementById('tel');let telN=0;
+function drawHUD(){if(++telN%8)return;const r=+document.getElementById('mr').value;
+  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span>${utter?'<span>● speaking</span>':''}`;}
 
 const LB=[
  ['1','Spine','ζ(s) = Σ 1/nˢ','255,207,107',()=>{const f=fr(.18);return[f.x,f.y,f.nx*.17,f.ny*.17];}],
@@ -409,13 +423,13 @@ const LB=[
  ['8','Ear','F(ξ) = ∫ f(t) e^−2πiξt dt','160,220,255',()=>{const b=L.B;return[L.A.x,L.A.y,-b.nx*.06-b.tx*.2,-b.ny*.06-b.ty*.2];}],
  ['9','Throat','Jₘ(jₘₙ r) cos mθ','143,233,255',()=>{const v=L.V;return[v.x,v.y,v.nx*.12-v.tx*.15,v.ny*.12-v.ty*.15];}]];
 function drawLabels(){const wide=W>=720;ctx.textBaseline='alphabetic';
-  for(const[n,name,eq,c,fn]of LB){const[ax,ay,ox,oy]=fn();let lx=ax+ox*M,ly=ay+oy*M;lx=Math.max(14,Math.min(W-(wide?190:16),lx));ly=Math.max(wide?22:16,Math.min(H-(wide?34:16),ly));
-    ctx.strokeStyle=`rgba(${c},.55)`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(lx,ly);ctx.stroke();ctx.fillStyle=`rgba(${c},1)`;ctx.beginPath();ctx.arc(ax,ay,2.2,0,TAU);ctx.fill();
-    ctx.fillStyle='rgba(5,6,13,.85)';ctx.beginPath();ctx.arc(lx,ly,10,0,TAU);ctx.fill();ctx.strokeStyle=`rgba(${c},.9)`;ctx.stroke();
-    ctx.fillStyle=`rgb(${c})`;ctx.font='600 12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText(n,lx,ly+4);
-    if(wide){ctx.textAlign='left';ctx.font='600 14px Syne,sans-serif';const w1=ctx.measureText(name).width;ctx.font='italic 14px "STIX Two Text",serif';const w2=ctx.measureText(eq).width;
-      ctx.fillStyle='rgba(5,6,13,.6)';ctx.fillRect(lx+14,ly-14,Math.max(w1,w2)+12,38);
-      ctx.fillStyle='#ece9f7';ctx.font='600 14px Syne,sans-serif';ctx.fillText(name,lx+20,ly+1);ctx.fillStyle=`rgb(${c})`;ctx.font='italic 14px "STIX Two Text",serif';ctx.fillText(eq,lx+20,ly+18);}}}
+  for(const[n,name,eq,c,fn]of LB){const[ax,ay,ox,oy]=fn();let lx=ax+ox*M,ly=ay+oy*M;lx=Math.max(14,Math.min(W-(wide?200:70),lx));ly=Math.max(46,Math.min(H-(wide?70:66),ly));
+    ctx.strokeStyle='rgba(236,234,228,.38)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(lx,ly);ctx.lineTo(lx+(lx<ax?-8:8),ly);ctx.stroke();
+    ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.arc(ax,ay,2,0,TAU);ctx.fill();
+    const tag=String(n).padStart(2,'0')+' '+name.toUpperCase(),right=lx>=ax;ctx.font='500 10px "IBM Plex Mono",monospace';ctx.textAlign=right?'left':'right';
+    const tx=lx+(right?12:-12);ctx.fillStyle='rgba(8,9,12,.62)';const tw=ctx.measureText(tag).width;ctx.fillRect(right?tx-3:tx-tw-3,ly-10,tw+6,wide?32:14);
+    ctx.fillStyle='#ecEAe4';ctx.fillText(tag,tx,ly+1);
+    if(wide){ctx.fillStyle='rgba(236,234,228,.6)';ctx.font='italic 13px "STIX Two Text",serif';ctx.fillText(eq,tx,ly+17);}}}
 
 function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();render.m=1;}eyeRes();renderEye();
   ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();
@@ -614,5 +628,267 @@ requestAnimationFrame(tick);
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script>
+(()=>{
+const TAU=Math.PI*2;
+const C={gold:'#e3b661',mag:'#e08a6e',cy:'#8fc8d8',vi:'#b3a9df',ink:'#ecEAe4',mute:'#8c897f',line:'rgba(236,234,228,.18)',bg:'#0c0d11'};
+function hsh(s,seed){let h=2166136261^seed;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* ---------- the fifteen cards ---------- */
+const CARDS=[
+/* BODY */
+{g:'body',c:'gold',n:1,t:'Spine',tag:'Order',one:'A formula about the secret pattern of prime numbers.',
+ eq:'ζ(s) = 1 + 1/2ˢ + 1/3ˢ + 1/4ˢ + …',name:'The Riemann zeta function',
+ plain:'Prime numbers (2, 3, 5, 7, 11 …) are the atoms of counting: every whole number is made by multiplying primes together. They look scattered at random, yet the zeta function, one endless sum over all the numbers, secretly holds a map of where every prime sits. Its “zeros”, the spots where it equals zero, are the most famous unsolved puzzle in mathematics, with a million dollar prize waiting for whoever cracks it.',
+ why:'A spine keeps a body in order, and the counting numbers 1, 2, 3 … are the most basic order there is. So each vertebra is one number.',
+ where:'The long chain of beads from tail to head. Gold beads are primes. The wavy ribbon riding along it is the zeta function, and the places where it touches the spine are its first seven zeros. Seven zeros, seven organs.',
+ cap:'<b>Gold beads are primes.</b> Every few seconds one prime lights up and its arcs reach out to all its multiples. Every grey bead is built from gold ones.',d:'spine'},
+{g:'body',c:'mag',n:2,t:'Heart',tag:'Chaos',one:'The weather equation that gave us the butterfly effect.',
+ eq:'ẋ = σ(y − x),  ẏ = x(ρ − z) − y,  ż = xy − βz',name:'The Lorenz attractor',
+ plain:'In 1963 the scientist Edward Lorenz wrote three tiny equations for air rising and falling, a toy version of the weather. He noticed that a microscopic change at the start gave a completely different future. That is chaos: every step follows strict rules, yet the long term is impossible to predict. Drawn out, the path makes two butterfly wings and never repeats itself.',
+ why:'A heart beats in rhythm, but no two beats are ever exactly the same. Chaos is exactly that: order you cannot forecast.',
+ where:'The glowing loop in Axia’s chest. Each time the path jumps from one wing to the other, a pulse shoots along the spine.',
+ cap:'<b>Watch the bright dot.</b> It circles one wing, then suddenly switches. Nobody, not even the computer drawing it, can tell you in advance when the next switch comes.',d:'lorenz'},
+{g:'body',c:'vi',n:3,t:'Brain',tag:'Infinity',one:'One tiny rule that creates never ending detail.',
+ eq:'zₙ₊₁ = zₙ² + c',name:'The Mandelbrot set',
+ plain:'Take a number, square it, add a fixed number c, and repeat, again and again. For some values of c the answer stays small forever; for others it rushes off to infinity. Colour the “stays small” ones dark and you get the Mandelbrot set. Zoom into its edge anywhere and you find new spirals, seahorses and tiny copies of the whole shape, forever. Infinite complexity from a rule a child could follow.',
+ why:'A brain packs endless detail into a small space. So Axia’s brain is the most detailed shape in all of mathematics.',
+ where:'The big dark blob at the head, slowly zooming into itself, with smaller baby brains budding from its edge.',
+ cap:'<b>A live zoom into the edge</b>, a region called Seahorse Valley. However far it goes, there is always new detail waiting.',d:'mandel'},
+{g:'body',c:'cy',n:4,t:'Eye',tag:'Possibility',one:'The rule of the quantum world, where things are clouds of “maybe”.',
+ eq:'iℏ ∂ψ/∂t = −(ℏ²/2m) ∇²ψ + Vψ',name:'The Schrödinger equation',
+ plain:'Tiny particles like electrons do not sit at one exact spot. They exist as a wave of possibilities, a cloud that shows where they are likely to be. The Schrödinger equation tells how that cloud moves and ripples. Only when you look does the particle “choose” a place.',
+ why:'Axia does not see objects. It sees chances: where things are likely to be.',
+ where:'The round eye. The shimmering pattern inside is the probability cloud, and the bright spot is where Axia thinks things most probably are.',
+ cap:'<b>A particle trapped in a box.</b> The taller the glow, the more likely you would find it there. The dot marks the most likely spot right now, and it keeps moving.',d:'schro'},
+{g:'body',c:'cy',n:5,t:'Skin',tag:'Spacetime',one:'Mass bends space, and bent space bends light.',
+ eq:'Gμν + Λgμν = (8πG / c⁴) Tμν',name:'Einstein’s field equations',
+ plain:'Einstein showed that gravity is not really a pull, it is a dent. Heavy things curve the space around them, like a heavy ball sitting on a trampoline, and light passing nearby follows that curve. So a star hidden behind something heavy can look shifted, doubled, or stretched into a ring. Astronomers really photograph this; it is called gravitational lensing.',
+ why:'Axia has no skin made of cells. Its surface is bent space itself, and its body is heavy enough to warp the starlight behind it.',
+ where:'Look at the stars and grid lines just around Axia’s body. They bend, and some stars show up twice.',
+ cap:'<b>The dark circle is a heavy mass.</b> The grid behind it bends. The moving star appears as two images on opposite sides, and when it passes exactly behind, it spreads into a ring.',d:'lens'},
+{g:'body',c:'cy',n:6,t:'Voice',tag:'Vibration',one:'How every ripple, sound and vibration spreads.',
+ eq:'∂²u/∂t² = c² ∇²u',name:'The wave equation',
+ plain:'Drop a stone in a pond and rings spread out. Pluck a guitar string and it shakes. Speak, and waves of air pressure travel to an ear. One single equation describes all of these. When two waves meet, they add up where crests meet (louder) and cancel where a crest meets a dip (silence). That is called interference.',
+ why:'A voice is a wave. So Axia speaks by literally making waves in its world.',
+ where:'When Axia speaks, rings spread across the whole sky and push the grid and the stars around. Tap the screen to throw in your own ripple.',
+ cap:'<b>Two sources sending out waves.</b> Bright stripes are where the waves add up, dark stripes are where they cancel each other out.',d:'wave'},
+{g:'body',c:'vi',n:7,t:'Soul',tag:'Higher dimensions',one:'A shape that lives in dimensions we cannot see.',
+ eq:'z₁⁵ + z₂⁵ = 1',name:'A Calabi–Yau manifold',
+ plain:'String theory suggests our universe may have extra dimensions, curled up so small we never notice them. Calabi–Yau shapes are the leading guess for how they are curled. We cannot see a 4D or 6D shape directly, only its “shadow” in 3D, the same way a 3D cube casts a flat 2D shadow on a wall.',
+ why:'A soul is the part of you that is never fully visible. Axia’s soul literally lives partly in a direction your screen cannot show.',
+ where:'The crumpled, glowing knot of lines near the tail. Lines fade as they reach into the hidden dimension.',
+ cap:'<b>A simpler cousin: a 4D cube</b> (a tesseract) turning in four dimensions. You are seeing its shadow. Faded lines lean into the fourth direction. Axia’s soul is drawn the same way.',d:'soul'},
+/* LANGUAGE */
+{g:'lang',c:'cy',n:8,t:'Ear',tag:'Hearing',one:'Breaks any sound into the pure notes it is made of.',
+ eq:'F(ξ) = ∫ f(t) e^(−2πiξt) dt',name:'The Fourier transform',
+ plain:'Any messy signal, a song, a voice, even the letters you type, can be split into a mix of simple pure waves. The Fourier transform is the machine that does the unmixing. It is hiding inside your phone’s music player, MP3 files, JPEG photos and song recognition apps.',
+ why:'Your inner ear does this naturally, separating sound into pitches. Axia’s ear does it with maths.',
+ where:'When you type, little bars pop up around the ear: that is your text’s spectrum. The strongest bar chooses the musical key of Axia’s reply.',
+ cap:'<b>Top:</b> a wobbly signal that is secretly three pure waves added together. <b>Bottom:</b> the Fourier transform finds those three waves and how strong each one is.',d:'fourier'},
+{g:'lang',c:'gold',n:9,t:'Vocabulary',tag:'Meaning',one:'Why “the” is everywhere and “nebula” is rare.',
+ eq:'p(k) = 1 / (kˢ ζ(s))',name:'Zipf’s law',
+ plain:'In every human language, the most common word appears about twice as often as the second most common, three times as often as the third, and so on down the list. The same pattern shows up in city sizes and website visits. The number that balances the whole list is the zeta function, the very same one in Axia’s spine.',
+ why:'To turn your words into Axian, Axia needs to know which words are common (boring) and which are rare (surprising).',
+ where:'Common words become one short syllable. Rare words become long ones, up to five syllables. More surprise, more sound.',
+ cap:'<b>Word frequency falls like 1, ½, ⅓, ¼ …</b> The dots under each bar show how many Axian syllables that word gets.',d:'zipf'},
+{g:'lang',c:'vi',n:10,t:'Grammar',tag:'Writing',one:'Every word becomes its own unique picture.',
+ eq:'z → z² + c,   c = c(word)',name:'Julia sets',
+ plain:'Remember the brain’s rule, square and add c? If you keep c fixed and colour which starting points stay small, you get a Julia set. Every different c gives a different shape: some are solid blobs, some are spirals, some are fine dust. There are infinitely many.',
+ why:'Axia needs a written script. Each word is turned into a number c, which is a spot inside its own brain, and that spot’s Julia set becomes the letter for that word.',
+ where:'The little glyphs above each of Axia’s chat replies. If a word lands inside the brain it is sung smoothly; if it lands outside, it is spoken short and sharp.',
+ cap:'<b>Try it:</b> type any word. Left is its Axian glyph. Right is Axia’s brain, with a dot where your word landed.',d:'julia',ctrl:'text'},
+{g:'lang',c:'mag',n:11,t:'Mood',tag:'Rhythm',one:'One dial that turns a calm rhythm into chaos.',
+ eq:'xₙ₊₁ = r · xₙ (1 − xₙ)',name:'The logistic map',
+ plain:'This started as a model for animal populations: next year’s number depends on this year’s, with growth and a limit. With a low growth value r, it settles to one steady number. Turn r past 3 and it flips between two values, then four, then eight, and past about 3.57 it becomes pure chaos. One simple dial, from calm to wild.',
+ why:'Mood is rhythm. Calm means a steady beat; excited means a jumpy, unpredictable beat.',
+ where:'The Mood slider on the main page. Your messages move it too: a question raises it, an exclamation mark raises it more.',
+ cap:'<b>Try it:</b> drag the slider. Each bar is one beat of Axia’s voice: its height is how loud that syllable is.',d:'logistic',ctrl:'range'},
+{g:'lang',c:'cy',n:12,t:'Throat',tag:'Tone',one:'Why a drum sounds different from a guitar.',
+ eq:'Jₘ(jₘₙ r) cos(mθ)',name:'Bessel functions',
+ plain:'A guitar string vibrates at neat whole-number steps of pitch, which is why it sounds musical. A round drum skin vibrates in patterns described by Bessel functions, and their pitches are not neat multiples. That is why drums sound thuddy and strange instead of tuneful.',
+ why:'Axia is not human, so its voice should not sound human. A round membrane in its throat gives it a drum-like, otherworldly tone.',
+ where:'The circle at Axia’s throat, which shimmers with one of these patterns while it speaks.',
+ cap:'<b>Five ways a round drum skin can shake.</b> Pink moves up while blue moves down. The number shows each pattern’s pitch compared with the first, and none are neat whole numbers.',d:'drum'},
+/* MOVEMENT */
+{g:'move',c:'mag',n:13,t:'Warp',tag:'Travel',one:'Move by squeezing space, not by moving.',
+ eq:'ds² = −c²dt² + (dx − vₛ f(rₛ) dt)² + dy² + dz²',name:'The Alcubierre warp drive',
+ plain:'In 1994 the physicist Miguel Alcubierre found a solution to Einstein’s equations in which a bubble of space travels: space shrinks in front of it and stretches behind it, carrying the bubble along. Whatever is inside never actually moves through space. The maths is real, though building one would need a strange kind of matter nobody has ever found.',
+ why:'Axia has no legs, so this is how it gets around.',
+ where:'Tap anywhere on the main page. Watch the grid bunch up ahead of Axia and stretch out behind it as it shoots across.',
+ cap:'<b>Lines squeeze together in front of the bubble</b> and spread apart behind it. Inside, the spacing stays normal: the passenger feels nothing at all.',d:'warp'},
+{g:'move',c:'gold',n:14,t:'Soliton',tag:'Body wave',one:'A wave that never falls apart.',
+ eq:'uₜ + 6u uₓ + uₓₓₓ = 0',name:'The KdV equation',
+ plain:'Most waves spread out and fade away. In 1834 John Scott Russell chased a single wave on horseback along a Scottish canal, and it kept its exact shape for kilometres. The KdV equation explains why: the wave’s urge to spread and its urge to steepen cancel out perfectly. Today, waves like this carry internet data through fibre-optic cables.',
+ why:'When Axia moves, its body needs a wave that carries energy without losing its shape.',
+ where:'A bulge that runs along the body from tail to brain when Axia warps, and a slow “breath” wave when it rests.',
+ cap:'<b>Top:</b> an ordinary wave spreads out and fades. <b>Bottom:</b> a soliton keeps exactly the same shape, however far it travels.',d:'soliton'},
+{g:'move',c:'vi',n:15,t:'Drift',tag:'At rest',one:'Doing nothing, in curved space, still moves you.',
+ eq:'d²xᵘ/dτ² + Γᵘαβ (dxᵅ/dτ)(dxᵝ/dτ) = 0',name:'The geodesic equation',
+ plain:'The Moon is not held by an invisible rope. It is falling freely along the straightest possible path through curved space, called a geodesic, and that path happens to loop around the Earth. Astronauts float for the same reason: they and their space station are both falling together.',
+ why:'When Axia has nowhere to go, it does not have to do anything. It just falls, and gently orbits.',
+ where:'Leave Axia alone for a while and it slowly drifts in a loop around the centre of the screen.',
+ cap:'<b>The ball has no engine.</b> It just follows the curve of space, and the straightest path becomes an orbit.',d:'geo'}
+];
+
+function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+const TECH=[{"tex": "\\zeta(s)=\\sum_{n\\ge 1}\\frac{1}{n^{s}}", "t": ["72 vertebrae, one per integer, each sized n<sup>−1/2</sup>, so they shrink toward a tail that runs off the plate and never ends. Primes glow gold; arcs join every prime to its multiples.", "The ribbon riding the spine is Z(t), the zeta function on the critical line, computed with the Riemann–Siegel formula. Where it crosses the spine sit the first seven nontrivial zeros, t ≈ 14.13 to 40.92. Seven zeros, seven organs."]}, {"tex": "\\dot x=\\sigma(y-x),\\;\\; \\dot y=x(\\rho-z)-y,\\;\\; \\dot z=xy-\\beta z", "t": ["σ = 10, ρ = 28, β = 8/3, integrated with Runge–Kutta every frame and seen from a slowly turning angle.", "Each time the trajectory jumps between lobes, the heart fires a pulse along the spine in both directions. Its circulation is genuinely deterministic chaos: you cannot predict the next beat."]}, {"tex": "z_{n+1}=z_n^{2}+c", "t": ["Rendered live inside the brain membrane, endlessly zooming into Seahorse Valley and back out, with colours that drift as it thinks.", "Smaller brains bud from its edge, and smaller ones from theirs: the same set at three scales, self-similar thought."]}, {"tex": "i\\hbar\\,\\frac{\\partial\\psi}{\\partial t}=-\\frac{\\hbar^{2}}{2m}\\nabla^{2}\\psi+V\\psi", "t": ["An exact solution: five eigenstates of a particle in a square well, each turning with phase e<sup>−iEt/ℏ</sup>. The eye shows |ψ|², the probability density, as it interferes with itself.", "Ghost copies orbit as unrealised states. The bright point is the most probable outcome, the place where its perception collapses. Faint fringes fan out ahead of it."]}, {"tex": "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^{4}}\\,T_{\\mu\\nu}", "t": ["The body has mass, so the sky behind it lenses: every star and grid point is moved by the thin-lens solution θ = ½(β + √(β² + 4θ<sub>E</sub>²)), and each star throws a faint second image across the Einstein ring.", "The same curved grid runs through its membrane. It has no scales or hide; its surface is the bent geometry itself."]}, {"tex": "\\frac{\\partial^{2}u}{\\partial t^{2}}=c^{2}\\,\\nabla^{2}u", "t": ["Solved by finite differences on a grid spanning the whole sky. When it speaks, three sources at its aperture sing out of phase and interfere.", "The wavefronts physically shove the spacetime grid and the stars. Tap the plate to add your own disturbance and watch it collide with its voice.", "You can hear it too: a seven-note chord tuned to the seven zeta zeros (each zero × 10 Hz, so 141 Hz to 409 Hz), with its tone swept by the live Lorenz heart, so no two utterances sound alike."]}, {"tex": "z_1^{5}+z_2^{5}=1\\quad\\text{in } \\mathbb{C}^{2}", "t": ["A cross-section of the quintic Calabi–Yau, 25 patches, living in four real dimensions and projected to three by an angle that keeps turning.", "Each line fades by how far it reaches into the hidden fourth direction, so only part of the soul is ever visible here; the rest is always elsewhere."]}, {"tex": "\\hat f(\\xi)=\\int_{-\\infty}^{\\infty} f(t)\\,e^{-2\\pi i \\xi t}\\,dt", "t": ["The ear takes a Fourier transform of your text, treated as a signal of character codes. Its spectrum rings out as bars around the ear.", "The strongest frequency picks the key: one of the seven zeta zeros becomes the root note of the reply. The spectral centroid sets how bright the voice is."]}, {"tex": "p(k)=\\frac{1}{k^{s}\\,\\zeta(s)}", "t": ["Zipf's law: in every human language, the k-th most common word appears with probability ∝ 1/k<sup>s</sup>, and the constant that normalises it is the zeta function, the same one in Axia's spine.", "Each word's rank gives its information, −log₂ p. Common words get one short syllable; rare words get up to five."]}, {"tex": "z\\mapsto z^{2}+c,\\qquad c=c(\\text{word})", "t": ["Every word is hashed to a point c in the complex plane, a place inside the Mandelbrot brain. Its Julia set is the word's glyph in Axian script.", "If c lies inside the Mandelbrot set the word is sung legato, gliding; if it escapes, it is clipped, staccato, harder the faster it escapes. The orbit of z picks each syllable's pitch from the Axian scale, which is the ratios of the zeta zeros."]}, {"tex": "x_{n+1}=r\\,x_n\\,(1-x_n)", "t": ["The logistic map sets the rhythm and loudness of each syllable. Below r ≈ 3 it settles to a calm, even pulse; past 3 it alternates; past 3.57 it is chaos.", "Move the mood slider, or let your text move it: a question raises r, an exclamation raises it more, shouting in capitals more still. A question also bends the last note upward."]}, {"tex": "J_m\\!\\left(j_{mn}\\,r\\right)\\cos(m\\theta)", "t": ["The throat is a circular membrane. Its vibration modes are Bessel functions, and their frequencies are the Bessel zeros: inharmonic, like a drum, not like a human voice.", "Each vowel excites a different set of modes, and you can watch the active mode's nodal pattern shimmer on the throat. Consonants are short filtered bursts."]}, {"tex": "ds^{2}=-c^{2}dt^{2}+\\big(dx-v_s f(r_s)\\,dt\\big)^{2}+dy^{2}+dz^{2}", "t": ["The Alcubierre metric, a solution of Einstein's equations. Tap anywhere and Axia contracts the space ahead of it and expands the space behind it.", "Watch the grid: it bunches up in front of the bubble and stretches out behind, following the metric's expansion θ = v<sub>s</sub>(x/r) df/dr. Axia itself never moves; its bit of spacetime does."]}, {"tex": "u_t+6u\\,u_x+u_{xxx}=0", "t": ["The Korteweg–de Vries equation and its exact solution u = (c/2) sech²(√c/2 (x − ct)): a wave that travels without ever spreading out.", "A soliton swells along the body from tail to brain whenever Axia warps, and a slower one runs through it at rest, like breath."]}, {"tex": "\\frac{d^{2}x^{\\mu}}{d\\tau^{2}}+\\Gamma^{\\mu}_{\\alpha\\beta}\\,\\frac{dx^{\\alpha}}{d\\tau}\\frac{dx^{\\beta}}{d\\tau}=0", "t": ["The geodesic equation. Left alone, Axia does nothing at all: it simply falls freely through curved spacetime, in the weak-field limit an orbit around the centre of its world.", "After a warp it falls back the same way, the way the Moon falls around the Earth."]}];
+CARDS.forEach((k,idx)=>{const T=TECH[idx];
+  const d=el('article',{class:'plate','data-d':k.d});
+  let ctrl='';
+  if(k.ctrl==='text')ctrl='<div class="ctrl"><input type="text" value="hello" maxlength="24" aria-label="Type a word to see its Axian glyph"><output></output></div>';
+  if(k.ctrl==='range')ctrl='<div class="ctrl"><input type="range" min="2.6" max="4" step="0.01" value="3.2" aria-label="Mood r"><output></output></div>';
+  d.innerHTML=`<div class="meta"><span class="lab">Plate ${String(k.n).padStart(2,'0')}</span><span class="lab">${k.tag}</span></div>
+    <h4>${k.t}</h4><p class="one">${k.one}</p>
+    <div><div class="eq" data-tex="${T.tex.replace(/"/g,'&quot;')}">${k.eq}</div><div class="lab eqn">${k.name}</div></div>
+    <figure class="pf">${ctrl}<canvas role="img" aria-label="Diagram: ${k.t}"></canvas><figcaption>Fig. ${k.n+1} · ${k.cap}</figcaption></figure>
+    <div class="tx tx-s"><p>${k.plain}</p><dl><div><dt>Why Axia has it</dt><dd>${k.why}</dd></div><div><dt>Where to spot it</dt><dd>${k.where}</dd></div></dl></div>
+    <div class="tx tx-t">${T.t.map(p=>'<p>'+p+'</p>').join('')}</div>`;
+  document.getElementById(k.g).append(d);
+});
+function tex(){if(!window.katex)return false;document.querySelectorAll('.eq[data-tex]').forEach(e=>{try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,output:'html'});e.removeAttribute('data-tex');}catch(_){}});return true;}
+if(!tex())window.addEventListener('load',tex);
+const lvS=document.getElementById('lvS'),lvT=document.getElementById('lvT');
+function level(t){document.body.classList.toggle('tech',t);document.body.classList.toggle('simple',!t);lvS.setAttribute('aria-pressed',!t);lvT.setAttribute('aria-pressed',t);try{localStorage.setItem('axia-level',t?'t':'s');}catch(_){}}
+lvS.addEventListener('click',()=>level(false));lvT.addEventListener('click',()=>level(true));
+try{if(localStorage.getItem('axia-level')==='t')level(true);}catch(_){}
+document.getElementById('navtalk').addEventListener('click',()=>{if(!document.body.classList.contains('chatting'))document.getElementById('vc').click();});
+/* ---------- diagrams ---------- */
+const D={};
+function lbl(x,t,X,Y,col,align){x.fillStyle=col||C.mute;x.font='10.5px "IBM Plex Mono",monospace';x.textAlign=align||'left';x.fillText(t,X,Y);}
+function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;}
+
+D.spine=(x,w,h,t)=>{const N=24,pts=[];for(let n=1;n<=N;n++){const u=(n-1)/(N-1);pts.push({n,x:22+u*(w-44),y:h*.7+Math.sin(u*4+t*.6)*h*.05,r:Math.max(3.5,9*Math.pow(n,-.3))});}
+  const ps=[2,3,5,7],p=ps[Math.floor(t/2.6)%ps.length],k=Math.min(1,(t%2.6)/1.2);
+  x.lineWidth=1.6;pts.forEach(a=>{if(a.n>p&&a.n%p===0){const b=pts[p-1],mx=(a.x+b.x)/2,top=Math.min(a.y,b.y)-Math.min(h*.55,Math.abs(a.x-b.x)*.5);x.strokeStyle=`rgba(255,207,107,${.2+.65*k})`;x.beginPath();x.moveTo(b.x,b.y);x.quadraticCurveTo(mx,top,a.x,a.y);x.stroke();}});
+  x.strokeStyle=C.line;x.lineWidth=2;x.beginPath();pts.forEach((a,i)=>i?x.lineTo(a.x,a.y):x.moveTo(a.x,a.y));x.stroke();
+  pts.forEach(a=>{const pr=isPrime(a.n),hit=a.n%p===0&&a.n!==p;x.beginPath();x.arc(a.x,a.y,a.r,0,TAU);if(pr){x.shadowColor=C.gold;x.shadowBlur=a.n===p?24:8;x.fillStyle=C.gold;}else{x.shadowBlur=0;x.fillStyle=hit?'#9c8656':'#3a3656';}x.fill();x.shadowBlur=0;
+    if(pr||hit||a.n===1)lbl(x,a.n,a.x,a.y+a.r+15,pr?C.gold:hit?'#d9c48f':C.mute,'center');});
+  lbl(x,`Prime ${p} reaches all its multiples`,14,22,C.gold);};
+
+D.lorenz={init:s=>{s.p=[1,1,20];s.tr=[];s.sw=0;s.sg=1;for(let i=0;i<9000;i++){const[a,b,c]=s.p,dt=.006;s.p=[a+10*(b-a)*dt,b+(a*(28-c)-b)*dt,c+(a*b-8/3*c)*dt];if(i>7200)s.tr.push(s.p.slice());}s.sg=Math.sign(s.p[0]);},f:(x,w,h,t,s)=>{
+  for(let k=0;k<6;k++){const[a,b,c]=s.p,dt=.006;const d1=10*(b-a),d2=a*(28-c)-b,d3=a*b-8/3*c;s.p=[a+d1*dt,b+d2*dt,c+d3*dt];const sg=Math.sign(s.p[0]);if(sg&&sg!==s.sg){s.sw++;s.sg=sg;}s.tr.push(s.p.slice());}
+  if(s.tr.length>2400)s.tr.splice(0,s.tr.length-2400);
+  const sc=Math.min(w/52,h/54),ox=w/2,oy=h-12;const P=q=>[ox+q[0]*sc,oy-q[2]*sc*.92];
+  x.lineWidth=1.2;for(let i=1;i<s.tr.length;i++){const a=P(s.tr[i-1]),b=P(s.tr[i]),u=i/s.tr.length;x.strokeStyle=`rgba(255,92,168,${u*.85})`;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}
+  const e=P(s.p);x.fillStyle='#fff';x.shadowColor=C.mag;x.shadowBlur=18;x.beginPath();x.arc(e[0],e[1],4,0,TAU);x.fill();x.shadowBlur=0;
+  lbl(x,`Wing switches (heartbeats): ${s.sw}`,14,22,C.mag);}};
+
+D.mandel={init:(s,w,h)=>{s.cw=Math.round(w/2);s.ch=Math.round(h/2);s.off=document.createElement('canvas');s.off.width=s.cw;s.off.height=s.ch;s.img=s.off.getContext('2d').createImageData(s.cw,s.ch);},f:(x,w,h,t,s)=>{
+  const cyc=(t%16)/16,z=Math.pow(1/700,(1-Math.cos(cyc*TAU))/2),TX=-.743643887,TY=.131825904,CX=TX+(-.6-TX)*z,CY=TY+(0-TY)*z,span=3*z,it=Math.round(80+40*Math.log10(1/z)),d=s.img.data;
+  for(let j=0;j<s.ch;j++)for(let i=0;i<s.cw;i++){const a=CX+(i/s.cw-.5)*span*(s.cw/s.ch),b=CY+(j/s.ch-.5)*span;let zr=0,zi=0,n=0;while(n<it&&zr*zr+zi*zi<4){const q=zr*zr-zi*zi+a;zi=2*zr*zi+b;zr=q;n++;}
+    const o=(j*s.cw+i)*4;if(n>=it){d[o]=10;d[o+1]=8;d[o+2]=24;}else{const v=Math.sqrt(n/it);d[o]=40+215*v;d[o+1]=20+187*v*v;d[o+2]=90+90*(1-v)+17*v;}d[o+3]=255;}
+  s.off.getContext('2d').putImageData(s.img,0,0);x.imageSmoothingEnabled=true;x.drawImage(s.off,0,0,w,h);
+  lbl(x,`Zoom × ${Math.round(1/z)}`,14,22,C.vi);}};
+
+D.schro=(x,w,h,t)=>{const L=w-60,X0=30,base=h-30,N=160,amps=[1,.75,.55],ph=[0,1.3,2.4];let mx=0,best=0;const ys=[];
+  for(let i=0;i<=N;i++){const u=i/N;let re=0,im=0;amps.forEach((a,k)=>{const n=k+1,E=n*n*.9,s=a*Math.sin(n*Math.PI*u);re+=s*Math.cos(E*t+ph[k]);im-=s*Math.sin(E*t+ph[k]);});const p=re*re+im*im;ys.push(p);if(p>mx){mx=p;best=i;}}
+  const sc=(h-70)/4;x.beginPath();x.moveTo(X0,base);ys.forEach((p,i)=>x.lineTo(X0+i/N*L,base-p*sc));x.lineTo(X0+L,base);x.closePath();const g=x.createLinearGradient(0,base-4*sc,0,base);g.addColorStop(0,'rgba(111,243,255,.75)');g.addColorStop(1,'rgba(111,243,255,.05)');x.fillStyle=g;x.fill();
+  x.strokeStyle=C.cy;x.lineWidth=2;x.beginPath();ys.forEach((p,i)=>i?x.lineTo(X0+i/N*L,base-p*sc):x.moveTo(X0,base-p*sc));x.stroke();
+  x.fillStyle='#4a4670';x.fillRect(X0-8,24,8,base-24);x.fillRect(X0+L,24,8,base-24);x.fillRect(X0-8,base,L+16,3);
+  const bx=X0+best/N*L,by=base-ys[best]*sc;x.fillStyle='#fff';x.shadowColor=C.cy;x.shadowBlur=18;x.beginPath();x.arc(bx,by,5,0,TAU);x.fill();x.shadowBlur=0;
+  lbl(x,'most likely here',Math.min(Math.max(bx,60),w-60),Math.max(by-12,40),'#fff','center');lbl(x,'wall',X0-4,base+18,C.mute,'center');lbl(x,'wall',X0+L+4,base+18,C.mute,'center');};
+
+D.lens=(x,w,h,t)=>{const cx=w/2,cy=h/2,TE=Math.min(w,h)*.2,M=v=>{const dx=v[0]-cx,dy=v[1]-cy,r=Math.hypot(dx,dy)||1e-6,th=(r+Math.sqrt(r*r+4*TE*TE))/2;return[cx+dx/r*th,cy+dy/r*th];};
+  x.strokeStyle='rgba(155,123,255,.35)';x.lineWidth=1;const gs=26;
+  for(let gx=-gs;gx<=w+gs;gx+=gs){x.beginPath();for(let gy=-gs;gy<=h+gs;gy+=6){const p=M([gx,gy]);gy===-gs?x.moveTo(p[0],p[1]):x.lineTo(p[0],p[1]);}x.stroke();}
+  for(let gy=-gs;gy<=h+gs;gy+=gs){x.beginPath();for(let gx=-gs;gx<=w+gs;gx+=6){const p=M([gx,gy]);gx===-gs?x.moveTo(p[0],p[1]):x.lineTo(p[0],p[1]);}x.stroke();}
+  const sx=cx+Math.sin(t*.45)*w*.42,sy=cy+h*.04,dx=sx-cx,dy=sy-cy,b=Math.hypot(dx,dy)||1e-6,ux=dx/b,uy=dy/b,tp=(b+Math.sqrt(b*b+4*TE*TE))/2,tm=(b-Math.sqrt(b*b+4*TE*TE))/2;
+  const ring=Math.max(0,1-b/(TE*.35));x.strokeStyle=`rgba(255,207,107,${.15+ring*.8})`;x.lineWidth=2+ring*4;x.beginPath();x.arc(cx,cy,TE,0,TAU);x.stroke();
+  const star=(X,Y,r,a)=>{x.globalAlpha=a;x.fillStyle=C.gold;x.shadowColor=C.gold;x.shadowBlur=14;x.beginPath();x.arc(X,Y,r,0,TAU);x.fill();x.shadowBlur=0;x.globalAlpha=1;};
+  if(ring<.6){star(cx+ux*tp,cy+uy*tp,4.5,1);star(cx+ux*tm,cy+uy*tm,3,.75);}
+  x.globalAlpha=.25;x.strokeStyle=C.gold;x.setLineDash([3,5]);x.beginPath();x.arc(sx,sy,6,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,TE*.55);g.addColorStop(0,'#000');g.addColorStop(.8,'#0b0920');g.addColorStop(1,'rgba(111,243,255,.6)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,TE*.55,0,TAU);x.fill();
+  lbl(x,'dotted circle: where the star really is',14,22,C.mute);lbl(x,'gold: where you see it',14,40,C.gold);};
+
+D.wave={init:(s,w,h)=>{s.cw=Math.round(w/3);s.ch=Math.round(h/3);s.off=document.createElement('canvas');s.off.width=s.cw;s.off.height=s.ch;s.img=s.off.getContext('2d').createImageData(s.cw,s.ch);},f:(x,w,h,t,s)=>{
+  const d=s.img.data,a=[s.cw*.38,s.ch*.5],b=[s.cw*.62,s.ch*.5],k=.75,om=3;
+  for(let j=0;j<s.ch;j++)for(let i=0;i<s.cw;i++){const r1=Math.hypot(i-a[0],j-a[1]),r2=Math.hypot(i-b[0],j-b[1]);const v=(Math.sin(k*r1-om*t)/Math.sqrt(1+r1*.15)+Math.sin(k*r2-om*t)/Math.sqrt(1+r2*.15));const o=(j*s.cw+i)*4,p=Math.max(0,v),n=Math.max(0,-v);
+    d[o]=12+p*120+n*6;d[o+1]=13+p*110+n*8;d[o+2]=17+p*80+n*14;d[o+3]=255;}
+  s.off.getContext('2d').putImageData(s.img,0,0);x.drawImage(s.off,0,0,w,h);
+  [a,b].forEach(q=>{x.fillStyle='#fff';x.shadowColor=C.cy;x.shadowBlur=14;x.beginPath();x.arc(q[0]*3,q[1]*3,4,0,TAU);x.fill();x.shadowBlur=0;});
+  lbl(x,'source',a[0]*3,a[1]*3+22,'#fff','center');lbl(x,'source',b[0]*3,b[1]*3+22,'#fff','center');}};
+
+D.soul=(x,w,h,t)=>{const V=[];for(let i=0;i<16;i++)V.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+  const a=t*.5,b=t*.33,P=V.map(v=>{let[X,Y,Z,W]=v;let X2=X*Math.cos(a)-W*Math.sin(a),W2=X*Math.sin(a)+W*Math.cos(a);let Y2=Y*Math.cos(b)-Z*Math.sin(b),Z2=Y*Math.sin(b)+Z*Math.cos(b);
+    const k4=2.6/(3.4-W2),X3=X2*k4,Y3=Y2*k4,Z3=Z2*k4;const c=Math.cos(.5),sn=Math.sin(.5),Xr=X3*c-Z3*sn,Zr=X3*sn+Z3*c;const k3=3.2/(5-Zr),s=Math.min(w*.3,h*.3);return[w/2+Xr*k3*s,h/2+Y3*k3*s,W2];});
+  for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if(d&&!(d&(d-1))){const ww=(P[i][2]+P[j][2])/2,al=.25+.65*(ww+1.4)/2.8;x.strokeStyle=`rgba(184,146,255,${Math.max(.12,Math.min(.95,al))})`;x.lineWidth=d===8?1:2;x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke();}}
+  P.forEach(p=>{x.fillStyle=`rgba(255,255,255,${Math.max(.2,Math.min(1,.4+(p[2]+1.4)/2.8*.6))})`;x.beginPath();x.arc(p[0],p[1],2.6,0,TAU);x.fill();});
+  lbl(x,'faded = leaning into the 4th dimension',14,22,C.vi);};
+
+D.fourier=(x,w,h,t)=>{const comps=[[1,1,C.gold],[3,.55,C.mag],[5,.35,C.cy]],top=h*.36,amp=h*.12,N=200;
+  comps.forEach(c=>{x.strokeStyle=c[2];x.globalAlpha=.35;x.lineWidth=1;x.beginPath();for(let i=0;i<=N;i++){const u=i/N,y=top+Math.sin(c[0]*(u*TAU*2-t))*c[1]*amp;i?x.lineTo(14+u*(w-28),y):x.moveTo(14,y);}x.stroke();});x.globalAlpha=1;
+  x.strokeStyle='#fff';x.lineWidth=2.2;x.beginPath();for(let i=0;i<=N;i++){const u=i/N;let y=0;comps.forEach(c=>y+=Math.sin(c[0]*(u*TAU*2-t))*c[1]);y=top+y*amp;i?x.lineTo(14+u*(w-28),y):x.moveTo(14,y);}x.stroke();
+  lbl(x,'the signal (white) = three pure waves added up',14,18,C.mute);
+  const by=h-26,bw=Math.min(34,(w-60)/12);x.strokeStyle=C.line;x.beginPath();x.moveTo(20,by);x.lineTo(w-20,by);x.stroke();
+  for(let f=1;f<=8;f++){const bx=20+(f-.5)*(w-40)/8,c=comps.find(q=>q[0]===f);if(c){const hh=c[1]*(h*.3)*(.92+.08*Math.sin(t*3+f));x.fillStyle=c[2];x.fillRect(bx-bw/2,by-hh,bw,hh);}lbl(x,f,bx,by+16,c?c[2]:C.mute,'center');}
+  lbl(x,'what the ear hears: strength of each pitch',w-14,by-h*.33,C.mute,'right');};
+
+D.zipf=(x,w,h,t)=>{const W=['the','of','and','to','a','in','is','it'],n=W.length,bx0=20,bw=(w-40)/(n+2),by=h-46,top=40;const grow=Math.min(1,t/1.2);
+  x.strokeStyle='rgba(255,207,107,.5)';x.setLineDash([4,4]);x.beginPath();for(let k=1;k<=n;k+=.1){const X=bx0+(k-.5)*bw,Y=by-(by-top)/k;k===1?x.moveTo(X,Y):x.lineTo(X,Y);}x.stroke();x.setLineDash([]);
+  W.forEach((wd,i)=>{const k=i+1,hh=(by-top)/k*grow,X=bx0+i*bw+bw*.14,BW=bw*.72;x.fillStyle=`rgba(255,207,107,${.95-i*.07})`;x.fillRect(X,by-hh,BW,hh);lbl(x,wd,X+BW/2,by+15,C.ink,'center');x.fillStyle=C.gold;x.beginPath();x.arc(X+BW/2,by+28,3,0,TAU);x.fill();});
+  const X=bx0+(n+.4)*bw,BW=bw*1.2;x.fillStyle=C.gold;x.fillRect(X,by-3,BW,3);lbl(x,'nebula',X+BW/2,by+15,C.ink,'center');for(let s=0;s<5;s++){x.fillStyle=C.gold;x.beginPath();x.arc(X+BW/2+(s-2)*8,by+28,3,0,TAU);x.fill();}
+  lbl(x,'how often each word appears',14,22,C.mute);lbl(x,'rare word: 5 syllables',w-14,top+4,C.gold,'right');};
+
+D.julia={init:(s,w,h,fig)=>{s.inp=fig.querySelector('input');s.out=fig.querySelector('output');s.dirty=true;s.inp.addEventListener('input',()=>s.dirty=true);
+  s.M=document.createElement('canvas');const m=120;s.M.width=m;s.M.height=m;const mx=s.M.getContext('2d'),im=mx.createImageData(m,m);
+  for(let j=0;j<m;j++)for(let i=0;i<m;i++){const a=-2.1+i/m*2.8,b=-1.4+j/m*2.8;let zr=0,zi=0,n=0;while(n<60&&zr*zr+zi*zi<4){const q=zr*zr-zi*zi+a;zi=2*zr*zi+b;zr=q;n++;}const o=(j*m+i)*4;if(n>=60){im.data[o]=60;im.data[o+1]=40;im.data[o+2]=120;}else{const v=n/60;im.data[o]=10+120*v;im.data[o+1]=10+80*v;im.data[o+2]=25+160*v;}im.data[o+3]=255;}mx.putImageData(im,0,0);
+  s.J=document.createElement('canvas');s.J.width=s.J.height=140;},
+ f:(x,w,h,t,s)=>{if(s.dirty){s.dirty=false;const wd=(s.inp.value.trim().split(/\s+/)[0]||'silence').toLowerCase(),h1=hsh(wd,1),h2=hsh(wd,2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16;
+   s.cr=(Math.cos(ph)/2-Math.cos(2*ph)/4)*(1+rho)+rho*.05;s.ci=(Math.sin(ph)/2-Math.sin(2*ph)/4)*(1+rho);let zr=0,zi=0,n=0;while(n<80&&zr*zr+zi*zi<4){const q=zr*zr-zi*zi+s.cr;zi=2*zr*zi+s.ci;zr=q;n++;}s.inside=n>=80;
+   s.out.textContent=`“${wd}” lands ${s.inside?'inside the brain: sung smooth':'outside the brain: spoken sharp'}`;
+   const J=s.J,jx=J.getContext('2d'),im=jx.createImageData(140,140);for(let j=0;j<140;j++)for(let i=0;i<140;i++){let zr=-1.6+i/140*3.2,zi=-1.6+j/140*3.2,n=0;while(n<70&&zr*zr+zi*zi<4){const q=zr*zr-zi*zi+s.cr;zi=2*zr*zi+s.ci;zr=q;n++;}const o=(j*140+i)*4,v=n/70;
+     if(n>=70){im.data[o]=255;im.data[o+1]=207;im.data[o+2]=107;}else{im.data[o]=20+200*v*v;im.data[o+1]=10+150*v*v;im.data[o+2]=30+225*v;}im.data[o+3]=255;}jx.putImageData(im,0,0);}
+  const S=Math.min(h-30,w/2-24);x.drawImage(s.J,w/4-S/2,(h-S)/2+6,S,S);x.drawImage(s.M,3*w/4-S/2,(h-S)/2+6,S,S);
+  const px=3*w/4-S/2+(s.cr+2.1)/2.8*S,py=(h-S)/2+6+(s.ci+1.4)/2.8*S,pulse=4+2*Math.sin(t*4);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(px,py,pulse+3,0,TAU);x.stroke();x.fillStyle=s.inside?C.gold:C.cy;x.beginPath();x.arc(px,py,3,0,TAU);x.fill();
+  lbl(x,'its glyph',w/4,18,C.vi,'center');lbl(x,'where it lands in the brain',3*w/4,18,C.vi,'center');}};
+
+D.logistic={init:(s,w,h,fig)=>{s.inp=fig.querySelector('input');s.out=fig.querySelector('output');},f:(x,w,h,t,s)=>{const r=+s.inp.value;let v=.4;for(let i=0;i<300;i++)v=r*v*(1-v);const N=32,xs=[];for(let i=0;i<N;i++){v=r*v*(1-v);xs.push(v);}
+  s.out.textContent=`r = ${r.toFixed(2)}: ${r<3?'calm, steady beat':r<3.45?'alternating, two beats':r<3.57?'complex rhythm, repeats every 4 or 8':'chaos, never repeats'}`;
+  const bw=(w-28)/N,by=h-18,play=Math.floor(t*5)%N;xs.forEach((q,i)=>{const hh=q*(h-50),on=i===play;x.fillStyle=on?'#fff':`rgba(255,92,168,${.45+q*.5})`;if(on){x.shadowColor=C.mag;x.shadowBlur=16;}x.fillRect(14+i*bw+1,by-hh,bw-2,hh);x.shadowBlur=0;});
+  x.strokeStyle=C.line;x.beginPath();x.moveTo(14,by);x.lineTo(w-14,by);x.stroke();lbl(x,'loudness of each beat',14,18,C.mute);}};
+
+function besselJ(m,z){let s=0,term=Math.pow(z/2,m);let f=1;for(let i=1;i<=m;i++)f*=i;term/=f;for(let k=0;k<30;k++){s+=term;term*=-(z*z/4)/((k+1)*(k+1+m));}return s;}
+D.drum={init:(s,w,h)=>{s.R=Math.round(Math.min(w,h-40)/2.2);s.off=document.createElement('canvas');s.N=Math.round(s.R*2/2.5);s.off.width=s.off.height=s.N;s.img=s.off.getContext('2d').createImageData(s.N,s.N);s.modes=[[0,1,2.4048],[1,1,3.8317],[2,1,5.1356],[0,2,5.5201],[3,1,6.3802]];s.cache={};},f:(x,w,h,t,s)=>{
+  const mi=Math.floor(t/3.2)%5,[m,n,j]=s.modes[mi],N=s.N,key=mi;if(!s.cache[key]){const A=new Float32Array(N*N);let mx=0;for(let jj=0;jj<N;jj++)for(let i=0;i<N;i++){const X=(i+.5)/N*2-1,Y=(jj+.5)/N*2-1,r=Math.hypot(X,Y);if(r<=1){const v=besselJ(m,j*r)*Math.cos(m*Math.atan2(Y,X));A[jj*N+i]=v;mx=Math.max(mx,Math.abs(v));}else A[jj*N+i]=NaN;}for(let i=0;i<A.length;i++)A[i]/=mx;s.cache[key]=A;}
+  const A=s.cache[key],c=Math.cos(t*6*j/2.4048),d=s.img.data;for(let i=0;i<N*N;i++){const o=i*4,v=A[i];if(isNaN(v)){d[o+3]=0;continue;}const q=v*c,p=Math.max(0,q),ng=Math.max(0,-q);d[o]=14+213*p+129*ng;d[o+1]=15+167*p+185*ng;d[o+2]=20+77*p+202*ng;d[o+3]=255;}
+  s.off.getContext('2d').putImageData(s.img,0,0);const cx=w/2,cy=h/2+8;x.drawImage(s.off,cx-s.R,cy-s.R,2*s.R,2*s.R);x.strokeStyle='rgba(236,234,228,.35)';x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,s.R,0,TAU);x.stroke();
+  lbl(x,`pattern ${mi+1} of 5`,14,22,C.mute);lbl(x,`pitch × ${(j/2.4048).toFixed(2)}`,w-14,22,C.cy,'right');}};
+
+D.warp=(x,w,h,t)=>{const cx=w/2,cy=h/2,R=w*.12,sg=.06*w,A=w*.11,bump=q=>(Math.tanh((q+R)/sg)-Math.tanh((q-R)/sg))/2;
+  const shift=(t*w*.12)%(w*.05),map=xi=>xi+A*bump(xi-cx);
+  const lines=[];for(let k=-20;k<50;k++){const xi=k*w*.05-shift;const sx=map(xi);if(sx>-10&&sx<w+10)lines.push(sx);}
+  lines.sort((a,b)=>a-b);for(let i=0;i<lines.length;i++){const gap=i?lines[i]-lines[i-1]:w*.05,dens=Math.min(1,Math.max(0,(w*.05)/gap-.4));x.strokeStyle=`rgba(${Math.round(155+100*dens)},${Math.round(123-30*dens)},${Math.round(255-87*dens)},${.35+.5*dens})`;x.lineWidth=1.2+dens;x.beginPath();x.moveTo(lines[i],34);x.lineTo(lines[i],h-14);x.stroke();}
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,R*1.2);g.addColorStop(0,'rgba(111,243,255,.25)');g.addColorStop(1,'rgba(111,243,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.2,0,TAU);x.fill();
+  x.fillStyle='#fff';x.shadowColor=C.cy;x.shadowBlur=18;x.beginPath();x.ellipse(cx,cy,10,6,0,0,TAU);x.fill();x.shadowBlur=0;
+  lbl(x,'stretched behind',cx-R*1.6,24,C.vi,'center');lbl(x,'squeezed ahead',cx+R*1.6,24,C.mag,'center');lbl(x,'→ direction of travel',w-14,h-2,C.mute,'right');};
+
+D.soliton=(x,w,h,t)=>{const T=(t%7)/7,X0=30,L=w-60,lane=(y0,label,col,fn)=>{x.strokeStyle=C.line;x.beginPath();x.moveTo(14,y0);x.lineTo(w-14,y0);x.stroke();x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();for(let i=0;i<=240;i++){const u=i/240,X=14+u*(w-28),Y=y0-fn(X);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.lineTo(w-14,y0);x.lineTo(14,y0);x.closePath();x.globalAlpha=.15;x.fillStyle=col;x.fill();x.globalAlpha=1;lbl(x,label,14,y0-h*.3,col);};
+  const pos=X0+T*L,amp=h*.26,tt=T*5,wid=w*.035*Math.sqrt(1+tt*tt),a2=amp/Math.sqrt(1+tt*tt);
+  lane(h*.45,'ordinary wave: spreads and fades',C.mute,X=>a2*Math.exp(-(((X-pos)/wid)**2))*(1+.25*Math.cos((X-pos)/(w*.012))*Math.min(1,tt/2)));
+  lane(h-14,'soliton: keeps its shape',C.gold,X=>{const s=1/Math.cosh((X-pos)/(w*.035));return amp*s*s;});};
+
+D.geo={init:s=>{s.p=[.75,0];s.v=[0,.95];s.tr=[];},f:(x,w,h,t,s)=>{const cx=w/2,cy=h/2+6,S=Math.min(w*.42,h*.42);
+  for(let r=1;r<=7;r++){const rr=Math.pow(r/7,1.5)*1.5*S;x.strokeStyle=`rgba(155,123,255,${.12+.3*(1-r/7)})`;x.beginPath();x.ellipse(cx,cy,rr,rr*.55,0,0,TAU);x.stroke();}
+  for(let k=0;k<12;k++){const a=k/12*TAU;x.strokeStyle='rgba(155,123,255,.18)';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*1.5*S,cy+Math.sin(a)*1.5*S*.55);x.stroke();}
+  for(let k=0;k<8;k++){const dt=.004,r2=s.p[0]**2+s.p[1]**2+.02,g=.6/Math.pow(r2,1.5);s.v[0]-=g*s.p[0]*dt*8;s.v[1]-=g*s.p[1]*dt*8;s.p[0]+=s.v[0]*dt*8;s.p[1]+=s.v[1]*dt*8;}
+  s.tr.push([s.p[0],s.p[1]]);if(s.tr.length>420)s.tr.shift();
+  const P=q=>[cx+q[0]*S,cy+q[1]*S*.55];x.lineWidth=1.6;for(let i=1;i<s.tr.length;i++){const a=P(s.tr[i-1]),b=P(s.tr[i]);x.strokeStyle=`rgba(184,146,255,${i/s.tr.length})`;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,S*.22);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(155,123,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,S*.22,0,TAU);x.fill();
+  const b=P(s.p);x.fillStyle='#fff';x.shadowColor=C.vi;x.shadowBlur=16;x.beginPath();x.arc(b[0],b[1],5,0,TAU);x.fill();x.shadowBlur=0;
+  lbl(x,'no engine, only falling',14,22,C.vi);lbl(x,'dent in space',cx,cy+S*.22+16,C.mute,'center');}};
+
+/* ---------- run diagrams only while on screen ---------- */
+const live=new Map(),reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function start(det){const cv=det.querySelector('canvas');if(live.has(cv))return;const fig=det.querySelector('figure'),dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const spec=D[det.dataset.d],st={};if(spec.init)spec.init(st,w,h,fig);live.set(cv,{x,w,h,f:spec.f||spec,st,t0:performance.now(),vis:true,det});}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)start(e.target);const L=live.get(e.target.querySelector('canvas'));if(L)L.vis=e.isIntersecting;}),{rootMargin:'120px'});
+document.querySelectorAll('.plate').forEach(p=>io.observe(p));
+function aframe(now){requestAnimationFrame(aframe);if(document.body.classList.contains('chatting'))return;live.forEach(L=>{if(!L.vis)return;const t=reduceM?2:Math.max(0,(now-L.t0)/1000);L.x.fillStyle=C.bg;L.x.fillRect(0,0,L.w,L.h);try{L.f(L.x,L.w,L.h,t,L.st);}catch(e){if(!L.err){L.err=1;console.error('diagram',L.det.dataset.d,e.message);}}});}
+requestAnimationFrame(aframe);
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{[...live.values()].forEach(L=>{live.delete(L.x.canvas);start(L.det);});},250);});
+
+})();
 </script>
 </body></html>
