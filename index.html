@@ -130,7 +130,7 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
     <article class="card" style="--c:#e9e6f5"><b><i>·</i>Fold<span>Dimension jump</span></b>
       <div class="eq">x′ = x cos θ − w sin θ</div>
       <p>A rotation in the x–w plane, through the fourth spatial dimension where its Calabi–Yau soul already lives.</p>
-      <p class="k">As θ turns to 90°, its 3D shadow thins to a sliver and vanishes, lensing and all; it reappears somewhere else. The soul is the one part that never thins, because it was never fully here.</p></article>
+      <p class="k">Think of a coin turning edge-on to you: it thins to a line and seems to vanish, though it is all still there. Axia's body is a 3D slice of a 4D being, and as θ turns to 90° the slice turns edge-on to our space. Fully in w, it moves, then turns back and reappears elsewhere without crossing the space between. A diagram and captions on the plate walk through each stage. The soul never thins, because it was never fully here.</p></article>
     <article class="card" style="--c:#a0dcff"><b><i>·</i>Drift<span>At rest</span></b>
       <div class="eq">d²xᵘ/dτ² + Γᵘ<sub>αβ</sub> (dxᵅ/dτ)(dxᵝ/dτ) = 0</div>
       <p>The geodesic equation. Left alone, Axia does nothing at all: it simply falls freely through curved spacetime, in the weak-field limit an orbit around the centre of its world.</p>
@@ -343,6 +343,22 @@ function drawThroat(){const v=L.V,r=M*.04,key=tm[0]+''+tm[1];
   tx2.putImageData(timg,0,0);ctx.fillStyle='rgba(6,14,30,.85)';ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.fill();ctx.drawImage(tc,v.x-r,v.y-r,r*2,r*2);
   ctx.strokeStyle='rgba(143,233,255,.8)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.stroke();}
 
+/* ---- fold guide: a coin turning edge-on, in the x-w plane ---- */
+function drawFoldGuide(){const k=fold.k,fa=Math.min(1,k/.06,(1-k)/.06),wide=W>=720,bw=wide?190:150,bh=wide?150:120,x0=W-bw-12,y0=12;
+  ctx.save();ctx.globalAlpha=fa;ctx.fillStyle='rgba(5,6,13,.82)';ctx.strokeStyle='rgba(155,123,255,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x0,y0,bw,bh,12);ctx.fill();ctx.stroke();
+  const ox=x0+bw*.3,oy=y0+bh*.64,len=bw*.5;
+  ctx.strokeStyle='rgba(236,233,247,.5)';ctx.beginPath();ctx.moveTo(ox-10,oy);ctx.lineTo(ox+len+14,oy);ctx.moveTo(ox,oy+10);ctx.lineTo(ox,oy-len*.95);ctx.stroke();
+  ctx.font='500 11px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.75)';ctx.textAlign='left';ctx.fillText('x  (our space)',ox+4,oy+16);ctx.fillText('w  (4th dimension)',ox+6,oy-len*.95+4);
+  ctx.strokeStyle='rgba(184,146,255,.95)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+len*Math.cos(theta),oy-len*Math.sin(theta));ctx.stroke();
+  ctx.strokeStyle='rgba(111,243,255,1)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ox,oy+3);ctx.lineTo(ox+len*Math.cos(theta)+.01,oy+3);ctx.stroke();ctx.lineCap='butt';
+  ctx.strokeStyle='rgba(255,207,107,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ox,oy,18,-theta,0);ctx.stroke();
+  ctx.font='600 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='#ffcf6b';ctx.fillText(`θ = ${Math.round(theta*180/Math.PI)}°`,ox+24,oy-8);
+  ctx.fillStyle='#6ff3ff';ctx.font='500 11px "IBM Plex Sans",sans-serif';ctx.fillText('cyan = what you see',x0+10,y0+bh-8);ctx.restore();
+  const cap=k<.3?'Axia rotates out of our space, into the 4th dimension w':k<.42?'Like a coin turning edge-on, its 3D shadow thins to a line':k<.7?'Now fully in w: nothing of it is left in 3D, not even its gravity':k<.85?'Still in w, it has moved. Now it turns back toward us':'Its shadow returns, somewhere else. It never crossed the space between';
+  if(k>.3&&k<.72){ctx.save();ctx.setLineDash([3,7]);ctx.strokeStyle='rgba(220,210,255,.35)';ctx.lineWidth=1.2;const a=S(.5);ctx.beginPath();ctx.arc(a.x,a.y,M*.03*(1+.3*Math.sin(T*5)),0,TAU);ctx.stroke();ctx.restore();}
+  ctx.save();ctx.font=`500 ${wide?15:13}px "IBM Plex Sans",sans-serif`;ctx.textAlign='center';const tw=Math.min(W-24,ctx.measureText(cap).width+28),cx=W/2,cy=H-(wide?70:64);
+  ctx.globalAlpha=fa;ctx.fillStyle='rgba(5,6,13,.82)';ctx.beginPath();ctx.roundRect(cx-tw/2,cy-22,tw,34,17);ctx.fill();ctx.fillStyle='#ece9f7';ctx.fillText(cap,cx,cy,W-44);ctx.restore();}
+
 /* ---- soliton glow and HUD ---- */
 function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,M*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
 function drawHUD(){const r=+document.getElementById('mr').value;ctx.textAlign='left';ctx.font='500 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.7)';
@@ -371,16 +387,21 @@ function render(){lay();if(frame%2===0||!render.m){renderMandel();render.m=1;}re
   ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();drawSoul();
   const folding=theta>.002;
   if(folding){ctx.save();ctx.translate(L.C.x,L.C.y);ctx.scale(Math.max(.001,vis),1);ctx.translate(-L.C.x,-L.C.y);}
-  drawBody();drawSolitons();drawSpine();drawHeart();drawBrain();drawEar();drawEye();drawThroat();
-  if(folding){ctx.restore();const a=Math.sin(theta);ctx.strokeStyle=`rgba(236,233,247,${.7*a})`;ctx.lineWidth=1+2*a;ctx.beginPath();ctx.moveTo(L.C.x,L.C.y-H*.35*a);ctx.lineTo(L.C.x,L.C.y+H*.35*a);ctx.stroke();glow(L.C.x,L.C.y,M*.2*a,'220,210,255',.35*a);}
+  if(vis>.03){drawBody();drawSolitons();drawSpine();drawHeart();drawBrain();drawEar();drawEye();drawThroat();}
+  if(folding){ctx.restore();const a=Math.sin(2*theta);ctx.strokeStyle=`rgba(236,233,247,${.6*a})`;ctx.lineWidth=1+1.5*a;ctx.beginPath();ctx.moveTo(L.C.x,L.C.y-H*.3*a);ctx.lineTo(L.C.x,L.C.y+H*.3*a);ctx.stroke();}
+  if(fold)drawFoldGuide();
   if(showL&&!folding)drawLabels();drawHUD();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
 function warpTo(px,py){if(fold)return;const tg=clampP({x:Pm.x+(px-L.C.x)/M*.6,y:Pm.y+(py-L.C.y)/M*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
   warpS={fx:Pm.x,fy:Pm.y,tx:tg.x,ty:tg.y,t0:T,dur:1.4+d*5,d};wdir={x:dx/d,y:dy/d};sols.push({t0:T,c:8,x0:-4});}
-function foldNow(force){if(fold)return;if(warpS){if(!force)return;Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}const b=bounds();fold={t0:T,dur:3.4,x:(Math.random()*2-1)*b.x,y:(Math.random()*2-1)*b.y,moved:0};}
+function foldNow(force){if(fold)return;if(warpS){if(!force)return;Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}const b=bounds();let x,y;do{x=(Math.random()*2-1)*b.x;y=(Math.random()*2-1)*b.y;}while(Math.hypot(x-Pm.x,y-Pm.y)<b.x*.6);fold={t0:T,dur:7,ox:Pm.x,oy:Pm.y,x,y,k:0};}
 function move(dt){
-  if(fold){const k=(T-fold.t0)/fold.dur;mode='folding through w';if(k>=1){fold=null;theta=0;}else{theta=Math.PI/2*Math.sin(Math.PI*k);if(k>=.5&&!fold.moved){Pm.x=fold.x;Pm.y=fold.y;Vm.x=-Pm.y*.06;Vm.y=Pm.x*.06;fold.moved=1;}}}
+  if(fold){const k=(T-fold.t0)/fold.dur,sm=q=>q*q*(3-2*q);fold.k=k;mode='folding through w';
+    if(k>=1){fold=null;theta=0;Vm.x=-Pm.y*.06;Vm.y=Pm.x*.06;}
+    else if(k<.3)theta=Math.PI/2*sm(k/.3);
+    else if(k<.7){theta=Math.PI/2;const q=sm((k-.3)/.4);Pm.x=fold.ox+(fold.x-fold.ox)*q;Pm.y=fold.oy+(fold.y-fold.oy)*q;}
+    else{Pm.x=fold.x;Pm.y=fold.y;theta=Math.PI/2*sm((1-k)/.3);}}
   else if(warpS){const k=(T-warpS.t0)/warpS.dur;mode='Alcubierre warp';if(k>=1){Pm.x=warpS.tx;Pm.y=warpS.ty;Vm.x=Vm.y=0;vs=0;warpS=null;}
     else{const s=k*k*(3-2*k);Pm.x=warpS.fx+(warpS.tx-warpS.fx)*s;Pm.y=warpS.fy+(warpS.ty-warpS.fy)*s;vs=6*k*(1-k)/warpS.dur*warpS.d;}}
   else{mode='geodesic drift';const a2=.01,r2=Pm.x*Pm.x+Pm.y*Pm.y+a2,g=4e-5/Math.pow(r2,1.5);Vm.x-=g*Pm.x*dt;Vm.y-=g*Pm.y*dt;Vm.x*=1-.002*dt;Vm.y*=1-.002*dt;
