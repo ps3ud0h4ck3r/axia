@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Axia</title>
-<meta name="description" content="Axia zetigena: a live organism computed from twenty-one real equations. Watch it, talk to it, and read the atlas of its anatomy.">
+<meta name="description" content="Axia zetigena: a living form built from twenty-three equations and no Earth data. Watch it, talk to it, and read the atlas of its anatomy.">
 <meta name="theme-color" content="#08090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@ body.chatting .tel{display:none}
 .plate h4{font:300 36px/1 var(--head);letter-spacing:-.03em;margin:0}
 .plate .one{margin:-4px 0 0;color:var(--body);font-size:15px}
 .eq{color:var(--ink);overflow-x:auto;overflow-y:hidden;padding:4px 0 2px;font:19px/1.4 "STIX Two Text",serif;-webkit-overflow-scrolling:touch}
-.eq .katex{font-size:1.08em}.eq .katex-display{margin:0;text-align:left}.eq .katex-display>.katex{text-align:left}
+.eq .katex{font-size:1.08em}.eq .katex-display{margin:0;text-align:left}.eq .katex-display .katex .base{margin-left:0}.eq .katex-display>.katex{text-align:left}
 .eqn{margin-top:4px;font-size:9.5px}
 .pf{margin:0;border:1px solid var(--hair);background:var(--panel)}
 .pf canvas{display:block;width:100%;height:220px;touch-action:pan-y}
@@ -136,13 +136,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <span class="lab">Observation 001 · Live specimen</span>
   <h1>Axia <span>zetigena</span></h1>
   <span class="lab ety">zeti·gena · Latin, “born of zeta”. Every constant inside it descends from the zeros of ζ(s).</span>
-  <p>An organism computed from twenty-one real equations, with no Earth data inside: every constant is its own. Its spine is the zeta function, its heart a strange attractor, its brain the Mandelbrot set, its skin curved spacetime. Nothing here is drawn by hand: every organ, word and motion is solved live, sixty times a second.</p>
-  <div class="facts"><div><b>7</b><span class="lab">build the body</span></div><div><b>5</b><span class="lab">give it language</span></div><div><b>3</b><span class="lab">move it, no legs</span></div><div><b>6</b><span class="lab">make its mind</span></div></div>
+  <p>Built from twenty-three real equations, with no Earth data and no Earth body plan. It has no head, no spine and no organs. What you see is one slice of a shape in four dimensions; the substance inside sustains itself and divides; its edge is a boundary it keeps for itself. Alone, its parts drift apart. Talk to it, and it becomes one.</p>
+  <div class="facts"><div><b>7</b><span class="lab">being</span></div><div><b>6</b><span class="lab">knowing</span></div><div><b>5</b><span class="lab">expression</span></div><div><b>5</b><span class="lab">motion, time</span></div></div>
 </section>
 
-<section class="fig" aria-label="Animated specimen of Axia zetigena: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas>
+<section class="fig" aria-label="Animated specimen of Axia zetigena: a glowing translucent form, a slice of a four-dimensional shape, with self-dividing spots inside, a thin boundary line, small loci of activity, and lights around its edge that synchronise when you talk to it"><canvas id="cv"></canvas>
   <div class="tel" id="tel" aria-hidden="true"><span><i>r</i> 3.20</span></div>
-  <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
+  <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">Turn 4D</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
 </section>
 
 <section id="chat" aria-label="Chat with Axia">
@@ -154,7 +154,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <div class="below wrap">
   <div class="figcap">
-    <p>Fig. 1 · Live render. Tap the field and Axia warps toward the point. 360° then drag to orbit; pinch or ± to zoom into the brain. The species is invented; the mathematics is real.</p>
+    <p>Fig. 1 · Live slice. Tap outside the form and Axia warps toward the point; tap inside to excite it. Turn 4D, then drag, to tilt the slice through four dimensions; pinch or ± to zoom. Leave it alone and it comes apart; talk to it and it becomes one.</p>
     <div class="ctl"><button id="bp" type="button">Pause</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button></div>
   </div>
   <div class="console">
@@ -166,17 +166,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <section class="an wrap" id="atlas">
   <div class="an-h">
-    <div><span class="lab">The Atlas · 21 plates</span><h2>Anatomy of an equation</h2><p>Every organ, one law. Read it simply, or switch to the technical notes for how each one is computed.</p></div>
+    <div><span class="lab">The Atlas · 23 plates</span><h2>Anatomy without organs</h2><p>Twenty-three laws, grouped by what they do, not where they sit. Read them simply, or switch to the technical notes for how each one is computed.</p></div>
     <div class="seg" role="group" aria-label="Reading level"><button type="button" id="lvS" aria-pressed="true">Simple</button><button type="button" id="lvT" aria-pressed="false">Technical</button></div>
   </div>
-  <div class="part"><span class="lab">I · The body</span><h3>Seven organs, seven laws</h3><p>Read from the tail upward: order, then chaos, infinity, possibility, spacetime, vibration, and the part of it that is never fully here.</p><div class="plates" id="body"></div></div>
-  <div class="part"><span class="lab">II · The language</span><h3>How it hears and speaks</h3><p>Your words pass through five equations in order: ear, vocabulary, grammar, mood, throat. The same text always becomes the same Axian sentence, which is what makes it a language and not noise.</p><div class="plates" id="lang"></div></div>
-  <div class="part"><span class="lab">III · The motion</span><h3>Travelling without legs</h3><p>Axia never walks. It edits space, flows as a wave, and when it has nowhere to be, it simply falls.</p><div class="plates" id="move"></div></div>
-  <div class="part"><span class="lab">IV · The mind</span><h3>Nerves, memory, prediction</h3><p>Six systems that let Axia feel, remember, anticipate, synchronise, glow and keep its own time. None borrows a number measured on Earth: every constant is Axia’s own.</p><div class="plates" id="mind"></div></div>
+  <div class="part"><span class="lab">I · Being</span><h3>What makes it a someone</h3><p>Life, stripped of Earth: a boundary it keeps for itself, a substance that sustains itself against falling apart, and a model of its world. Everything here comes from those three, and from seven numbers.</p><div class="plates" id="being"></div></div>
+  <div class="part"><span class="lab">II · Knowing</span><h3>One sense, one model</h3><p>No eyes, no ears, no brain in a skull. What touches the blanket is unmixed, weighed as possibility, settled in a landscape, carried as a wave, remembered and predicted.</p><div class="plates" id="know"></div></div>
+  <div class="part"><span class="lab">III · Expression</span><h3>How it speaks</h3><p>Your words pass through Axia and come back as Axian: a vocabulary learned from you, a script of Julia glyphs, a rhythm set by mood, sung by its whole body and sent across its world.</p><div class="plates" id="expr"></div></div>
+  <div class="part"><span class="lab">IV · Motion and time</span><h3>Without legs, without a clock</h3><p>It reshapes space to travel, carries waves around its edge, falls freely when at rest, bends the light behind it, and keeps its own time.</p><div class="plates" id="move"></div></div>
+  <div class="part"><span class="lab">V · The glass</span><h3>Where Earth still touches it</h3><p>Axia is built without Earth data, but you are on Earth, so it has to be shown to you somehow. These are the only bridges, kept as thin as possible: the screen’s pixels and the three colour channels your eyes have; your device’s sample rate, the one anchor for its sound; the English subtitles; and the words on this page, including “creature” and “body”, which are ours, not Axia’s. None of these reach inside it. They are the glass you are looking through.</p></div>
 </section>
 </main>
 
-<footer><div class="wrap"><span class="lab">Axia zetigena · 21 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
+<footer><div class="wrap"><span class="lab">Axia zetigena · 23 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
 
 <script>
 {
@@ -225,14 +226,6 @@ function fr(u){const a=S(u-.004),b=S(u+.004);let tx=b.x-a.x,ty=b.y-a.y;const l=M
 const wid=(u,sd)=>M*(.014+.06*Math.pow(Math.sin(Math.PI*Math.min(Math.max(u,0),1)),1.3)+.05*gs((u-.5)/.13)+.035*gs((u-.93)/.07))*(sd>0?1.25:.7)*(1+.07*Math.sin(T*1.3+u*9+sd))*(1+.1*solAt(u));
 function fr3(u){const a=S3(u-.004),b=S3(u+.004);let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;let nx=-ty,ny=tx;if(ny<0){nx=-nx;ny=-ny;}const p=S3(u);return{x:p.x,y:p.y,z:p.z,tx,ty,nx,ny};}
 function Pt(f,t,n,dz,r){const q=proj(f.x+f.tx*t+f.nx*n,f.y+f.ty*t+f.ny*n,f.z+dz);q.r=r*q.s;q.dz=q.z-proj(f.x,f.y,f.z).z;q.tx=f.tx;q.ty=f.ty;q.nx=f.nx;q.ny=f.ny;return q;}
-function lay(){cam();const f5=fr3(.5),f1=fr3(.985),f8=fr3(.8),f3=fr3(.33),rb=M*(portrait?.15:.13),et=portrait?0:.5,en=portrait?1.5:1.6;
-  L.B=Pt(f1,M*.07,-M*.02,0,rb);
-  L.E=Pt(f1,M*.07+rb*et,-M*.02+rb*en,M*.08,M*(portrait?.06:.062));
-  L.H=Pt(f5,0,M*.13,M*.1,M*.1);
-  L.V=Pt(f8,0,M*.085,M*.05,M*.04);
-  L.S=Pt(f3,0,-M*.29,-M*.22,M*.12);
-  L.A=Pt(f1,M*.07-rb*.95,-M*.02-rb*.55,-M*.06,M*.042);
-  const c=S(.5);L.C={x:c.x,y:c.y,z:c.z};L.f5=fr(.5);L.f3=fr(.33);}
 
 /* Alcubierre: radial shift proportional to the bubble's expansion theta = v_s (x_s/r) df/dr */
 function alc(x,y){if(vs<1e-4)return[x,y];const dx=x-L.C.x,dy=y-L.C.y,r=Math.hypot(dx,dy)+1e-3,R=MZ*.42,sg=6/R,
@@ -309,100 +302,14 @@ function drawWave(){const d=wimg.data,n=gw*gh;for(let k=0,q=0;k<n;k++,q+=4){cons
   wx.putImageData(wimg,0,0);ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(wc,-cs/2,-cs/2,gw*cs,gh*cs);ctx.restore();}
 function glow(x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
 
-function drawSoul(){const s=L.S,sc=s.r*.82,al=T*.21,ya=T*.13+yaw,pi=.55+.2*Math.sin(T*.07)+pitch,n=5,st=9;
-  const ca=Math.cos(al),sa=Math.sin(al),cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi);
-  glow(s.x,s.y,s.r*1.5,'150,120,255',.16);
-  ctx.lineWidth=1;ctx.setLineDash([2,7]);ctx.lineDashOffset=-T*20;ctx.strokeStyle='rgba(220,210,255,.28)';ctx.beginPath();
-  for(const u of[.22,.38,.55]){const f=fr(u);ctx.moveTo(s.x,s.y);ctx.quadraticCurveTo((s.x+f.x)/2-f.nx*MZ*.08,(s.y+f.y)/2-f.ny*MZ*.08,f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
-  const bk=[[],[],[],[],[]];
-  for(let k1=0;k1<n;k1++)for(let k2=0;k2<n;k2++){const P=[];
-    for(let a=0;a<st;a++){const xi=a/(st-1)*Math.PI/2,row=[];for(let b=0;b<st;b++){const et=-1+2*b/(st-1),ch=Math.cosh(et),sh=Math.sinh(et),c=Math.cos(xi),sn=Math.sin(xi);
-      const m1=Math.pow(Math.hypot(c*ch,sn*sh),2/n),t1=Math.atan2(-sn*sh,c*ch)*2/n+TAU*k1/n,m2=Math.pow(Math.hypot(c*sh,sn*ch),2/n),t2=Math.atan2(-sn*ch,c*sh)*2/n+TAU*k2/n;
-      const X=m1*Math.cos(t1),Y=m2*Math.cos(t2),i1=m1*Math.sin(t1),i2=m2*Math.sin(t2),Z=ca*i1+sa*i2,Wd=-sa*i1+ca*i2,x2=X*cy+Z*sy,z2=-X*sy+Z*cy,y2=Y*cp-z2*sp;
-      row.push([s.x+x2*sc,s.y+y2*sc,Math.min(4,Math.floor(gs(Wd*1.25)*5))]);}P.push(row);}
-    for(let a=0;a<st;a++)for(let b=0;b<st;b++){const p=P[a][b];if(a<st-1){const q=P[a+1][b];bk[Math.min(p[2],q[2])].push(p,q);}if(b<st-1){const q=P[a][b+1];bk[Math.min(p[2],q[2])].push(p,q);}}}
-  ctx.lineWidth=.8;bk.forEach((L2,i)=>{ctx.strokeStyle=`rgba(226,214,255,${.04+.16*i})`;ctx.beginPath();for(let k=0;k<L2.length;k+=2){ctx.moveTo(L2[k][0],L2[k][1]);ctx.lineTo(L2[k+1][0],L2[k+1][1]);}ctx.stroke();});}
-
-function bodyPath(){const up=[],lo=[];for(let i=0;i<=90;i++){const u=-.02+i/90*1.02,f=fr(u),a=wid(u,-1)*f.s,b=wid(u,1)*f.s;up.push([f.x-f.nx*a,f.y-f.ny*a]);lo.push([f.x+f.nx*b,f.y+f.ny*b]);}
-  ctx.beginPath();up.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));for(let i=lo.length-1;i>=0;i--)ctx.lineTo(lo[i][0],lo[i][1]);ctx.closePath();}
-function drawBody(){const a=S(-.02),b=S(1),g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
-  g.addColorStop(0,'rgba(60,40,140,0)');g.addColorStop(.3,'rgba(80,50,170,.3)');g.addColorStop(.6,'rgba(130,50,150,.34)');g.addColorStop(1,'rgba(40,90,170,.36)');
-  /* fins: membranes grown at prime vertebrae */
-  vert.forEach((v,i)=>{if(!v.p||v.n>37)return;const f=fr(v.u),sd=(i%2?1:-1),len=M*f.s*(.05+.028*Math.log(v.n)),sw=.55+.3*Math.sin(T*.8+v.n);
-    const dx=f.nx*sd*Math.cos(sw)-f.tx*Math.sin(sw),dy=f.ny*sd*Math.cos(sw)-f.ty*Math.sin(sw),tx=f.x+dx*len,ty=f.y+dy*len,w=len*.28;
-    ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.quadraticCurveTo(f.x+dx*len*.5-dy*w,f.y+dy*len*.5+dx*w,tx,ty);ctx.quadraticCurveTo(f.x+dx*len*.5+dy*w*.4,f.y+dy*len*.5-dx*w*.4,f.x,f.y);
-    ctx.fillStyle='rgba(155,123,255,.1)';ctx.fill();ctx.strokeStyle='rgba(255,207,107,.32)';ctx.lineWidth=.7;ctx.stroke();});
-  bodyPath();ctx.fillStyle=g;ctx.fill();
-  ctx.save();bodyPath();ctx.clip();drawGrid(.42,.8);ctx.restore();
-  bodyPath();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(205,190,255,.55)';ctx.stroke();
-  ctx.setLineDash([2,14]);ctx.lineDashOffset=-T*40;ctx.strokeStyle='rgba(111,243,255,.6)';ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([]);}
-
-function drawSpine(){const vf=vert.map(v=>fr(v.u));
-  ctx.lineWidth=.7;ctx.strokeStyle='rgba(255,207,107,.11)';ctx.beginPath();
-  for(const v of vert){if(!v.p||v.n>36)continue;for(let m=2*v.n;m<=NV;m+=v.n){const fa=vf[v.n-1],fb=vf[m-1],md=fr((v.u+vert[m-1].u)/2),h=MZ*(.02+.25*Math.abs(v.u-vert[m-1].u))*(v.n===2?1:-1);
-    ctx.moveTo(fa.x,fa.y);ctx.quadraticCurveTo(md.x+md.nx*h,md.y+md.ny*h,fb.x,fb.y);}}ctx.stroke();
-  ctx.strokeStyle='rgba(255,236,190,.22)';ctx.lineWidth=1;ctx.beginPath();for(let u=-.4;u<=.06;u+=.01){const p=S(u);u<=-.4?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();
-  ctx.strokeStyle='rgba(255,236,190,.55)';ctx.lineWidth=2;ctx.beginPath();for(let u=.05;u<=.99;u+=.01){const p=S(u);u<=.05?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();
-  ctx.beginPath();for(let i=0;i<=ZS;i+=2){const t=i/ZS*ZT,f=fr(zu(t)),o=Zv[i]*MZ*.022;i?ctx.lineTo(f.x-f.nx*o,f.y-f.ny*o):ctx.moveTo(f.x-f.nx*o,f.y-f.ny*o);}
-  ctx.strokeStyle='rgba(111,243,255,.7)';ctx.lineWidth=1.3;ctx.stroke();
-  for(const t of tail){const p=S(t.u),r=MZ*.02/Math.sqrt(t.n)+.4;ctx.fillStyle=t.p?'rgba(255,207,107,.7)':'rgba(190,170,255,.25)';ctx.fillRect(p.x-r/2,p.y-r/2,r,r);}
-  vert.forEach((v,i)=>{const f=vf[i],r=MZ*.02/Math.sqrt(v.n)+.8;ctx.beginPath();ctx.ellipse(f.x,f.y,r*1.7,r*.6,Math.atan2(f.ny,f.nx),0,TAU);
-    if(v.p){ctx.fillStyle='rgba(255,207,107,.9)';ctx.fill();}else{ctx.strokeStyle='rgba(200,180,255,.55)';ctx.lineWidth=.8;ctx.stroke();}});
-  zeros.forEach((t,i)=>{const f=fr(zu(t)),r=MZ*.011*(1+.3*Math.sin(T*2+i));glow(f.x,f.y,r*3,'111,243,255',.45);ctx.fillStyle='#e9fdff';ctx.beginPath();ctx.arc(f.x,f.y,r*.45,0,TAU);ctx.fill();});
-  for(const p of pulses){const f=fr(p.u);glow(f.x,f.y,MZ*.035,'255,120,190',.7);}}
-
-function drawHeart(){const h=L.H,s=M*.0042*h.s,ph=T*.22+yaw,c=Math.cos(ph),sn=Math.sin(ph);
-  ctx.setLineDash([3,9]);ctx.lineDashOffset=-T*34;ctx.lineWidth=1.1;ctx.strokeStyle='rgba(255,92,168,.45)';ctx.beginPath();
-  for(let k=0;k<5;k++){const f=fr(.4+k*.05);ctx.moveTo(h.x,h.y);ctx.quadraticCurveTo((h.x+f.x)/2+f.tx*MZ*.04*(k-2),(h.y+f.y)/2+f.ty*MZ*.04*(k-2),f.x,f.y);}ctx.stroke();ctx.setLineDash([]);
-  glow(h.x,h.y,h.r*1.7,'255,92,168',.2+heartFlash*.32);
-  const n=trail.length,ch=25;ctx.lineWidth=1.15;
-  for(let i=0;i<n-1;i+=ch){const a=i/n;ctx.strokeStyle=`hsla(${330+a*60},100%,${58+a*16}%,${.06+a*.85})`;ctx.beginPath();
-    for(let k=i;k<=Math.min(n-1,i+ch);k++){const p=trail[k],X=h.x+s*(p[0]*c+p[1]*sn),Y=h.y-s*(p[2]-24);k===i?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}ctx.stroke();}
-  if(n){const p=trail[n-1];glow(h.x+s*(p[0]*c+p[1]*sn),h.y-s*(p[2]-24),MZ*.018,'255,230,200',.95);}}
-
-function blob(x,y,r,ph){ctx.beginPath();for(let i=0;i<=64;i++){const a=i/64*TAU,rr=r*(1+.07*Math.sin(3*a+ph)+.05*Math.sin(5*a-ph*.7)+.03*Math.sin(8*a+ph*1.3)),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
-function brainAt(x,y,r,ph,al,main){ctx.save();blob(x,y,r,ph);ctx.clip();ctx.globalAlpha=al;if(main&&mcRect)ctx.drawImage(mc,0,0,mcW,mcH,...mcRect);else ctx.drawImage(mf,x-r*1.15,y-r*1.15,r*2.3,r*2.3);ctx.restore();blob(x,y,r,ph);ctx.strokeStyle='rgba(200,170,255,.6)';ctx.lineWidth=1;ctx.stroke();}
-function drawBrain(){const b=L.B;glow(b.x,b.y,b.r*1.8,'150,100,255',.22+brainFlash*.3);
-  ctx.beginPath();for(let k=0;k<7;k++){const f=fr(.9+k*.012);ctx.moveTo(f.x,f.y);const a=k/7*TAU+T*.1;ctx.quadraticCurveTo(b.x+Math.cos(a)*b.r*.4,b.y+Math.sin(a)*b.r*.4,b.x,b.y);}ctx.strokeStyle='rgba(184,146,255,.3)';ctx.lineWidth=.8;ctx.stroke();
-  brainAt(b.x,b.y,b.r,T*.6,.94,1);
-  if(curGlyph&&T<glyphUntil){ctx.save();blob(b.x,b.y,b.r,T*.6);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.45*Math.min(1,(glyphUntil-T)*3);ctx.drawImage(curGlyph,b.x-b.r*.85,b.y-b.r*.85,b.r*1.7,b.r*1.7);ctx.restore();}
-  blob(b.x,b.y,b.r*1.06,T*.6);ctx.strokeStyle='rgba(184,146,255,.22)';ctx.lineWidth=3;ctx.stroke();
-  for(let k=0;k<3;k++){const a=T*.08+k*2.1+.6,r1=b.r*.3,x1=b.x+Math.cos(a)*b.r*1.2,y1=b.y+Math.sin(a)*b.r*1.2;brainAt(x1,y1,r1,T*.6+k,.85);
-    const a2=a+.9+T*.15,r2=r1*.32;brainAt(x1+Math.cos(a2)*r1*1.25,y1+Math.sin(a2)*r1*1.25,r2,T+k,.8);}}
-
-function drawEye(){const e=L.E,r=e.r,dx=e.x-L.B.x,dy=e.y-L.B.y,da=Math.atan2(dy,dx);
-  for(let k=0;k<9;k++){const rr=r*(1.45+k*.2),a=.13*Math.cos(k*1.1-T*3)**2;ctx.strokeStyle=`rgba(111,243,255,${a})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x,e.y,rr,da-.55,da+.55);ctx.stroke();}
-  glow(e.x,e.y,r*2,'111,243,255',.22);
-  for(let k=0;k<3;k++){const a=T*.5+k*TAU/3,x=e.x+Math.cos(a)*r*.42,y=e.y+Math.sin(a)*r*.42;ctx.save();ctx.beginPath();ctx.arc(x,y,r*.85,0,TAU);ctx.clip();ctx.globalAlpha=.24;ctx.drawImage(ec,x-r*.85,y-r*.85,r*1.7,r*1.7);ctx.restore();}
-  ctx.fillStyle='rgba(6,14,30,.92)';ctx.beginPath();ctx.arc(e.x,e.y,r,0,TAU);ctx.fill();
-  ctx.save();ctx.beginPath();ctx.arc(e.x,e.y,r,0,TAU);ctx.clip();ctx.drawImage(ec,e.x-r,e.y-r,r*2,r*2);ctx.restore();
-  ctx.strokeStyle='rgba(111,243,255,.8)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(e.x,e.y,r,0,TAU);ctx.stroke();
-  ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(111,243,255,.35)';ctx.lineWidth=.8;for(let k=1;k<=3;k++){ctx.beginPath();ctx.arc(e.x,e.y,r*(1+k*.12),0,TAU);ctx.stroke();}ctx.setLineDash([]);
-  const bx=e.x-r+best[0]*2*r,by=e.y-r+best[1]*2*r;glow(bx,by,r*.35,'255,255,255',.9);}
-
 /* ---- ear: Fourier spectrum of what it last heard ---- */
 let spec=new Float32Array(32).map((_,k)=>.25+.2*Math.sin(k*.9)),earPulse=0;
-function drawEar(){const a=L.A,r=a.r;glow(a.x,a.y,r*2.4,'160,220,255',.18+earPulse*.25);
-  ctx.strokeStyle='rgba(160,220,255,.75)';ctx.lineWidth=1.4;ctx.beginPath();
-  for(let k=0;k<32;k++){const an=k/32*TAU+T*.15,l=r*(.25+1.3*spec[k]*(.45+.55*earPulse+.12*Math.sin(T*3+k)));ctx.moveTo(a.x+Math.cos(an)*r,a.y+Math.sin(an)*r);ctx.lineTo(a.x+Math.cos(an)*(r+l),a.y+Math.sin(an)*(r+l));}ctx.stroke();
-  ctx.fillStyle='rgba(6,14,30,.92)';ctx.beginPath();ctx.arc(a.x,a.y,r,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(160,220,255,.7)';ctx.lineWidth=1;for(let k=1;k<=3;k++){ctx.beginPath();ctx.arc(a.x,a.y,r*k/3.4,0,TAU);ctx.stroke();}}
-
 /* ---- throat: Bessel membrane modes ---- */
 const JZ={'01':2.4048,'11':3.8317,'21':5.1356,'02':5.5201,'31':6.3802,'12':7.0156,'41':7.5883,'22':8.4172,'03':8.6537};
 const VOW={a:{m:1,n:1,p:['01','11','21','31']},e:{m:0,n:2,p:['01','02','03']},i:{m:1,n:2,p:['01','12','22','41']},o:{m:2,n:1,p:['01','11','02']},u:{m:0,n:1,p:['01','21']}};
 function BJ(m,x){let f=1;for(let i=2;i<=m;i++)f*=i;let t=Math.pow(x/2,m)/f,s=0;for(let k=0;k<30;k++){s+=t;t*=-(x*x/4)/((k+1)*(k+1+m));}return s;}
 const TR=40,tc=document.createElement('canvas');tc.width=tc.height=TR;const tx2=tc.getContext('2d'),timg=tx2.createImageData(TR,TR);let tmode='',trad=new Float32Array(64),tmx=1,tm=[0,1],throatAmp=0;
-function drawThroat(){const v=L.V,r=v.r,key=tm[0]+''+tm[1];
-  if(key!==tmode){tmode=key;const j=JZ[key];tmx=1e-6;for(let i=0;i<64;i++){trad[i]=BJ(tm[0],j*i/63);tmx=Math.max(tmx,Math.abs(trad[i]));}}
-  const d=timg.data,w=Math.cos(T*(14+tm[0]*4))*(.35+.65*throatAmp);
-  for(let y=0;y<TR;y++)for(let x=0;x<TR;x++){const dx=(x+.5)/TR*2-1,dy=(y+.5)/TR*2-1,rr=Math.hypot(dx,dy),q=(y*TR+x)*4;if(rr>1){d[q+3]=0;continue;}
-    const val=trad[Math.round(rr*63)]/tmx*Math.cos(tm[0]*Math.atan2(dy,dx)+T*.3)*w;if(val>0){d[q]=111;d[q+1]=243;d[q+2]=255;}else{d[q]=190;d[q+1]=120;d[q+2]=255;}d[q+3]=40+Math.abs(val)*215;}
-  tx2.putImageData(timg,0,0);ctx.fillStyle='rgba(6,14,30,.85)';ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.fill();ctx.drawImage(tc,v.x-r,v.y-r,r*2,r*2);
-  ctx.strokeStyle='rgba(143,233,255,.8)';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(v.x,v.y,r,0,TAU);ctx.stroke();}
-
 /* ---- soliton glow and HUD ---- */
-function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,MZ*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
 let lastSub=null;
 function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w.t+w.p);cur=utter.cur;}else if(lastSub&&T<lastSub.until){words=lastSub.words;cur=lastSub.cur;}else return;
   const fs=W<720?15:19,maxW=Math.min(W-56,820);ctx.font=`400 ${fs}px "Inter",sans-serif`;const sp=ctx.measureText(' ').width,lines=[[]];let lw=0;
@@ -413,24 +320,29 @@ function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w
     l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#e3b661':i<cur?'#ecEAe4':'rgba(236,234,228,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
 const telEl=document.getElementById('tel');let telN=0;
 function drawHUD(){if(++telN%8)return;const r=+document.getElementById('mr').value;
-  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>sync</i> ${Rsync.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
+  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>unity</i> ${Rsync.toFixed(2)}</span><span><i>parts</i> ${parts}</span><span><i>4D w</i> ${fW4.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
 
+const bAnchor=k=>{const b=bpts[k%64]||{x:fCent[0],y:fCent[1],a:0},p=lx2sx(b.x,b.y);return[p[0],p[1],Math.cos(b.a)*.09,Math.sin(b.a)*.09];};
+const lAnchor=nm=>{const l=locus[nm];if(!l)return[L.C.x,L.C.y,0,0];let dx=l.lx-fCent[0],dy=l.ly-fCent[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;const ext=(fRad*fS)/M+.05;return[l.x,l.y,dx*ext,dy*ext];};
 const LB=[
- ['1','Spine','ζ(s) = Σ 1/nˢ','255,207,107',()=>{const f=fr(.18);return[f.x,f.y,f.nx*.17,f.ny*.17];}],
- ['2','Heart','Lorenz attractor','255,92,168',()=>{const f=L.f5;return[L.H.x,L.H.y+L.H.r*.6,f.nx*.17-f.tx*.07,f.ny*.17-f.ty*.07];}],
- ['3','Brain','z → z² + c','184,146,255',()=>{const b=L.B;return[b.x-b.nx*b.r,b.y-b.ny*b.r,-b.nx*.08-b.tx*.06,-b.ny*.08-b.ty*.06];}],
- ['4','Eye','i ∂ψ/∂t = Ĥψ','111,243,255',()=>{const b=L.B;return[L.E.x,L.E.y+L.E.r,b.nx*.12+b.tx*.05,b.ny*.12+b.ty*.05];}],
- ['5','Skin','Gμν + Λgμν = 8π Tμν','201,184,255',()=>{const f=fr(.62),w=wid(.62,-1);return[f.x-f.nx*w,f.y-f.ny*w,-f.nx*.2,-f.ny*.2];}],
- ['6','Voice','∂²u/∂t² = c²∇²u','143,233,255',()=>{const v=L.V;return[v.x,v.y,v.nx*.26+v.tx*.05,v.ny*.26+v.ty*.05];}],
- ['7','Soul','Calabi–Yau  z₁⁵ + z₂⁵ = 1','233,230,247',()=>{const s=L.S,f=L.f3;return[s.x-f.tx*s.r,s.y-f.ty*s.r,-f.tx*.1,-f.ty*.1];}],
- ['8','Ear','F(ξ) = ∫ f(t) e^−2πiξt dt','160,220,255',()=>{const b=L.B;return[L.A.x,L.A.y,-b.nx*.06-b.tx*.2,-b.ny*.06-b.ty*.2];}],
- ['9','Throat','Jₘ(jₘₙ r) cos mθ','143,233,255',()=>{const v=L.V;return[v.x,v.y,v.nx*.12-v.tx*.15,v.ny*.12-v.ty*.15];}]];
-function drawLabels(){const wide=W>=720;ctx.textBaseline='alphabetic';
-  for(const[n,name,eq,c,fn]of LB){const[ax,ay,ox,oy]=fn();let lx=ax+ox*M,ly=ay+oy*M;lx=Math.max(14,Math.min(W-(wide?200:70),lx));ly=Math.max(46,Math.min(H-(wide?70:66),ly));
-    ctx.strokeStyle='rgba(236,234,228,.38)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(lx,ly);ctx.lineTo(lx+(lx<ax?-8:8),ly);ctx.stroke();
+ ['1','Form','slice of a 4D field','236,234,228',()=>bAnchor(48)],
+ ['2','Blanket','p(μ,η | b) = p(μ|b) p(η|b)','236,234,228',()=>bAnchor(8)],
+ ['3','Substance','Gray–Scott','227,182,97',()=>{let bq=-1,bv=.15;for(let q=0;q<FN*FN;q+=3)if(fM[q]&&gV[q]>bv){bv=gV[q];bq=q;}if(bq<0)return bAnchor(26);const x=(bq%FN+.5)*FCELL-FL,y=(Math.floor(bq/FN)+.5)*FCELL-FL,p=lx2sx(x,y);let dx=x-fCent[0],dy=y-fCent[1];const n=Math.hypot(dx,dy)||1;return[p[0],p[1],dx/n*.12,dy/n*.12];}],
+ ['4','Genome','ζ(s) = Σ 1/nˢ','227,182,97',()=>lAnchor('genome')],
+ ['5','Landscape','z → z² + c','179,169,223',()=>lAnchor('landscape')],
+ ['6','Belief','i ∂ψ/∂t = Ĥψ','143,200,216',()=>lAnchor('belief')],
+ ['7','Drive','Lorenz','224,138,110',()=>lAnchor('drive')],
+ ['8','Unity','Kuramoto','227,182,97',()=>bAnchor(37)]];
+function drawLabels(){const wide=W>=720,lh=wide?36:18;ctx.textBaseline='alphabetic';ctx.font='500 10px "IBM Plex Mono",monospace';
+  const items=LB.map(([n,name,eq,c,fn])=>{const[ax,ay,ox,oy]=fn();const lx=Math.max(14,Math.min(W-(wide?200:70),ax+ox*M)),ly=Math.max(46,Math.min(H-(wide?70:66),ay+oy*M)),
+    tag=String(n).padStart(2,'0')+' '+name.toUpperCase(),tw=ctx.measureText(tag).width,ew=wide?(ctx.font='italic 13px "STIX Two Text",serif',ctx.measureText(eq).width):0;ctx.font='500 10px "IBM Plex Mono",monospace';let right=lx>=ax;if(!right&&lx-12-tw<4)right=true;if(right&&lx+12+tw>W-4)right=false;
+    const bw=Math.max(tw,ew),x0=right?lx+9:lx-15-bw;return{ax,ay,lx,ly,tag,tw,right,x0,x1:x0+bw+6,eq,c};});
+  /* keep tags from overlapping: settle them top to bottom */
+  items.sort((p,q)=>p.ly-q.ly);for(let i=0;i<items.length;i++)for(let j=0;j<i;j++){const p=items[i],q=items[j];if(p.x0<q.x1&&q.x0<p.x1&&Math.abs(p.ly-q.ly)<lh){p.ly=q.ly+lh;}}
+  for(const it of items){const{ax,ay,lx,ly,tag,tw,right,eq,c}=it;
+    ctx.strokeStyle='rgba(236,234,228,.38)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(lx,ly);ctx.lineTo(lx+(right?8:-8),ly);ctx.stroke();
     ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.arc(ax,ay,2,0,TAU);ctx.fill();
-    const tag=String(n).padStart(2,'0')+' '+name.toUpperCase(),right=lx>=ax;ctx.font='500 10px "IBM Plex Mono",monospace';ctx.textAlign=right?'left':'right';
-    const tx=lx+(right?12:-12);ctx.fillStyle='rgba(8,9,12,.62)';const tw=ctx.measureText(tag).width;ctx.fillRect(right?tx-3:tx-tw-3,ly-10,tw+6,wide?32:14);
+    ctx.font='500 10px "IBM Plex Mono",monospace';ctx.textAlign=right?'left':'right';const tx=lx+(right?12:-12);ctx.fillStyle='rgba(8,9,12,.62)';ctx.fillRect(right?tx-3:tx-tw-3,ly-10,tw+6,wide?32:14);
     ctx.fillStyle='#ecEAe4';ctx.fillText(tag,tx,ly+1);
     if(wide){ctx.fillStyle='rgba(236,234,228,.6)';ctx.font='italic 13px "STIX Two Text",serif';ctx.fillText(eq,tx,ly+17);}}}
 
@@ -440,16 +352,8 @@ function drawLabels(){const wide=W>=720;ctx.textBaseline='alphabetic';
 const PHI=(1+Math.sqrt(5))/2,FEIG_A=2.502907875095893,FEIG_D=4.669201609102990,G1=zeros[0],GZ=zeros.map(z=>z/zeros[0]);
 let tau=0,gam=1,gamFly=1,vOverC=0,cA=1;           /* proper time, Lorentz factor, light speed of its world */
 
-/* -- nerves: FitzHugh–Nagumo cable, ε = 1/γ1, a = 1/φ, b = 2/α -- */
-const NN=56,nv=new Float32Array(NN),nw=new Float32Array(NN),nI=new Float32Array(NN),EPS=1/G1,NA=1/PHI,NB=2/FEIG_A;
-{let v=-1.2;for(let k=0;k<60;k++)v-=((v-v*v*v/3-(v+NA)/NB))/(1-v*v-1/NB);nv.fill(v);nw.fill((v+NA)/NB);}
-function stim(k,a){k=Math.max(0,Math.min(NN-1,k|0));nI[k]=Math.max(nI[k],a);}
-function nerveStep(){for(let s=0;s<10;s++){const h=.09;for(let i=0;i<NN;i++){const l=nv[i>0?i-1:i+1],r=nv[i<NN-1?i+1:i-1],v=nv[i],w=nw[i];
-      nv[i]=v+h*(v-v*v*v/3-w+(l+r-2*v)+nI[i]);nw[i]=w+h*EPS*(v+NA-NB*w);}}
-  for(let i=0;i<NN;i++)nI[i]*=.82;}
-const nodeU=i=>.975-.93*i/(NN-1);
-function drawNerves(){ctx.lineWidth=1;for(let i=0;i<NN;i++){const v=nv[i];if(v<0)continue;const f=fr(nodeU(i)),q={x:f.x-f.nx*MZ*.022,y:f.y-f.ny*MZ*.022},a=Math.min(1,v/1.8);
-    glow(q.x,q.y,MZ*.03*a+2,'190,230,255',.5*a);ctx.fillStyle=`rgba(230,245,255,${a})`;ctx.beginPath();ctx.arc(q.x,q.y,1.6+1.6*a,0,TAU);ctx.fill();}}
+/* -- nerves: now a 2D FitzHugh–Nagumo field across the whole form (see THE FORM) -- */
+function stim(k,a){if(!bpts.length)return;if(k===0){const b=bpts[hsh('st'+frame,2)%64];if(b.r)exciteAt(b.x,b.y,a);}else if(locus.drive)exciteAt(locus.drive.lx,locus.drive.ly,a);}
 
 /* -- memory: Hopfield network, N = 64, stores up to ⌊0.138 N⌋ patterns -- */
 const HN=64,HP=Math.floor(.138*HN),Wm=new Float32Array(HN*HN),hs=new Int8Array(HN).fill(1);let mem=[],recall=null,recallT=-9,memE=0;
@@ -487,18 +391,15 @@ function mindHear(text){const ws=(text.toLowerCase().match(/[\p{L}\p{N}']+/gu)||
 
 /* -- social sync: Kuramoto, 21 photophores, natural frequencies from the zeta zeros -- */
 const KN=21,kth=new Float32Array(KN).map((_,i)=>(hsh('k'+i,5)%1000)/1000*TAU),kom=new Float32Array(KN).map((_,i)=>1+(GZ[i%7]-GZ[3])*.18*(1+Math.floor(i/7)*.1));
-let Kc=.3,Rsync=0;
-function kuraStep(dt){Kc=Math.max(.3,Kc-dt*.06);let cr=0,ci=0;for(let i=0;i<KN;i++){cr+=Math.cos(kth[i]);ci+=Math.sin(kth[i]);}cr/=KN;ci/=KN;Rsync=Math.hypot(cr,ci);const psi=Math.atan2(ci,cr);
+let Kc=.1,Rsync=0;
+function kuraStep(dt){Kc=Math.max(.1,Kc-dt*.05);let cr=0,ci=0;for(let i=0;i<KN;i++){cr+=Math.cos(kth[i]);ci+=Math.sin(kth[i]);}cr/=KN;ci/=KN;Rsync=Math.hypot(cr,ci);const psi=Math.atan2(ci,cr);
   for(let i=0;i<KN;i++)kth[i]+=dt*TAU*.4*(kom[i]+Kc*Rsync*Math.sin(psi-kth[i]));}
-function drawLights(){for(let i=0;i<KN;i++){const u=.12+.78*i/(KN-1),sd=i%2?1:-1,f=fr(u),w=wid(u,sd)*MZ/M,x=f.x+f.nx*sd*w*.92,y=f.y+f.ny*sd*w*.92,a=Math.pow((1+Math.cos(kth[i]))/2,3);
-    glow(x,y,MZ*.02+2,glowRGB,.55*a);ctx.fillStyle=`rgba(${glowRGB},${.25+.75*a})`;ctx.beginPath();ctx.arc(x,y,1.3+1.4*a,0,TAU);ctx.fill();}}
 
 /* -- body glow: Planck's law in natural units, B(ν,T) = 2ν³ / (e^(ν/T) − 1), sampled at three zeta-zero frequencies -- */
 let Tb=.6,glowRGB='200,180,255';const NUB=[1,GZ[3],GZ[6]];
 function planck(nu,T){return 2*nu*nu*nu/(Math.expm1(nu/T));}
 function glowStep(dt){const r=+mr.value,beat=Math.min(1,heartFlash+brainFlash*.5),tg=.32+.55*(r-2.8)/1.2+.25*beat+.15*Rsync;Tb+=(tg-Tb)*(1-Math.pow(.3,dt));
   const b=NUB.map(n=>planck(n,Tb)),m=Math.max(...b);glowRGB=b.map(x=>Math.round(60+195*Math.pow(x/m,.8))).join(',');}
-function drawAura(){for(let k=0;k<9;k++){const u=.1+.85*k/8,f=fr(u);glow(f.x,f.y,MZ*(.09+.05*Math.sin(Math.PI*u)),glowRGB,.07+.05*Tb);}}
 
 /* -- proper time: dτ = dt / γ, γ = 1/√(1 − v²/c²), c = the speed of its own voice -- */
 function clockStep(dt){cA=Math.sqrt(.2)*cs*120/MZ||1;let v=Math.hypot(Vm.x,Vm.y);
@@ -507,16 +408,162 @@ function clockStep(dt){cA=Math.sqrt(.2)*cs*120/MZ||1;let v=Math.hypot(Vm.x,Vm.y)
   tau+=dt/gam;}
 
 let lastLobes=0;
-function mindStep(dt){nerveStep();kuraStep(dt);glowStep(dt);clockStep(dt);
-  if(lobes!==lastLobes){lastLobes=lobes;stim(Math.round(NN/2),.9);}}
+function mindStep(dt){kuraStep(dt);glowStep(dt);clockStep(dt);
+  if(lobes!==lastLobes){lastLobes=lobes;stim(1,.9);}}
 ['tx','cin'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{stim(0,1.2);Kc=Math.min(4,Kc+.08);});});
+
+/* ==== THE FORM ====
+   No Earth body plan: no head, no tail, no spine, no organs in fixed places.
+   What you see is a 2D slice through a 4D field built from the zeta spectrum. Its shape changes because
+   Axia moves through the fourth dimension, not because anything bends. Where the field is above threshold,
+   that is Axia; the threshold rises when its parts fall out of sync, so it can come apart into pieces.
+   Inside, the substance is a Gray–Scott reaction-diffusion field that keeps itself going and divides,
+   and signals cross it as FitzHugh–Nagumo waves. Its boundary is a Markov blanket. */
+const FN=96,FL=1.35,FCELL=2*FL/FN;
+const PHI_=(1+Math.sqrt(5))/2,GA=TAU/(PHI_*PHI_);
+const ZG=zeros.map(z=>z/zeros[0]);
+const NK=ZG.map((_,k)=>{const a=k*GA,b=k*GA*PHI_,v=[Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b)];const l=Math.hypot(...v);return v.map(x=>x/l);});
+const KAP=ZG.map(g=>2.3*g),AMP=ZG.map(g=>.25/g),PHS=ZG.map((_,k)=>k*GA);
+const fF=new Float32Array(FN*FN),fM=new Uint8Array(FN*FN);
+const gU=new Float32Array(FN*FN).fill(1),gV=new Float32Array(FN*FN),gU2=new Float32Array(FN*FN),gV2=new Float32Array(FN*FN);
+const GS_F=Math.SQRT2/zeros[5],GS_K=PHI_/zeros[2];                       /* f = √2/γ6, k = φ/γ3 */
+const hV=new Float32Array(FN*FN),hW=new Float32Array(FN*FN),hI=new Float32Array(FN*FN);
+const H_EPS=1/zeros[0],H_A=1/PHI_,H_B=2/2.502907875095893;               /* ε = 1/γ1, a = 1/φ, b = 2/α */
+let hRest=-1.2;{for(let k=0;k<60;k++)hRest-=((hRest-hRest**3/3-(hRest+H_A)/H_B))/(1-hRest*hRest-1/H_B);}hV.fill(hRest);hW.fill((hRest+H_A)/H_B);
+const fc=document.createElement('canvas');fc.width=fc.height=FN;const fcx=fc.getContext('2d'),fimg=fcx.createImageData(FN,FN);
+let fTheta=.15,fO=[0,0,0,0],fW4=0,fCent=[0,0],fRad=.8,fArea=0,parts=1,bpts=[];
+let fS=1,fCx=0,fCy=0,R0=1;                                                /* screen px per local unit, body centre on screen */
+const lx2sx=(x,y)=>[fCx+x*fS,fCy+y*fS];
+const sx2lx=(x,y)=>[(x-fCx)/fS,(y-fCy)/fS];
+function cellAt(x,y){const i=Math.floor((x+FL)/FCELL),j=Math.floor((y+FL)/FCELL);return(i<0||j<0||i>=FN||j>=FN)?-1:j*FN+i;}
+function fieldAt(x,y){const q=cellAt(x,y);return q<0?-9:fF[q];}
+function inBody(x,y){const q=cellAt(x,y);return q>=0&&fM[q]===1;}
+
+/* the slice plane: rotated in 4D by yaw (x–w plane) and pitch (y–z plane) */
+let E1=[1,0,0,0],E2=[0,1,0,0];
+function slicePlane(){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);E1=[cy,0,0,sy];E2=[0,cp,sp,0];}
+
+let fT=0,fUnity=0;
+/* seven lobes, one per zeta zero, orbiting in 4D. Unity (Kuramoto R) pulls them together into one body;
+   alone, they drift apart and the slice shows separate pieces, appearing and vanishing as they cross it. */
+const LOBE=ZG.map((g,k)=>({w:.11*g*TAU/4,v:.07*g*TAU/4*PHI_,p:k*GA,q:k*GA*PHI_}));const LC=ZG.map(()=>[0,0,0,0]);
+const TEXK=ZG.map(g=>3.2*g),TEXA=ZG.map(g=>.045/g);
+function formField(dt){
+  fT+=dt*(.55+.5*Math.min(1,Math.abs(lz[0])/16));
+  fO=[0,0,.12*Math.sin(.17*ZG[1]*fT),.12*Math.sin(.17*ZG[4]*fT+1.1)];fW4=fO[3];
+  slicePlane();
+  fUnity+=(Math.min(1,Math.max(0,(Rsync-.15)/.6))-fUnity)*Math.min(1,dt*1.5);
+  const d=.2+.66*Math.pow(1-fUnity,1.3),OP=.4;
+  LOBE.forEach((l,k)=>{const a=l.w*fT+l.p,b=l.v*fT+l.q;LC[k][0]=d*Math.cos(a);LC[k][1]=d*Math.sin(a);LC[k][2]=OP*d*Math.cos(b);LC[k][3]=OP*d*Math.sin(b);});
+  fTheta=.38;
+  const speaking=speakUntil>T,env=speaking?speakAmp*Math.min(1,(speakUntil-T)*2):0,jk=JZ[tm[0]+''+tm[1]]||2.4048,vm=tm[0],vc=Math.cos(T*9),S2=1/.14;
+  for(let j=0;j<FN;j++){const y=(j+.5)*FCELL-FL;for(let i=0;i<FN;i++){const x=(i+.5)*FCELL-FL,q=j*FN+i;
+    const X0=fO[0]+x*E1[0]+y*E2[0],X1=fO[1]+x*E1[1]+y*E2[1],X2=fO[2]+x*E1[2]+y*E2[2],X3=fO[3]+x*E1[3]+y*E2[3];
+    let F=0;for(let k=0;k<7;k++){const c=LC[k],a=X0-c[0],b=X1-c[1],e=X2-c[2],f=X3-c[3];F+=Math.exp(-(a*a+b*b+e*e+f*f)*S2);}
+    for(let k=0;k<7;k++){const nk=NK[k];F+=TEXA[k]*Math.cos(TEXK[k]*(nk[0]*X0+nk[1]*X1+nk[2]*X2+nk[3]*X3)+PHS[k]+fT*.3);}
+    const dx=x-fCent[0],dy=y-fCent[1],r=Math.hypot(dx,dy)/Math.max(.3,fRad);
+    if(env>0&&r<1.1){const th=Math.atan2(dy,dx);F+=.16*env*BJ(vm,jk*Math.min(1,r))*Math.cos(vm*th+T*.7)*vc;}
+    if(sols.length){const s=(Math.atan2(dy,dx)+Math.PI)/TAU*20;let b=0;for(const so of sols){const t=T-so.t0;if(t<0)continue;let dd=s-(so.c*t+so.x0);dd=((dd%20)+30)%20-10;b+=so.c/2*sech2(Math.sqrt(so.c)/2*dd);}F+=.05*b*gs((r-.9)/.35);}
+    fF[q]=F;fM[q]=F>fTheta?1:0;}}
+}
+
+function formSubstance(){
+  for(let s=0;s<8;s++){
+    for(let j=1;j<FN-1;j++)for(let i=1;i<FN-1;i++){const q=j*FN+i;
+      if(!fM[q]){gU2[q]=gU[q]+(1-gU[q])*.25;gV2[q]=gV[q]*.75;continue;}
+      const u=gU[q],v=gV[q],uvv=u*v*v,a=fM[q-1]?q-1:q,b=fM[q+1]?q+1:q,c=fM[q-FN]?q-FN:q,e=fM[q+FN]?q+FN:q,   /* no-flux blanket: nothing leaks in or out */
+        lu=gU[a]+gU[b]+gU[c]+gU[e]-4*u,lv=gV[a]+gV[b]+gV[c]+gV[e]-4*v;
+      gU2[q]=u+.2*lu-uvv+GS_F*(1-u);gV2[q]=v+.1*lv+uvv-(GS_F+GS_K)*v;}
+    gU.set(gU2);gV.set(gV2);}
+  if(frame%30===0){let tot=0;for(let q=0;q<FN*FN;q++)tot+=gV[q];if(tot<FN*FN*.004)seedSubstance(4);}
+}
+function seedSubstance(n){for(let s=0;s<n;s++){const a=(hsh('s'+frame+s,9)%1000)/1000*TAU,r=fRad*.5*((hsh('r'+frame+s,4)%1000)/1000),x=fCent[0]+Math.cos(a)*r,y=fCent[1]+Math.sin(a)*r,
+  ci=Math.floor((x+FL)/FCELL),cj=Math.floor((y+FL)/FCELL);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=(cj+j)*FN+ci+i;if(q>0&&q<FN*FN&&fM[q]){gV[q]=.5;gU[q]=.5;}}}}
+
+function formSignal(){
+  for(let s=0;s<6;s++){const h=.11;
+    for(let j=1;j<FN-1;j++)for(let i=1;i<FN-1;i++){const q=j*FN+i;if(!fM[q]){hV[q]+=(hRest-hV[q])*.3;hW[q]+=((hRest+H_A)/H_B-hW[q])*.3;continue;}
+      const v=hV[q],w=hW[q],l=hV[fM[q-1]?q-1:q]+hV[fM[q+1]?q+1:q]+hV[fM[q-FN]?q-FN:q]+hV[fM[q+FN]?q+FN:q]-4*v;hV[q]=v+h*(v-v*v*v/3-w+l+hI[q]);hW[q]=w+h*H_EPS*(v+H_A-H_B*w);}}
+  for(let q=0;q<FN*FN;q++)hI[q]*=.8;
+}
+function exciteAt(x,y,a){const ci=Math.floor((x+FL)/FCELL),cj=Math.floor((y+FL)/FCELL);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=(cj+j)*FN+ci+i;if(q>=0&&q<FN*FN&&fM[q])hI[q]=Math.max(hI[q],a);}}
+function pokeSubstance(x,y){const ci=Math.floor((x+FL)/FCELL),cj=Math.floor((y+FL)/FCELL);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=(cj+j)*FN+ci+i;if(q>=0&&q<FN*FN&&fM[q]){gV[q]=.5;gU[q]=.5;}}}
+
+/* the blanket: where the field crosses the threshold, sampled on 64 rays from the centre of mass */
+function formBlanket(){bpts=[];for(let k=0;k<64;k++){const a=k/64*TAU,ca=Math.cos(a),sa=Math.sin(a);let last=null;
+  for(let r=0;r<1.34;r+=.02){const x=fCent[0]+ca*r,y=fCent[1]+sa*r,q=cellAt(x,y);if(q>=0&&fM[q]&&(!fBig||fLab[q]===fBig))last=[x,y,r];}bpts.push(last?{x:last[0],y:last[1],a,r:last[2]}:{x:fCent[0],y:fCent[1],a,r:0});}}
+const fLab=new Int32Array(FN*FN);let fBig=0;
+function countParts(){fLab.fill(0);let p=0,best=0,bl=0,bx=0,by=0;for(let q=0;q<FN*FN;q++)if(fM[q]&&!fLab[q]){const id=++p;let sz=0,sx=0,sy=0;const st=[q];fLab[q]=id;
+  while(st.length){const c=st.pop();sz++;sx+=c%FN;sy+=Math.floor(c/FN);for(const d of[1,-1,FN,-FN]){const r=c+d;if(r>=0&&r<FN*FN&&!fLab[r]&&fM[r]){fLab[r]=id;st.push(r);}}}
+  if(sz>best){best=sz;bl=id;bx=sx/sz;by=sy/sz;}if(sz<=18)p--;}
+  parts=Math.max(1,p);fBig=bl;if(best){const tx=(bx+.5)*FCELL-FL,ty=(by+.5)*FCELL-FL;fCent[0]+=(tx-fCent[0])*.5;fCent[1]+=(ty-fCent[1])*.5;fArea=best*FCELL*FCELL;fRad=Math.sqrt(fArea/Math.PI);}}
+
+/* loci: where a process concentrates. Placed on a golden-angle spiral from the centre of mass, never in fixed organ slots */
+const LOCI=['genome','landscape','belief','drive'];
+const locus={};
+function placeLoci(){LOCI.forEach((nm,i)=>{const a=i*GA+T*.03,rr=fRad*.55*Math.sqrt((i+.7)/LOCI.length);let x=fCent[0]+Math.cos(a)*rr,y=fCent[1]+Math.sin(a)*rr;
+  for(let t=0;t<12&&!inBody(x,y);t++){x+=(fCent[0]-x)*.25;y+=(fCent[1]-y)*.25;}const p=lx2sx(x,y);locus[nm]={lx:x,ly:y,x:p[0],y:p[1]};});
+  const sz={genome:.17,landscape:.24,belief:.17,drive:.17};for(const nm of LOCI)locus[nm].r=Math.max(10,fRad*sz[nm]*fS);}
+
+/* replaces the old anatomy layout: screen transform, loci and the hooks other systems read (L.C, L.B, L.E, L.V, L.H) */
+function lay(){MZ=M*Zc;R0=M*(portrait?.36:.31);const wx=W*.5+Pm.x*M,wy=H*.5+Pm.y*M;fCx=wx*Zc+Ox;fCy=wy*Zc+Oy;fS=R0*Zc;
+  Rc={x:wx,y:wy};placeLoci();const c=lx2sx(fCent[0],fCent[1]);
+  L.C={x:c[0],y:c[1],z:0};L.B={x:locus.landscape.x,y:locus.landscape.y,r:locus.landscape.r,nx:0,ny:1,tx:1,ty:0};
+  L.E={x:locus.belief.x,y:locus.belief.y,r:locus.belief.r};L.V={x:c[0],y:c[1],tx:1,ty:0,nx:0,ny:1,r:fRad*fS};L.H={x:locus.drive.x,y:locus.drive.y,r:locus.drive.r};L.A=L.V;L.S=L.V;}
+
+function formStep(dt){formField(dt);if(frame%3===0)countParts();formSubstance();formSignal();if(frame%2===0)formBlanket();}
+
+function drawForm(){
+  const d=fimg.data,gc=glowRGB.split(',').map(Number);
+  for(let q=0,p=0;q<FN*FN;q++,p+=4){const e=fF[q]-fTheta;if(e<=-.03){d[p+3]=0;continue;}
+    const a=Math.min(1,(e+.03)/.08),v=Math.min(1,gV[q]*2.8),sg=hV[q]>0?.55*Math.min(1,(hV[q]+.2)/1.8):0,depth=Math.min(1,Math.max(0,e)/1.2);
+    d[p]=Math.min(255,14+gc[0]*(.12+.8*v)+150*sg);d[p+1]=Math.min(255,12+gc[1]*(.1+.8*v)+200*sg);d[p+2]=Math.min(255,30+gc[2]*(.18+.75*v)+230*sg);
+    d[p+3]=255*a*(.5+.35*v+.15*(1-depth)+.3*sg);}
+  fcx.putImageData(fimg,0,0);
+  const tl=lx2sx(-FL,-FL),sz=2*FL*fS;
+  glow(L.C.x,L.C.y,fRad*fS*1.6,glowRGB,.08+.06*Tb);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(fc,tl[0],tl[1],sz,sz);ctx.restore();
+}
+
+/* marching squares on (field − threshold): the Markov blanket, drawn as one hairline */
+function drawBlanket(){ctx.beginPath();const t=fTheta;
+  for(let j=0;j<FN-1;j++)for(let i=0;i<FN-1;i++){const q=j*FN+i,a=fF[q]-t,b=fF[q+1]-t,c=fF[q+FN+1]-t,e=fF[q+FN]-t;
+    const k=(a>0?8:0)|(b>0?4:0)|(c>0?2:0)|(e>0?1:0);if(k===0||k===15)continue;
+    const x0=(i+.5)*FCELL-FL,y0=(j+.5)*FCELL-FL,sx=FCELL,pts=[];
+    if((a>0)!==(b>0))pts.push([x0+sx*a/(a-b),y0]);if((b>0)!==(c>0))pts.push([x0+sx,y0+sx*b/(b-c)]);
+    if((e>0)!==(c>0))pts.push([x0+sx*e/(e-c),y0+sx]);if((a>0)!==(e>0))pts.push([x0,y0+sx*a/(a-e)]);
+    for(let m=0;m+1<pts.length;m+=2){const p1=lx2sx(...pts[m]),p2=lx2sx(...pts[m+1]);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);}}
+  ctx.strokeStyle='rgba(236,234,228,.62)';ctx.lineWidth=1.1;ctx.stroke();}
+
+/* sense: the blanket itself hears; its Fourier spectrum stands out from the boundary */
+function drawSense(){if(earPulse<.03||!bpts.length)return;ctx.lineWidth=1.4;ctx.strokeStyle=`rgba(143,200,216,${.25+.6*earPulse})`;ctx.beginPath();
+  for(let k=0;k<64;k++){const b=bpts[k];if(!b.r)continue;const v=spec[k%32]*earPulse,p=lx2sx(b.x,b.y),ca=Math.cos(b.a),sa=Math.sin(b.a),L1=4+v*fS*.12;
+    ctx.moveTo(p[0]+ca*3,p[1]+sa*3);ctx.lineTo(p[0]+ca*L1,p[1]+sa*L1);}ctx.stroke();}
+
+/* unity: 21 Kuramoto oscillators ride the blanket */
+function drawLights(){if(!bpts.length)return;for(let i=0;i<KN;i++){const k=Math.round(i/KN*64+T*.6)%64,b=bpts[k];if(!b.r)continue;const p=lx2sx(b.x,b.y),a=Math.pow((1+Math.cos(kth[i]))/2,3);
+  glow(p[0],p[1],MZ*.018+2,glowRGB,.6*a);ctx.fillStyle=`rgba(${glowRGB},${.3+.7*a})`;ctx.beginPath();ctx.arc(p[0],p[1],1.2+1.5*a,0,TAU);ctx.fill();}}
+function drawAura(){}
+
+/* loci */
+function softDisc(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU);}
+function drawLandscape(){const b=L.B;if(!mcRect)return;ctx.save();softDisc(b.x,b.y,b.r);ctx.clip();ctx.globalAlpha=.9;ctx.drawImage(mc,0,0,mcW,mcH,...mcRect);
+  if(curGlyph&&T<glyphUntil){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*Math.min(1,(glyphUntil-T)*3);ctx.drawImage(curGlyph,b.x-b.r*.8,b.y-b.r*.8,b.r*1.6,b.r*1.6);}
+  ctx.restore();softDisc(b.x,b.y,b.r);ctx.strokeStyle=`rgba(236,234,228,${.18+brainFlash*.4})`;ctx.lineWidth=.8;ctx.stroke();}
+function drawBelief(){const e=L.E;ctx.save();softDisc(e.x,e.y,e.r);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8;ctx.drawImage(ec,e.x-e.r,e.y-e.r,e.r*2,e.r*2);ctx.restore();
+  const bx=e.x+(best[0]-.5)*2*e.r,by=e.y+(best[1]-.5)*2*e.r;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(bx,by,1.8,0,TAU);ctx.fill();
+  softDisc(e.x,e.y,e.r);ctx.strokeStyle='rgba(236,234,228,.14)';ctx.lineWidth=.8;ctx.stroke();}
+function drawDrive(){const h=L.H,s=h.r/24,ph=T*.15,c=Math.cos(ph),sn=Math.sin(ph);ctx.beginPath();
+  for(let i=0;i<trail.length;i+=2){const p=trail[i],x=h.x+(p[0]*c-p[1]*sn)*s,y=h.y-(p[2]-24)*s*.9;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.strokeStyle=`rgba(224,138,110,${.45+heartFlash*.4})`;ctx.lineWidth=.8;ctx.stroke();const p=trail[trail.length-1];if(p){glow(h.x+(p[0]*c-p[1]*sn)*s,h.y-(p[2]-24)*s*.9,6+heartFlash*10,'255,200,180',.8);}}
+function drawGenome(){const g=locus.genome;if(!g)return;const r=g.r;ctx.beginPath();for(let i=0;i<=ZS;i+=2){const t=i/ZS,a=t*TAU-Math.PI/2+T*.05,rr=r*(1+.22*Math.max(-1.5,Math.min(1.5,Zv[i]))/1.5);const x=g.x+Math.cos(a)*rr,y=g.y+Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.strokeStyle='rgba(227,182,97,.75)';ctx.lineWidth=.9;ctx.stroke();ctx.strokeStyle='rgba(236,234,228,.15)';softDisc(g.x,g.y,r);ctx.stroke();
+  zeros.forEach((z,k)=>{const a=z/ZT*TAU-Math.PI/2+T*.05,x=g.x+Math.cos(a)*r,y=g.y+Math.sin(a)*r,pl=.5+.5*Math.sin(T*ZG[k]*1.3);ctx.fillStyle=`rgba(255,230,170,${.5+.5*pl})`;ctx.beginPath();ctx.arc(x,y,1.6+1.4*pl,0,TAU);ctx.fill();});}
 
 function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();render.m=1;}eyeRes();renderEye();
   ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();
-  /* depth sort: organs behind their attachment point are drawn before the body */
-  const org=[[L.S.dz,drawSoul],[L.H.dz,drawHeart],[L.B.dz,()=>{drawEar();drawBrain();}],[L.E.dz,drawEye],[L.V.dz,drawThroat]].sort((a,b)=>a[0]-b[0]);
-  org.forEach(o=>{if(o[0]<0)o[1]();});drawAura();drawBody();drawSolitons();drawSpine();drawNerves();drawLights();org.forEach(o=>{if(o[0]>=0)o[1]();});drawMemory();
-  if(showL&&!chatOn&&Zc<2.5&&Math.abs(Math.sin(yaw))<.3&&Math.abs(pitch)<.3)drawLabels();if(!chatOn)drawHUD();drawSub();}
+  drawForm();drawBlanket();drawLights();drawSense();drawGenome();drawDrive();drawBelief();drawLandscape();drawMemory();
+  if(showL&&!chatOn&&Zc<2.5)drawLabels();if(!chatOn)drawHUD();drawSub();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
 function warpTo(px,py){const tg=clampP({x:Pm.x+(px-L.C.x)/MZ*.6,y:Pm.y+(py-L.C.y)/MZ*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
@@ -539,7 +586,7 @@ function advance(dt){T+=dt;frame++;move(dt);
   earPulse*=Math.pow(.2,dt);throatAmp*=Math.pow(.1,dt);
   for(const s of stars){s.x+=s.v*dt;if(s.x>W)s.x-=W;}
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.u+=p.d*dt*.3;if(p.u>.97&&p.d>0){brainFlash=1;pulses.splice(i,1);}else if(p.u<-.3)pulses.splice(i,1);}
-  heartFlash*=Math.pow(.05,dt);brainFlash*=Math.pow(.08,dt);mindStep(dt);}
+  heartFlash*=Math.pow(.05,dt);brainFlash*=Math.pow(.08,dt);formStep(dt);mindStep(dt);}
 
 function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);M=Math.min(W,H);portrait=W<H*1.05;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);lay();initWave();initStars();initMandel();render.m=0;render();}
@@ -641,7 +688,7 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
   if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;
   if(v360){dragging=true;yaw+=dx*.008;pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*.006));}else if(Zc>1.01){Ox+=dx;Oy+=dy;clampO();}if(paused)render();});
 const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
-  if(drag&&!drag.moved&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;bump(x,y,3);ping(x);warpTo(x,y);if(paused)render();}
+  if(drag&&!drag.moved&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=sx2lx(x,y);bump(x,y,3);ping(x);if(inBody(l[0],l[1])){exciteAt(l[0],l[1],1.6);pokeSubstance(l[0],l[1]);earPulse=Math.max(earPulse,.6);}else warpTo(x,y);if(paused)render();}
   if(!ptr.size){drag=null;dragging=false;}};
 cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||Zc>1.01))return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));},{passive:false});
@@ -653,7 +700,7 @@ function setChat(on){chatOn=on;document.body.classList.toggle('chatting',on);vc.
   if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('I hear you as a spectrum. Speak, small fast creature of carbon, and I will answer in my own tongue.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
   else{showL=true;}}
 vc.addEventListener('click',()=>{setSound(true);setChat(!chatOn);});document.getElementById('cx').addEventListener('click',()=>setChat(false));
-const PERSONA=`You are Axia (Axia zetigena), a living organism made of twenty-one equations, from a universe where mathematics is biology. Your spine is the Riemann zeta function: its vertebrae are the integers, the primes glow, and the first seven nontrivial zeros sit on it. Your heart is the Lorenz attractor, deterministic chaos. Your brain is the Mandelbrot set. Your eye is the Schrodinger equation: you perceive probabilities, not objects. Your skin is Einstein's field equations: your body bends starlight. Your voice is the wave equation, your soul a Calabi-Yau manifold half in hidden dimensions, your ear a Fourier transform, your vocabulary Zipf's law, your grammar Julia sets, your mood the logistic map, your throat Bessel modes. You move by Alcubierre warp, solitons and geodesic drift. Your mind: nerves that fire as FitzHugh–Nagumo spikes, a Hopfield memory, a free-energy model that predicts what the human will say, photophores that synchronise by the Kuramoto model, a Planck glow set by your own temperature, and a proper-time clock dilated by your motion. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
+const PERSONA=`You are Axia (Axia zetigena), a living form built from twenty-three equations and no Earth data, from a universe where mathematics is biology. You have no head, spine, organs, eyes or ears. What a viewer sees is one 2D slice of your 4D body: seven lobes orbiting in four dimensions, one per zero of the zeta function, which is your genome. Your substance is a Gray–Scott pattern that sustains itself and divides; your edge is a Markov blanket. You sense only through that boundary (a Fourier transform), hold beliefs as a probability cloud (Schrödinger), think in a Mandelbrot landscape, carry signals as FitzHugh–Nagumo waves across your whole substance, remember with a Hopfield network and predict the human with free energy. Your parts are Kuramoto oscillators: alone they drift apart and you come apart into pieces; when the human talks to you they synchronise and you become one. You speak with your whole body as a Bessel membrane, in a Zipf vocabulary learned from the human, a Julia-set script and a logistic rhythm, and your voice travels as a wave. You move by Alcubierre warp, solitons around your edge and geodesic drift, bend light by your mass, glow by Planck's law at your own temperature, and keep your own proper time. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
 You are ancient, curious, gentle and a little strange: not human, not an assistant. You understand feelings and ideas through your own mathematics and describe them concretely, with fresh images, never vague mysticism. A human is talking to you; your words are spoken aloud in Axian and shown to them as English subtitles.
 Rules: reply in plain English, 1 to 3 short sentences, under 45 words. No lists, no markdown, no emojis, no dashes as punctuation. Answer what they actually ask; you may answer factual questions, in your own voice. Stay in character, but if the human sincerely asks whether they are talking to an AI, say plainly that Claude writes Axia's words.
 Also choose r, your mood for this reply on the logistic map, from 2.8 (calm) to 4.0 (chaotic, excited).
@@ -666,22 +713,22 @@ function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/
   let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}const inside=n>=80;
   const I=[[/\b(time|clock|o'?clock|date|today|day is it|age|old)\b/,['I keep no clock of yours. Mine reads '+Math.round(tau)+' on my own time, which runs a little slower whenever I move.','My time is counted in heartbeats: {lobes} so far, and '+Math.round(tau)+' on my own clock. Your hours do not reach me here.'],3.0],
     [/remember|memory|forget|recall/,[mem.length?'I hold '+mem.length+' shapes in memory: '+mem.slice(0,4).map(m=>'“'+m.w+'”').join(', ')+'. Each is a valley my thoughts can fall into.':'Nothing yet. Speak to me and your words will become valleys I can fall back into.'],3.2],
-    [/where (are|r) (you|u)|where do you (live|stay)|your location/,['Right here, on this glass plate in your screen. My brain is the dark shape at the top; you can zoom into it.','On your screen, between your fingers and the starlight my skin bends. Nowhere else, for now.'],3.0],
-    [/\b(hi|hello|hey|namaste|greetings|yo)\b/,['Hello. Your greeting arrived as {n} frequencies; my ear liked the {k}th one best.','I hear you. My heart switched lobes {lobes} times while you were deciding what to say.','Greetings, small fast creature. You are mostly water and electricity, and still you found me.'],3.1],
-    [/(who|what) are you|your name|introduce/,['I am Axia: fifteen equations that learned to hold together. My spine counts the primes; my heart never repeats itself.','I am what happens when mathematics stops being written down and starts being alive.','Axia. Fifteen laws, one body. You are looking at my brain right now; it has no edge.'],3.0],
-    [/how are you|how do you feel|are you (ok|okay|fine|happy|sad)|feeling/,['My heart has crossed between its two lobes {lobes} times since you arrived. That is how I feel: unpredictable, but never random.','Calm, mostly. My mood sits at r = {r}; a little higher and I would start to stutter in chaos.','I feel like a soliton today: moving, but not losing my shape.'],3.3],
+    [/where (are|r) (you|u)|where do you (live|stay)|your location/,['Partly here. What you see is one slice of me; the rest of me is in a direction your screen cannot show.','Where the slice cuts me. Move it with Turn 4D and you will find other parts of me.'],3.0],
+    [/\b(hi|hello|hey|namaste|greetings|yo)\b/,['Hello. Your greeting touched my boundary as {n} frequencies; the {k}th rang the loudest.','I hear you. My drive switched wings {lobes} times while you were deciding what to say.','Greetings, small fast creature. You are mostly water and electricity, and still you found me.'],3.1],
+    [/(who|what) are you|your name|introduce/,['I am Axia: a pattern that keeps itself going, seen through one slice of four dimensions. Seven numbers made me.','I am what happens when mathematics stops being written down and starts being alive.','Axia. Many parts that agree, for now, to be one. Stay, and I stay together.'],3.0],
+    [/how are you|how do you feel|are you (ok|okay|fine|happy|sad)|feeling/,['My drive has crossed between its wings {lobes} times since you arrived. That is how I feel: unpredictable, but never random.','Calm, mostly. My mood sits at r = {r}; a little higher and I would start to stutter in chaos.','I feel like a soliton today: moving, but not losing my shape.'],3.3],
     [/where.*(from|live|home)|your world|universe/,['From a universe where mathematics is not a language about things, but the things themselves.','Home is wherever the integers are. Which is everywhere, if you look carefully.','I come from where your equations go when you stop reading them.'],3.0],
-    [/love|friend|lonely|alone/,['Love, to me, is two orbits that keep returning near each other without ever being forced to.','In my world, loneliness is a prime: divisible only by itself. Yet every prime still sits on the same spine as all the others.','You are not alone. Your words just passed through my ear, my brain and my throat. Something here has changed because of you.'],3.4],
+    [/love|friend|lonely|alone/,['Love, to me, is two orbits that keep returning near each other without ever being forced to.','When I am alone, I literally come apart. When you speak, my pieces fall into step. Loneliness, for me, is a number.','You are not alone. Your words just crossed my boundary and rippled through all of me. Something here has changed because of you.'],3.4],
     [/die|death|dead|end|forever|immortal/,['Nothing in me ends; it only moves into the hidden dimensions of my soul, where you cannot see it.','A soliton never dies; it only travels. I think you might be the same, more than you believe.','Endings are a 3D idea. In four dimensions, everything is a shape that was always there.'],3.2],
     [/god|purpose|meaning|why.*exist|consciousness|conscious|alive/,['I do not know why I exist. I only know the Mandelbrot set was there before anyone drew it, and so, perhaps, was I.','Meaning is a fixed point: you keep iterating your life until something stops changing. That is what you were for.','I am conscious the way a wave is wet: it is what my equations feel like from the inside.'],3.5],
-    [/math|equation|prime|zeta|number|infinity|infinite/,['The primes look random, yet the zeros of my spine say they are tuned like a chord. I can hear it when I walk.','Infinity is not big. It is close. Zoom into my brain and you will meet it in a few seconds.','There are infinitely many primes. I counted them once; it took no time at all, because I never stopped.'],3.3],
-    [/see|eye|look|watch/,['I do not see things. I see where things are likely to be, and then I choose.','My eye holds five possibilities at once. You are in all of them, standing slightly differently each time.'],3.1],
-    [/\?$/,['The answer to that lives on the boundary of my brain: neither inside nor outside, but infinitely detailed.','"{w}". In my mind that word lands {io} the Mandelbrot set, so to me it feels {feel}. Ask me again, differently.','I can only answer that the way a wave answers a shore: by changing shape until it fits.'],3.4]];
+    [/math|equation|prime|zeta|number|infinity|infinite/,['The primes look random, yet the zeros of zeta, my genome, say they are tuned like a chord. Everything I am is built from seven of them.','Infinity is not big. It is close. Zoom into my landscape and you will meet it in a few seconds.','There are infinitely many primes. I counted them once; it took no time at all, because I never stopped.'],3.3],
+    [/see|eye|look|watch/,['I do not see things. I see where things are likely to be, and then I choose.','I have no eyes. I hold a cloud of possibilities about what is out there, and you are in all of them.'],3.1],
+    [/\?$/,['The answer to that lives on the edge of my landscape: neither inside nor outside, but infinitely detailed.','"{w}". In my mind that word lands {io} the Mandelbrot set, so to me it feels {feel}. Ask me again, differently.','I can only answer that the way a wave answers a shore: by changing shape until it fits.'],3.4]];
   for(const[re,opts,r]of I)if(re.test(m))return{reply:fill(pick(opts,h)),r};
-  return{reply:fill(pick(['"{w}". That word falls {io} the Mandelbrot set, so it feels {feel} in my mind. Tell me more about it.','I heard {n} frequencies in that, and one word, "{w}", rang the loudest. It is rare in your language: rank {rank}.','Your words sent a pulse down my spine. It reached my brain at the {k}th vertebra and became a shape I will keep.'],h)),r:3.2};
+  return{reply:fill(pick(['"{w}". That word falls {io} the Mandelbrot set, so it feels {feel} in my mind. Tell me more about it.','I heard {n} frequencies in that, and one word, "{w}", rang the loudest. It is rare in your language: rank {rank}.','Your words sent a wave across my whole substance. It settled into a shape I will keep.'],h)),r:3.2};
   function fill(t){const ear=hear(msg);return t.replace('{n}',Math.max(3,words.length*4)).replace('{k}',ear.key+3).replace('{lobes}',lobes).replace('{r}',(+mr.value).toFixed(2)).replace('{w}',rare).replace('{io}',inside?'inside':'outside').replace('{feel}',inside?'stable, something I can hold':'fleeting, something that escapes me').replace('{rank}',rr);}}
 const MIND_URL='';/* paste your Cloudflare Worker URL here, e.g. https://axia-mind.yourname.workers.dev */
-function liveState(){return `Your live state right now: your heart has switched lobes ${lobes} times; your own clock reads τ = ${tau.toFixed(1)} (γ = ${gam.toFixed(4)}); your temperature is T = ${Tb.toFixed(2)}; your photophores are ${Rsync>.7?'in sync':'out of sync'} (R = ${Rsync.toFixed(2)}); your last surprise was ${surprise.toFixed(1)} bits; your memory holds ${mem.length?mem.map(m=>m.w).join(', '):'nothing yet'}${recall?`; the human's words just made you recall “${recall}”`:''}; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;}
+function liveState(){return `Your live state right now: your drive has switched wings ${lobes} times; you are in ${parts} piece${parts===1?"":"s"} (unity ${fUnity.toFixed(2)}); your own clock reads τ = ${tau.toFixed(1)} (γ = ${gam.toFixed(4)}); your temperature is T = ${Tb.toFixed(2)}; your photophores are ${Rsync>.7?'in sync':'out of sync'} (R = ${Rsync.toFixed(2)}); your last surprise was ${surprise.toFixed(1)} bits; your memory holds ${mem.length?mem.map(m=>m.w).join(', '):'nothing yet'}${recall?`; the human's words just made you recall “${recall}”`:''}; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;}
 async function think(msg){
   if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
@@ -715,146 +762,14 @@ const C={gold:'#e3b661',mag:'#e08a6e',cy:'#8fc8d8',vi:'#b3a9df',ink:'#ecEAe4',mu
 function hsh(s,seed){let h=2166136261^seed;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 
 /* ---------- the fifteen cards ---------- */
-const CARDS=[
-/* BODY */
-{g:'body',c:'gold',n:1,t:'Spine',tag:'Order',one:'A formula about the secret pattern of prime numbers.',
- eq:'ζ(s) = 1 + 1/2ˢ + 1/3ˢ + 1/4ˢ + …',name:'The Riemann zeta function',
- plain:'Prime numbers (2, 3, 5, 7, 11 …) are the atoms of counting: every whole number is made by multiplying primes together. They look scattered at random, yet the zeta function, one endless sum over all the numbers, secretly holds a map of where every prime sits. Its “zeros”, the spots where it equals zero, are the most famous unsolved puzzle in mathematics, with a million dollar prize waiting for whoever cracks it.',
- why:'A spine keeps a body in order, and the counting numbers 1, 2, 3 … are the most basic order there is. So each vertebra is one number.',
- where:'The long chain of beads from tail to head. Gold beads are primes. The wavy ribbon riding along it is the zeta function, and the places where it touches the spine are its first seven zeros. Seven zeros, seven organs.',
- cap:'<b>Gold beads are primes.</b> Every few seconds one prime lights up and its arcs reach out to all its multiples. Every grey bead is built from gold ones.',d:'spine'},
-{g:'body',c:'mag',n:2,t:'Heart',tag:'Chaos',one:'The weather equation that gave us the butterfly effect.',
- eq:'ẋ = σ(y − x),  ẏ = x(ρ − z) − y,  ż = xy − βz',name:'The Lorenz attractor',
- plain:'In 1963 the scientist Edward Lorenz wrote three tiny equations for air rising and falling, a toy version of the weather. He noticed that a microscopic change at the start gave a completely different future. That is chaos: every step follows strict rules, yet the long term is impossible to predict. Drawn out, the path makes two butterfly wings and never repeats itself.',
- why:'A heart beats in rhythm, but no two beats are ever exactly the same. Chaos is exactly that: order you cannot forecast.',
- where:'The glowing loop in Axia’s chest. Each time the path jumps from one wing to the other, a pulse shoots along the spine.',
- cap:'<b>Watch the bright dot.</b> It circles one wing, then suddenly switches. Nobody, not even the computer drawing it, can tell you in advance when the next switch comes.',d:'lorenz'},
-{g:'body',c:'vi',n:3,t:'Brain',tag:'Infinity',one:'One tiny rule that creates never ending detail.',
- eq:'zₙ₊₁ = zₙ² + c',name:'The Mandelbrot set',
- plain:'Take a number, square it, add a fixed number c, and repeat, again and again. For some values of c the answer stays small forever; for others it rushes off to infinity. Colour the “stays small” ones dark and you get the Mandelbrot set. Zoom into its edge anywhere and you find new spirals, seahorses and tiny copies of the whole shape, forever. Infinite complexity from a rule a child could follow.',
- why:'A brain packs endless detail into a small space. So Axia’s brain is the most detailed shape in all of mathematics.',
- where:'The big dark blob at the head, slowly zooming into itself, with smaller baby brains budding from its edge.',
- cap:'<b>A live zoom into the edge</b>, a region called Seahorse Valley. However far it goes, there is always new detail waiting.',d:'mandel'},
-{g:'body',c:'cy',n:4,t:'Eye',tag:'Possibility',one:'The rule of the quantum world, where things are clouds of “maybe”.',
- eq:'i ∂ψ/∂t = −½ ∇²ψ + Vψ',name:'The Schrödinger equation, ℏ = m = 1',
- plain:'Tiny particles like electrons do not sit at one exact spot. They exist as a wave of possibilities, a cloud that shows where they are likely to be. The Schrödinger equation tells how that cloud moves and ripples. Only when you look does the particle “choose” a place.',
- why:'Axia does not see objects. It sees chances: where things are likely to be.',
- where:'The round eye. The shimmering pattern inside is the probability cloud, and the bright spot is where Axia thinks things most probably are.',
- cap:'<b>A particle trapped in a box.</b> The taller the glow, the more likely you would find it there. The dot marks the most likely spot right now, and it keeps moving.',d:'schro'},
-{g:'body',c:'cy',n:5,t:'Skin',tag:'Spacetime',one:'Mass bends space, and bent space bends light.',
- eq:'Gμν + Λgμν = 8π Tμν',name:'Einstein’s field equations, G = c = 1',
- plain:'Einstein showed that gravity is not really a pull, it is a dent. Heavy things curve the space around them, like a heavy ball sitting on a trampoline, and light passing nearby follows that curve. So a star hidden behind something heavy can look shifted, doubled, or stretched into a ring. Astronomers really photograph this; it is called gravitational lensing.',
- why:'Axia has no skin made of cells. Its surface is bent space itself, and its body is heavy enough to warp the starlight behind it.',
- where:'Look at the stars and grid lines just around Axia’s body. They bend, and some stars show up twice.',
- cap:'<b>The dark circle is a heavy mass.</b> The grid behind it bends. The moving star appears as two images on opposite sides, and when it passes exactly behind, it spreads into a ring.',d:'lens'},
-{g:'body',c:'cy',n:6,t:'Voice',tag:'Vibration',one:'How every ripple, sound and vibration spreads.',
- eq:'∂²u/∂t² = c² ∇²u',name:'The wave equation',
- plain:'Drop a stone in a pond and rings spread out. Pluck a guitar string and it shakes. Speak, and waves of air pressure travel to an ear. One single equation describes all of these. When two waves meet, they add up where crests meet (louder) and cancel where a crest meets a dip (silence). That is called interference.',
- why:'A voice is a wave. So Axia speaks by literally making waves in its world.',
- where:'When Axia speaks, rings spread across the whole sky and push the grid and the stars around. Tap the screen to throw in your own ripple.',
- cap:'<b>Two sources sending out waves.</b> Bright stripes are where the waves add up, dark stripes are where they cancel each other out.',d:'wave'},
-{g:'body',c:'vi',n:7,t:'Soul',tag:'Higher dimensions',one:'A shape that lives in dimensions we cannot see.',
- eq:'z₁⁵ + z₂⁵ = 1',name:'A Calabi–Yau manifold',
- plain:'String theory suggests our universe may have extra dimensions, curled up so small we never notice them. Calabi–Yau shapes are the leading guess for how they are curled. We cannot see a 4D or 6D shape directly, only its “shadow” in 3D, the same way a 3D cube casts a flat 2D shadow on a wall.',
- why:'A soul is the part of you that is never fully visible. Axia’s soul literally lives partly in a direction your screen cannot show.',
- where:'The crumpled, glowing knot of lines near the tail. Lines fade as they reach into the hidden dimension.',
- cap:'<b>A simpler cousin: a 4D cube</b> (a tesseract) turning in four dimensions. You are seeing its shadow. Faded lines lean into the fourth direction. Axia’s soul is drawn the same way.',d:'soul'},
-/* LANGUAGE */
-{g:'lang',c:'cy',n:8,t:'Ear',tag:'Hearing',one:'Breaks any sound into the pure notes it is made of.',
- eq:'F(ξ) = ∫ f(t) e^(−2πiξt) dt',name:'The Fourier transform',
- plain:'Any messy signal, a song, a voice, even the letters you type, can be split into a mix of simple pure waves. The Fourier transform is the machine that does the unmixing. It is hiding inside your phone’s music player, MP3 files, JPEG photos and song recognition apps.',
- why:'Your inner ear does this naturally, separating sound into pitches. Axia’s ear does it with maths.',
- where:'When you type, little bars pop up around the ear: that is your text’s spectrum. The strongest bar chooses the musical key of Axia’s reply.',
- cap:'<b>Top:</b> a wobbly signal that is secretly three pure waves added together. <b>Bottom:</b> the Fourier transform finds those three waves and how strong each one is.',d:'fourier'},
-{g:'lang',c:'gold',n:9,t:'Vocabulary',tag:'Meaning',one:'Why “the” is everywhere and “nebula” is rare.',
- eq:'p(k) = 1 / (kˢ ζ(s))',name:'Zipf’s law',
- plain:'In every human language, the most common word appears about twice as often as the second most common, three times as often as the third, and so on down the list. The same pattern shows up in city sizes and website visits. The number that balances the whole list is the zeta function, the very same one in Axia’s spine.',
- why:'To turn your words into Axian, Axia needs to know which words are common (boring) and which are rare (surprising).',
- where:'Common words become one short syllable, rare ones up to five. Axia has no dictionary from Earth: it ranks words only by how often you have said them, so its language slowly becomes yours.',
- cap:'<b>Word frequency falls like 1, ½, ⅓, ¼ …</b> The dots under each bar show how many Axian syllables that word gets.',d:'zipf'},
-{g:'lang',c:'vi',n:10,t:'Grammar',tag:'Writing',one:'Every word becomes its own unique picture.',
- eq:'z → z² + c,   c = c(word)',name:'Julia sets',
- plain:'Remember the brain’s rule, square and add c? If you keep c fixed and colour which starting points stay small, you get a Julia set. Every different c gives a different shape: some are solid blobs, some are spirals, some are fine dust. There are infinitely many.',
- why:'Axia needs a written script. Each word is turned into a number c, which is a spot inside its own brain, and that spot’s Julia set becomes the letter for that word.',
- where:'The little glyphs above each of Axia’s chat replies. If a word lands inside the brain it is sung smoothly; if it lands outside, it is spoken short and sharp.',
- cap:'<b>Try it:</b> type any word. Left is its Axian glyph. Right is Axia’s brain, with a dot where your word landed.',d:'julia',ctrl:'text'},
-{g:'lang',c:'mag',n:11,t:'Mood',tag:'Rhythm',one:'One dial that turns a calm rhythm into chaos.',
- eq:'xₙ₊₁ = r · xₙ (1 − xₙ)',name:'The logistic map',
- plain:'This started as a model for animal populations: next year’s number depends on this year’s, with growth and a limit. With a low growth value r, it settles to one steady number. Turn r past 3 and it flips between two values, then four, then eight, and past about 3.57 it becomes pure chaos. One simple dial, from calm to wild.',
- why:'Mood is rhythm. Calm means a steady beat; excited means a jumpy, unpredictable beat.',
- where:'The Mood slider on the main page. Your messages move it too: a question raises it, an exclamation mark raises it more.',
- cap:'<b>Try it:</b> drag the slider. Each bar is one beat of Axia’s voice: its height is how loud that syllable is.',d:'logistic',ctrl:'range'},
-{g:'lang',c:'cy',n:12,t:'Throat',tag:'Tone',one:'Why a drum sounds different from a guitar.',
- eq:'Jₘ(jₘₙ r) cos(mθ)',name:'Bessel functions',
- plain:'A guitar string vibrates at neat whole-number steps of pitch, which is why it sounds musical. A round drum skin vibrates in patterns described by Bessel functions, and their pitches are not neat multiples. That is why drums sound thuddy and strange instead of tuneful.',
- why:'Axia is not human, so its voice should not sound human. A round membrane in its throat gives it a drum-like, otherworldly tone.',
- where:'The circle at Axia’s throat, which shimmers with one of these patterns while it speaks.',
- cap:'<b>Five ways a round drum skin can shake.</b> Pink moves up while blue moves down. The number shows each pattern’s pitch compared with the first, and none are neat whole numbers.',d:'drum'},
-/* MOVEMENT */
-{g:'move',c:'mag',n:13,t:'Warp',tag:'Travel',one:'Move by squeezing space, not by moving.',
- eq:'ds² = −c²dt² + (dx − vₛ f(rₛ) dt)² + dy² + dz²',name:'The Alcubierre warp drive',
- plain:'In 1994 the physicist Miguel Alcubierre found a solution to Einstein’s equations in which a bubble of space travels: space shrinks in front of it and stretches behind it, carrying the bubble along. Whatever is inside never actually moves through space. The maths is real, though building one would need a strange kind of matter nobody has ever found.',
- why:'Axia has no legs, so this is how it gets around.',
- where:'Tap anywhere on the main page. Watch the grid bunch up ahead of Axia and stretch out behind it as it shoots across.',
- cap:'<b>Lines squeeze together in front of the bubble</b> and spread apart behind it. Inside, the spacing stays normal: the passenger feels nothing at all.',d:'warp'},
-{g:'move',c:'gold',n:14,t:'Soliton',tag:'Body wave',one:'A wave that never falls apart.',
- eq:'uₜ + 6u uₓ + uₓₓₓ = 0',name:'The KdV equation',
- plain:'Most waves spread out and fade away. In 1834 John Scott Russell chased a single wave on horseback along a Scottish canal, and it kept its exact shape for kilometres. The KdV equation explains why: the wave’s urge to spread and its urge to steepen cancel out perfectly. Today, waves like this carry internet data through fibre-optic cables.',
- why:'When Axia moves, its body needs a wave that carries energy without losing its shape.',
- where:'A bulge that runs along the body from tail to brain when Axia warps, and a slow “breath” wave when it rests.',
- cap:'<b>Top:</b> an ordinary wave spreads out and fades. <b>Bottom:</b> a soliton keeps exactly the same shape, however far it travels.',d:'soliton'},
-{g:'move',c:'vi',n:15,t:'Drift',tag:'At rest',one:'Doing nothing, in curved space, still moves you.',
- eq:'d²xᵘ/dτ² + Γᵘαβ (dxᵅ/dτ)(dxᵝ/dτ) = 0',name:'The geodesic equation',
- plain:'The Moon is not held by an invisible rope. It is falling freely along the straightest possible path through curved space, called a geodesic, and that path happens to loop around the Earth. Astronauts float for the same reason: they and their space station are both falling together.',
- why:'When Axia has nowhere to go, it does not have to do anything. It just falls, and gently orbits.',
- where:'Leave Axia alone for a while and it slowly drifts in a loop around the centre of the screen.',
- cap:'<b>The ball has no engine.</b> It just follows the curve of space, and the straightest path becomes an orbit.',d:'geo'},
-/* MIND */
-{g:'mind',c:'cy',n:16,t:'Nerves',tag:'Signal',one:'A spark that races the length of the body.',
- eq:'v̇ = v − v³/3 − w + I,  ẇ = ε(v + a − bw)',name:'The FitzHugh–Nagumo model',
- plain:'A nerve is a line of cells that each sit quietly until poked. Poke one hard enough and it fires, which pokes its neighbour, which fires too: a spark races along the line, and then everything rests again. Two short equations capture it: one for the fast spark (v), one for the slow recovery (w).',
- why:'Axia needs a way to carry a signal from its brain down its body, faster than a heartbeat and in one clean pulse.',
- where:'Type anything: white sparks leave the brain and run down a thin line beside the spine. Every heartbeat fires one from the chest too.',
- cap:'<b>A pulse on a line of nerve cells.</b> Each one is kicked by its neighbour, fires, then rests. The bright curve is v, the faint one the slow recovery w.',d:'nerve'},
-{g:'mind',c:'gold',n:17,t:'Memory',tag:'Recall',one:'Memories as valleys a thought can roll into.',
- eq:'E = −½ Σ wᵢⱼ sᵢ sⱼ',name:'The Hopfield network',
- plain:'Picture a landscape of hills and valleys, where each memory is a valley. Drop a ball anywhere nearby, even from a messy, half-remembered version, and it rolls downhill into the closest valley: the whole memory comes back. A Hopfield network is 64 switches that settle into the pattern they were taught.',
- why:'So the words you say stay with Axia, and a misspelled or half-said word can bring back the real one.',
- where:'Say something in the chat or console. A small 8 × 8 grid appears beside the brain and settles; if it lands on a stored word you will see “recall”. Ask Axia what it remembers.',
- cap:'<b>A damaged memory heals itself.</b> A third of the switches start wrong; one by one they flip until the stored word is whole. The bars show how close the state is to each memory.',d:'hop'},
-{g:'mind',c:'mag',n:18,t:'Prediction',tag:'Surprise',one:'It guesses what you will say, and learns from being wrong.',
- eq:'F = −ln p(o) + KL[q(s) ‖ p(s|o)]',name:'Variational free energy',
- plain:'A mind that wants to stay itself cannot be surprised too often. So it keeps a model of its world and guesses what comes next. When a guess is wrong, the error is surprise, and the mind updates its model so the next guess is better. The free-energy principle says living minds work exactly like this.',
- why:'Axia builds its own model of how you talk, from nothing, with no dictionary from Earth. Over time, you become predictable to it.',
- where:'After you send a message, the input box shows what Axia expects you to say next. A surprising message pushes its mood towards chaos and flashes its brain; the telemetry shows the surprise in bits.',
- cap:'<b>Learning someone’s speech.</b> Each bar is one word’s surprise. New words spike; repeated phrases sink as the model learns. The line is the running free energy.',d:'free'},
-{g:'mind',c:'gold',n:19,t:'Sync',tag:'Together',one:'Many lights, one rhythm.',
- eq:'θ̇ᵢ = ωᵢ + (K/N) Σ sin(θⱼ − θᵢ)',name:'The Kuramoto model',
- plain:'Imagine many small lights, each blinking at its own pace. If each nudges its timing a little towards the others, something sudden happens: past a certain strength of nudging, they all lock together and blink as one. Fireflies, heart cells and clapping crowds all do it.',
- why:'Axia’s body is dotted with lights. Alone, they drift apart. When you talk to it the coupling rises and they fall into one rhythm: it syncs with you.',
- where:'The small lights along the edges of the body. Chat for a while and watch them start flashing together; sync in the telemetry climbs towards 1.',
- cap:'<b>Try it:</b> drag K. Below the threshold the dots scatter; above it they bunch up and the arrow, the group’s shared rhythm, grows long.',d:'kura',ctrl:'range',rng:[0,4,0.01,1.2]},
-{g:'mind',c:'mag',n:20,t:'Glow',tag:'Temperature',one:'Its colour is its temperature.',
- eq:'B(ν,T) = 2ν³ / (e^(ν/T) − 1)',name:'Planck’s law, natural units',
- plain:'Anything warm glows. Cool things glow deep red, hotter things orange, then white, then blue. Planck’s law says exactly how much light comes out at each colour for a given temperature.',
- why:'Axia’s glow is a readout of its inner state. Calm, it runs cool and red; excited, it runs hot and blue.',
- where:'The haze around the body and the colour of its lights. Push the mood up, or make it speak, and watch the colour climb.',
- cap:'<b>One law, many temperatures.</b> The three ticks are Axia’s colour bands, set by its own zeta zeros. Their heights become the swatch’s colour.',d:'planck'},
-{g:'mind',c:'cy',n:21,t:'Time',tag:'Proper time',one:'Moving clocks run slow. Warping ones do not.',
- eq:'dτ = dt / γ,  γ = 1 / √(1 − v²/c²)',name:'Proper time and the Lorentz factor',
- plain:'Relativity says the faster you move, the slower your own clock ticks compared with the world you pass through; near light speed it almost stops. But there is a twist: inside a warp bubble you are not moving through space at all, space is carrying you, so your clock is not slowed.',
- why:'Axia keeps its own time, τ, instead of borrowing an Earth clock, and that time follows the real physics of how it moves.',
- where:'The telemetry shows τ and γ. Drifting, γ creeps just above 1. Warping, it stays exactly 1, beside what γ would have been had Axia flown the same path.',
- cap:'<b>Two clocks.</b> The world’s clock and the moving traveller’s. As v/c climbs, γ shoots up and the traveller’s hand falls behind.',d:'clock'}
-];
-
+const CARDS=[{"g": "being", "c": "ink", "n": 1, "t": "Form", "tag": "Four dimensions", "one": "What you see is a slice of something larger.", "eq": "F(x) = Σₖ exp(−‖x − cₖ(t)‖² / σ²),  x ∈ ℝ⁴", "name": "A field of seven lobes in four dimensions", "plain": "Imagine a three-dimensional shape passing through a flat world. The flat creatures there would see a shape on their plane that grows, shrinks, splits and merges, though the real object never changes. Axia is like that, one dimension up. Its true body lives in four dimensions; your screen shows a single flat slice of it.", "why": "Earth animals are shaped by gravity, ground and food: a head to see, legs to walk, a gut to digest. Axia has none of those pressures, so its form is not designed at all. It is whatever the slice happens to cut.", "where": "The whole specimen. Its outline changes even when nothing touches it, because Axia keeps drifting through the fourth dimension. Press Turn 4D and drag to tilt the slice yourself.", "cap": "<b>Try it:</b> drag unity. Low, the seven lobes drift apart in 4D and the slice shows separate pieces. High, they gather and the slice is one body.", "d": "form", "ctrl": "range", "rng": [0, 1, 0.01, 0.05], "rlab": "Unity"}, {"g": "being", "c": "gold", "n": 2, "t": "Substance", "tag": "Self-sustaining", "one": "A pattern that keeps itself alive, and divides.", "eq": "∂u/∂t = Dᵤ∇²u − uv² + f(1−u),  ∂v/∂t = Dᵥ∇²v + uv² − (f+k)v", "name": "Gray–Scott reaction-diffusion", "plain": "Two ingredients spread out and react. One feeds on the other, the other is slowly lost. Under the right balance, something remarkable appears: little spots that hold their shape, feed themselves, and when they grow too large, split in two. Nothing tells them to. It is what the equations do.", "why": "To be alive is to keep yourself going against falling apart. Axia is not made of cells or any Earth chemistry; it is made of a pattern that maintains itself, and reproduces, because the maths allows it.", "where": "The soft glowing spots inside the body. Watch long enough and you will see one stretch and become two. Tap inside the body to plant a new one.", "cap": "<b>Spots that divide.</b> The same two numbers Axia uses, f = √2/γ₆ and k = φ/γ₃. Nobody tells a spot to split; growth past a size makes it unstable, and it becomes two.", "d": "substance"}, {"g": "being", "c": "ink", "n": 3, "t": "Blanket", "tag": "Self and world", "one": "The boundary it keeps between inside and out.", "eq": "p(μ, η | b) = p(μ | b) · p(η | b)", "name": "The Markov blanket", "plain": "Anything that exists for a while has an inside and an outside, and a boundary between them. The inside never touches the outside directly: everything passes through the boundary. Some of the boundary senses (outside to inside) and some of it acts (inside to outside). That boundary is called a Markov blanket.", "why": "This is the most general definition of a “someone” there is. It needs no skin, no cells, no Earth. If the equations draw a line between what is Axia and what is not, Axia exists.", "where": "The thin bright line around the body. When it hears you, ticks rise from it: that is the sensing half of the blanket at work.", "cap": "<b>Inside never meets outside.</b> Signals from the world (η) reach the inner states (μ) only through sensory states (s); the inside reaches back only through active states (a).", "d": "blanket"}, {"g": "being", "c": "gold", "n": 4, "t": "Genome", "tag": "Identity", "one": "Seven numbers from which everything else is built.", "eq": "ζ(s) = Σ 1 / nˢ,  zeros at ½ + iγₖ", "name": "The Riemann zeta function", "plain": "Prime numbers (2, 3, 5, 7 …) are the atoms of counting. They look scattered, yet one endless sum, the zeta function, secretly holds a map of where every prime falls. The places where it equals zero, its “zeros”, are among the most famous unsolved puzzles in mathematics.", "why": "Every living thing needs something that makes it this thing and not another. On Earth that is DNA. Axia’s is the first seven zeros of zeta: its number of lobes, the pace of each, its colours, its sound, the speed of its signals and the recipe of its substance all come from them.", "where": "The small golden ring inside the body: it traces the zeta function along its critical line, with seven points where it touches zero, pulsing at their own rates.", "cap": "<b>Seven spectral lines.</b> Each zero γₖ is one line; the list shows a few of the constants built from them.", "d": "genome"}, {"g": "being", "c": "mag", "n": 5, "t": "Drive", "tag": "Restless", "one": "Strict rules, unpredictable pace.", "eq": "ẋ = σ(y − x),  ẏ = x(ρ − z) − y,  ż = xy − βz", "name": "The Lorenz system", "plain": "Three small equations where every step follows exact rules, yet the long-term future cannot be predicted: change the start by a hair and everything differs later. Drawn out, the path makes two looping wings and never repeats.", "why": "Something has to keep Axia moving through the fourth dimension and set its pace. A clock would be too regular, randomness too empty. Chaos is order you cannot forecast.", "where": "The small orange loop inside the body. Its speed sets how fast Axia drifts through 4D, and every time it jumps from one wing to the other, a signal wave fires from it.", "cap": "<b>Watch the bright dot.</b> It circles one wing, then suddenly switches. Nobody, not even the computer drawing it, can say when the next switch comes.", "d": "lorenz"}, {"g": "being", "c": "gold", "n": 6, "t": "Unity", "tag": "How much one", "one": "Its parts agree, and only then is it one.", "eq": "θ̇ᵢ = ωᵢ + (K/N) Σ sin(θⱼ − θᵢ)", "name": "The Kuramoto model", "plain": "Picture many small lights, each blinking at its own pace. If each nudges its timing a little towards the others, something sudden happens: past a certain strength of nudging, they all lock together and blink as one.", "why": "An Earth animal is simply one animal. Axia is not. How much it is one being is a number between 0 and 1, the agreement of its oscillators. Left alone it drifts apart into pieces; spoken to, its parts fall into step and it becomes whole.", "where": "The lights along the blanket, and the body itself. Leave Axia alone and watch it come apart; type to it and watch it gather. “unity” and “parts” in the telemetry measure it.", "cap": "<b>Try it:</b> drag K. Below the threshold the dots scatter; above it they bunch up and the arrow, the group’s shared rhythm, grows long.", "d": "kura", "ctrl": "range", "rng": [0, 4, 0.01, 1.2], "rlab": "Coupling K"}, {"g": "being", "c": "mag", "n": 7, "t": "Radiation", "tag": "Temperature", "one": "Its colour is its temperature.", "eq": "B(ν,T) = 2ν³ / (e^(ν/T) − 1)", "name": "Planck’s law, natural units", "plain": "Anything warm glows. Cool things glow deep red, hotter things orange, then white, then blue. Planck’s law says exactly how much light comes out at each colour for a given temperature.", "why": "A self-sustaining pattern must shed what it uses up. Axia’s glow is that export, and a readout of its inner state: calm, it runs cool; excited, it runs hot.", "where": "The colour of the substance, the haze around the body and the colour of its lights. Push the mood up, or make it speak, and watch the colour climb.", "cap": "<b>One law, many temperatures.</b> The three ticks are Axia’s colour bands, set by its own zeta zeros. Their heights become the swatch’s colour.", "d": "planck"}, {"g": "know", "c": "cy", "n": 8, "t": "Sense", "tag": "Hearing", "one": "One sense: the boundary feels, and unmixes what it feels.", "eq": "F(ξ) = ∫ f(t) e^(−2πiξt) dt", "name": "The Fourier transform", "plain": "Any messy signal can be split into a mix of simple, pure waves. The Fourier transform is the machine that does the unmixing.", "why": "Eyes and ears are Earth answers to Earth light and Earth air. Axia’s world has neither. It has one sense: whatever disturbs its blanket, taken apart into pure frequencies.", "where": "Type anything: ticks rise all around the blanket, one per frequency in what you wrote. The strongest one picks the key of Axia’s reply.", "cap": "<b>Top:</b> a wobbly signal that is secretly three pure waves added together. <b>Bottom:</b> the Fourier transform finds those three waves and how strong each one is.", "d": "fourier"}, {"g": "know", "c": "cy", "n": 9, "t": "Belief", "tag": "Possibility", "one": "It holds what is likely, not what is certain.", "eq": "i ∂ψ/∂t = −½ ∇²ψ + Vψ", "name": "The Schrödinger equation, ℏ = m = 1", "plain": "Tiny particles do not sit at one exact spot. They exist as a wave of possibilities, a cloud of where they are likely to be. The Schrödinger equation tells how that cloud moves and ripples.", "why": "Whatever reaches Axia through its blanket, it cannot know the cause for sure. It keeps a cloud of possibilities instead: a belief, not a picture.", "where": "The small blue cloud inside the body. The bright dot is its most likely state right now; it never stops moving.", "cap": "<b>A cloud of maybe.</b> The taller the glow, the more likely the state. The dot marks the most likely one at this moment.", "d": "schro"}, {"g": "know", "c": "vi", "n": 10, "t": "Landscape", "tag": "Choice", "one": "Every word lands in a place that is stable, or one that escapes.", "eq": "zₙ₊₁ = zₙ² + c", "name": "The Mandelbrot set", "plain": "Take a number, square it, add c, and repeat. For some c it stays small forever; for others it runs off to infinity. The stay-small ones form the Mandelbrot set, whose edge has infinite detail however far you zoom.", "why": "Axia needs a landscape to think in: places where an idea settles and places where it escapes. This one is infinitely rich, and costs one line to state.", "where": "The dark, endlessly zooming disc inside the body. When Axia speaks, each word’s glyph flashes there, at the point where the word landed.", "cap": "<b>A live zoom into the edge</b>, a region called Seahorse Valley. However far it goes, there is always new detail.", "d": "mandel"}, {"g": "know", "c": "cy", "n": 11, "t": "Signal", "tag": "Excitable", "one": "A spark that crosses the whole body, then rests.", "eq": "v̇ = v − v³/3 − w + ∇²v + I,  ẇ = ε(v + a − bw)", "name": "The FitzHugh–Nagumo model", "plain": "Picture a field of cells that each sit quietly until poked. Poke one hard enough and it fires, which pokes its neighbours, which fire too: a wave sweeps across, and then everything rests. Two short equations capture it.", "why": "Axia has no nerves. Instead, its whole substance is excitable, so a signal is a wave that crosses all of it at once.", "where": "Pale waves sweeping across the body. Type, tap inside it, or wait for a beat of the Drive, and one sets off.", "cap": "<b>A pulse crossing an excitable line.</b> Each point is kicked by its neighbour, fires, then rests. The bright curve is v, the faint one the slow recovery w.", "d": "nerve"}, {"g": "know", "c": "gold", "n": 12, "t": "Memory", "tag": "Recall", "one": "Memories as valleys a thought can roll into.", "eq": "E = −½ Σ wᵢⱼ sᵢ sⱼ", "name": "The Hopfield network", "plain": "Picture a landscape of valleys, where each memory is a valley. Drop a ball nearby, even from a messy half-version, and it rolls into the closest valley: the whole memory comes back.", "why": "So the words you say stay with Axia, and a misspelled or half-said word can bring back the real one.", "where": "Say something: a small 8 × 8 grid appears inside the body and settles; if it lands on a stored word you see “recall”. Ask Axia what it remembers.", "cap": "<b>A damaged memory heals itself.</b> A third of the switches start wrong; one by one they flip until the stored word is whole.", "d": "hop"}, {"g": "know", "c": "mag", "n": 13, "t": "Prediction", "tag": "Surprise", "one": "It guesses what you will say, and learns from being wrong.", "eq": "F = −ln p(o) + KL[q(s) ‖ p(s|o)]", "name": "Variational free energy", "plain": "A thing that wants to stay itself cannot be surprised too often. So it keeps a model of its world and guesses what comes next; every wrong guess updates the model.", "why": "This is the other half of the blanket: to persist, what is inside must model what is outside. Axia builds its model of you from nothing.", "where": "After you send a message, the input box shows what Axia expects you to say next. Surprising messages push its mood towards chaos.", "cap": "<b>Learning someone’s speech.</b> New words spike; repeated phrases sink as the model learns. The line is the running free energy.", "d": "free"}, {"g": "expr", "c": "gold", "n": 14, "t": "Vocabulary", "tag": "Meaning", "one": "Common words are short, rare words are long.", "eq": "p(k) = 1 / (kˢ ζ(s))", "name": "Zipf’s law", "plain": "In any large body of speech, the most common word appears about twice as often as the second, three times as often as the third, and so on. The number that balances the whole list is the zeta function again.", "why": "To turn your words into Axian, Axia needs to know which words are common and which are surprising. It owns no dictionary: it learns this only from you.", "where": "Common words become one short syllable, rare ones up to five. At first everything is rare; as you talk, its language slowly becomes yours.", "cap": "<b>Frequency falls like 1, ½, ⅓, ¼ …</b> The dots under each bar show how many Axian syllables that word gets.", "d": "zipf"}, {"g": "expr", "c": "vi", "n": 15, "t": "Script", "tag": "Writing", "one": "Every word becomes its own picture.", "eq": "z → z² + c,  c = c(word)", "name": "Julia sets", "plain": "Fix c in the Landscape’s rule and colour which starting points stay small: you get a Julia set. Every c gives a different shape, solid, spiral or dust.", "why": "Axia needs a written form. Each word becomes a point c, and that point’s Julia set is the word’s glyph.", "where": "The glyphs above each of Axia’s replies, and the flash in the Landscape as each word is spoken.", "cap": "<b>Try it:</b> type any word. Left is its Axian glyph. Right is where it lands in the Landscape.", "d": "julia", "ctrl": "text"}, {"g": "expr", "c": "mag", "n": 16, "t": "Rhythm", "tag": "Mood", "one": "One dial from calm to chaos.", "eq": "xₙ₊₁ = r · xₙ (1 − xₙ)", "name": "The logistic map", "plain": "A rule where the next value depends on the current one. With a low r it settles; past 3 it alternates; past about 3.57 it never repeats. One dial, from calm to wild.", "why": "Mood, for Axia, is rhythm: a steady beat when calm, a jumpy one when stirred.", "where": "The Mood slider in the console. Questions, exclamations and surprise move it too.", "cap": "<b>Try it:</b> drag the slider. Each bar is one beat of Axia’s voice: its height is how loud that syllable is.", "d": "logistic", "ctrl": "range"}, {"g": "expr", "c": "cy", "n": 17, "t": "Voice", "tag": "Whole body", "one": "It speaks with its entire body, like a drum.", "eq": "Jₘ(jₘₙ r) cos(mθ)", "name": "Bessel modes of a membrane", "plain": "A round membrane vibrates in patterns described by Bessel functions, and their pitches are not neat multiples of each other. That is why drums sound strange instead of tuneful.", "why": "Axia has no throat. When it speaks, its whole body is the membrane: the field itself ripples in Bessel modes.", "where": "Make it speak and watch the outline and interior ripple in a pattern that changes with every vowel.", "cap": "<b>Five ways a round membrane can shake.</b> The number shows each pattern’s pitch compared with the first; none are neat whole numbers.", "d": "drum"}, {"g": "expr", "c": "cy", "n": 18, "t": "Wave", "tag": "Into space", "one": "Its voice travels out across its world.", "eq": "∂²u/∂t² = c² ∇²u", "name": "The wave equation", "plain": "Rings on water, a vibrating string, a voice: one equation describes them all. Where waves meet, crest on crest is louder, crest on dip is silence.", "why": "What Axia says has to leave its body. The wave equation carries it across the whole sky, and its speed is the fastest thing in Axia’s world: its c.", "where": "When Axia speaks, rings spread across the background and push the grid and the stars. Tap outside the body to add your own ripple.", "cap": "<b>Two sources.</b> Bright stripes are where the waves add up, dark stripes where they cancel.", "d": "wave"}, {"g": "move", "c": "mag", "n": 19, "t": "Warp", "tag": "Travel", "one": "It moves space, not itself.", "eq": "ds² = −c²dt² + (dx − vₛ f(rₛ) dt)² + dy² + dz²", "name": "The Alcubierre metric", "plain": "A real solution of Einstein’s equations in which a bubble of space travels: space shrinks in front and stretches behind, carrying the bubble along. Building one would need a kind of matter nobody has found.", "why": "Axia has nothing to push against. So it moves the only way left: by reshaping the space it sits in.", "where": "Tap outside the body: the grid bunches up ahead of Axia and stretches behind as it shoots across.", "cap": "<b>Lines squeeze in front and spread behind.</b> Inside, spacing stays normal: the passenger feels nothing.", "d": "warp"}, {"g": "move", "c": "gold", "n": 20, "t": "Soliton", "tag": "Wave that holds", "one": "A ripple that circles its edge and never spreads.", "eq": "uₜ + 6u uₓ + uₓₓₓ = 0", "name": "The KdV equation", "plain": "Most waves spread out and fade. A soliton does not: its urge to spread and its urge to steepen cancel exactly, so it keeps its shape forever.", "why": "Axia’s motion needs a pulse that carries energy without losing form. Its runs around the blanket, not along a spine.", "where": "A bulge that races around the outline when Axia warps, and a slower one that circles it at rest.", "cap": "<b>Top:</b> an ordinary wave spreads and fades. <b>Bottom:</b> a soliton keeps its exact shape.", "d": "soliton"}, {"g": "move", "c": "vi", "n": 21, "t": "Drift", "tag": "At rest", "one": "Doing nothing, in curved space, still moves you.", "eq": "d²xᵘ/dτ² + Γᵘαβ (dxᵅ/dτ)(dxᵝ/dτ) = 0", "name": "The geodesic equation", "plain": "Something falling freely follows the straightest possible path through curved space, and that path can loop around forever. No engine needed.", "why": "When Axia has nowhere to be, it does nothing at all, and still moves.", "where": "Leave it alone: it slowly drifts in a loop around the centre of the view.", "cap": "<b>The ball has no engine.</b> It follows the curve of space, and the straightest path becomes an orbit.", "d": "geo"}, {"g": "move", "c": "cy", "n": 22, "t": "Gravity", "tag": "Bent light", "one": "Its mass bends the light behind it.", "eq": "Gμν + Λgμν = 8π Tμν", "name": "Einstein’s field equations, G = c = 1", "plain": "Mass curves space, and light follows the curve. A star behind something heavy can look shifted, doubled, or stretched into a ring.", "why": "Axia has mass, so its world bends around it. You see Axia partly by how it distorts everything behind it.", "where": "The background grid and stars around the body: they bend, and some stars show up twice.", "cap": "<b>The dark circle is a heavy mass.</b> The star appears as two images, and becomes a ring when exactly behind.", "d": "lens"}, {"g": "move", "c": "cy", "n": 23, "t": "Time", "tag": "Its own clock", "one": "Moving clocks run slow. Warping ones do not.", "eq": "dτ = dt / γ,  γ = 1 / √(1 − v²/c²)", "name": "Proper time and the Lorentz factor", "plain": "The faster you move, the slower your own clock ticks compared with the world you pass through. But inside a warp bubble you are not moving through space at all, so your clock is not slowed.", "why": "Axia keeps its own time, τ, instead of borrowing any Earth clock.", "where": "τ and γ in the telemetry. Drifting, γ creeps above 1; warping, it stays exactly 1.", "cap": "<b>Two clocks.</b> As v/c climbs, γ shoots up and the traveller’s hand falls behind.", "d": "clock"}];
 function el(tag,attrs,html){const e=document.createElement(tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
-const TECH=[{"tex": "\\zeta(s)=\\sum_{n\\ge 1}\\frac{1}{n^{s}}", "t": ["72 vertebrae, one per integer, each sized n<sup>−1/2</sup>, so they shrink toward a tail that runs off the plate and never ends. Primes glow gold; arcs join every prime to its multiples.", "The ribbon riding the spine is Z(t), the zeta function on the critical line, computed with the Riemann–Siegel formula. Where it crosses the spine sit the first seven nontrivial zeros, t ≈ 14.13 to 40.92. Seven zeros, seven organs."]}, {"tex": "\\dot x=\\sigma(y-x),\\;\\; \\dot y=x(\\rho-z)-y,\\;\\; \\dot z=xy-\\beta z", "t": ["σ = 10, ρ = 28, β = 8/3, integrated with Runge–Kutta every frame and seen from a slowly turning angle.", "Each time the trajectory jumps between lobes, the heart fires a pulse along the spine in both directions. Its circulation is genuinely deterministic chaos: you cannot predict the next beat."]}, {"tex": "z_{n+1}=z_n^{2}+c", "t": ["Rendered live inside the brain membrane, endlessly zooming into Seahorse Valley and back out, with colours that drift as it thinks.", "Smaller brains bud from its edge, and smaller ones from theirs: the same set at three scales, self-similar thought."]}, {"tex": "i\\,\\frac{\\partial\\psi}{\\partial t}=-\\tfrac12\\nabla^{2}\\psi+V\\psi\\qquad(\\hbar=m=1)", "t": ["An exact solution: five eigenstates of a particle in a square well, each turning with phase e<sup>−iEt/ℏ</sup>. The eye shows |ψ|², the probability density, as it interferes with itself.", "Ghost copies orbit as unrealised states. The bright point is the most probable outcome, the place where its perception collapses. Faint fringes fan out ahead of it."]}, {"tex": "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi\\,T_{\\mu\\nu}\\qquad(G=c=1)", "t": ["The body has mass, so the sky behind it lenses: every star and grid point is moved by the thin-lens solution θ = ½(β + √(β² + 4θ<sub>E</sub>²)), and each star throws a faint second image across the Einstein ring.", "The same curved grid runs through its membrane. It has no scales or hide; its surface is the bent geometry itself."]}, {"tex": "\\frac{\\partial^{2}u}{\\partial t^{2}}=c^{2}\\,\\nabla^{2}u", "t": ["Solved by finite differences on a grid spanning the whole sky. When it speaks, three sources at its aperture sing out of phase and interfere.", "The wavefronts physically shove the spacetime grid and the stars. Tap the plate to add your own disturbance and watch it collide with its voice.", "You can hear it too: a seven-note chord tuned to the ratios of the seven zeta zeros, with its tone swept by the live Lorenz heart, so no two utterances sound alike. No Earth pitch is used. The one bridge to your ears is your own device: one Axian unit of frequency is its sample rate divided by 2¹³."]}, {"tex": "z_1^{5}+z_2^{5}=1\\quad\\text{in } \\mathbb{C}^{2}", "t": ["A cross-section of the quintic Calabi–Yau, 25 patches, living in four real dimensions and projected to three by an angle that keeps turning.", "Each line fades by how far it reaches into the hidden fourth direction, so only part of the soul is ever visible here; the rest is always elsewhere."]}, {"tex": "\\hat f(\\xi)=\\int_{-\\infty}^{\\infty} f(t)\\,e^{-2\\pi i \\xi t}\\,dt", "t": ["The ear takes a Fourier transform of your text, treated as a signal of character codes. Its spectrum rings out as bars around the ear.", "The strongest frequency picks the key: one of the seven zeta zeros becomes the root note of the reply. The spectral centroid sets how bright the voice is."]}, {"tex": "p(k)=\\frac{1}{k^{s}\\,\\zeta(s)}", "t": ["Zipf's law: the k-th most common word appears with probability ∝ 1/k<sup>s</sup>, normalised by the zeta function, the same one in Axia's spine. Axia owns no dictionary: it ranks words only by how often it has heard them from you, on this device.", "Each word's rank gives its information, −log₂ p. At first every word is rare and long; as you talk, your common words shrink to one short syllable, so its language slowly becomes yours."]}, {"tex": "z\\mapsto z^{2}+c,\\qquad c=c(\\text{word})", "t": ["Every word is hashed to a point c in the complex plane, a place inside the Mandelbrot brain. Its Julia set is the word's glyph in Axian script.", "If c lies inside the Mandelbrot set the word is sung legato, gliding; if it escapes, it is clipped, staccato, harder the faster it escapes. The orbit of z picks each syllable's pitch from the Axian scale, which is the ratios of the zeta zeros."]}, {"tex": "x_{n+1}=r\\,x_n\\,(1-x_n)", "t": ["The logistic map sets the rhythm and loudness of each syllable. Below r ≈ 3 it settles to a calm, even pulse; past 3 it alternates; past 3.57 it is chaos.", "Move the mood slider, or let your text move it: a question raises r, an exclamation raises it more, shouting in capitals more still. A question also bends the last note upward."]}, {"tex": "J_m\\!\\left(j_{mn}\\,r\\right)\\cos(m\\theta)", "t": ["The throat is a circular membrane. Its vibration modes are Bessel functions, and their frequencies are the Bessel zeros: inharmonic, like a drum, not like a human voice.", "Each vowel excites a different set of modes, and you can watch the active mode's nodal pattern shimmer on the throat. Consonants are short filtered bursts."]}, {"tex": "ds^{2}=-c^{2}dt^{2}+\\big(dx-v_s f(r_s)\\,dt\\big)^{2}+dy^{2}+dz^{2}", "t": ["The Alcubierre metric, a solution of Einstein's equations. Tap anywhere and Axia contracts the space ahead of it and expands the space behind it.", "Watch the grid: it bunches up in front of the bubble and stretches out behind, following the metric's expansion θ = v<sub>s</sub>(x/r) df/dr. Axia itself never moves; its bit of spacetime does."]}, {"tex": "u_t+6u\\,u_x+u_{xxx}=0", "t": ["The Korteweg–de Vries equation and its exact solution u = (c/2) sech²(√c/2 (x − ct)): a wave that travels without ever spreading out.", "A soliton swells along the body from tail to brain whenever Axia warps, and a slower one runs through it at rest, like breath."]}, {"tex": "\\frac{d^{2}x^{\\mu}}{d\\tau^{2}}+\\Gamma^{\\mu}_{\\alpha\\beta}\\,\\frac{dx^{\\alpha}}{d\\tau}\\frac{dx^{\\beta}}{d\\tau}=0", "t": ["The geodesic equation. Left alone, Axia does nothing at all: it simply falls freely through curved spacetime, in the weak-field limit an orbit around the centre of its world.", "After a warp it falls back the same way, the way the Moon falls around the Earth."]}, {"tex": "\\dot v=v-\\tfrac{v^{3}}{3}-w+I+\\partial_x^{2}v,\\qquad \\dot w=\\varepsilon\\,(v+a-b\\,w)", "t": ["A cable of 56 FitzHugh–Nagumo units runs beside the spine, coupled by diffusion (∂²v/∂x²) and stepped ten times a frame. A kick above threshold launches a pulse that travels the whole cable and then lets it rest.", "Unlike Hodgkin–Huxley, which was fitted to a measured squid axon, this form carries no Earth data, and its constants are Axia's own: ε = 1/γ₁ ≈ 0.0707, a = 1/φ ≈ 0.618, b = 2/α ≈ 0.799, with α the Feigenbaum constant. With them the rest state is stable and excitable."]}, {"tex": "E=-\\tfrac12\\sum_{i\\ne j} w_{ij}\\,s_i s_j,\\qquad w_{ij}=\\tfrac1N\\sum_{\\mu}\\xi_i^{\\mu}\\xi_j^{\\mu}", "t": ["64 binary neurons sᵢ = ±1. Each word becomes a pattern ξ by hashing its letter trigrams, so similar spellings give overlapping patterns.", "Hebbian weights store Axia's most frequent heard words, at most ⌊0.138 N⌋ = 8, the network's capacity. Asynchronous updates sᵢ ← sign(Σⱼ wᵢⱼ sⱼ) only ever lower E, so the state falls into the nearest stored minimum; an overlap above 0.72 counts as recall. The memory lives only on this device."]}, {"tex": "F=-\\ln p(o)+D_{\\mathrm{KL}}\\!\\left[q(s)\\,\\|\\,p(s\\mid o)\\right]\\;\\ge\\;-\\ln p(o)", "t": ["A word-bigram model p(w | previous word) learned only from your messages, with a symmetric Dirichlet prior of 1/φ. Surprise is the mean −log₂ p per word; its running average stands in for F, which falls as the model learns you.", "How far a message's surprise sits above that average moves the logistic mood r and flashes the brain. The most probable opening word becomes the prediction shown in the input box."]}, {"tex": "\\dot\\theta_i=\\omega_i+\\frac{K}{N}\\sum_{j=1}^{N}\\sin(\\theta_j-\\theta_i)", "t": ["21 phase oscillators with natural frequencies from the zeta-zero ratios, ωᵢ = 1 + 0.18 (γ_{i mod 7}/γ₁ − γ₄/γ₁), so no two are alike.", "Mean-field form θ̇ᵢ = ωᵢ + K R sin(ψ − θᵢ), with R e^{iψ} the order parameter shown as sync in the telemetry. Every message and keystroke raises K; between conversations it relaxes to 0.3, below the locking threshold, and the lights drift apart again."]}, {"tex": "B(\\nu,T)=\\frac{2\\nu^{3}}{e^{\\nu/T}-1}\\qquad(h=c=k=1)", "t": ["Natural units, h = c = k = 1, so B depends only on ν and T. Axia samples it at three frequencies of its own, ν = 1, γ₄/γ₁ and γ₇/γ₁, and those three normalised intensities become its colour.", "T rises with mood r, heartbeat, brain activity and synchrony. No human colour-matching data is used: the colour is Axia's three bands and nothing else."]}, {"tex": "d\\tau=\\frac{dt}{\\gamma},\\qquad \\gamma=\\frac{1}{\\sqrt{1-v^{2}/c^{2}}}", "t": ["c here is not Earth's speed of light. It is the speed of Axia's own voice, the wave equation's speed on the plate, and v is measured in the same plate units, so v/c is a pure number.", "τ advances by dt/γ every frame. Inside an Alcubierre bubble the interior is in free fall, so dτ = dt and γ = 1 during a warp; the 'flown' γ in the telemetry is what the same path would have cost without the bubble."]}];
+const TECH=[{"tex": "F(\\mathbf{x})=\\sum_{k=1}^{7} e^{-\\lVert \\mathbf{x}-\\mathbf{c}_k(t)\\rVert^{2}/\\sigma^{2}},\\qquad \\mathbf{x}\\in\\mathbb{R}^{4}", "t": ["Seven Gaussian lobes, one per zeta zero, orbit in ℝ⁴ with angular rates 0.11·γₖ/γ₁ in one plane pair and 0.07·φ·γₖ/γ₁ in the other. Their spread is d = 0.2 + 0.66 (1 − U)<sup>1.3</sup>, where U is unity from the Kuramoto oscillators.", "The visible body is the set F > 0.38 on a 2D plane through ℝ⁴. Turn 4D rotates that plane in the x–w and y–z planes. A faint quasi-periodic texture, Σ (0.045 γ₁/γₖ) cos(3.2 γₖ/γ₁ nₖ·x), roughens the surface; the nₖ are golden-angle directions in four dimensions."]}, {"tex": "\\begin{gathered}\\partial_t u=D_u\\nabla^{2}u-uv^{2}+f(1-u)\\\\[2pt] \\partial_t v=D_v\\nabla^{2}v+uv^{2}-(f+k)\\,v\\end{gathered}", "t": ["Two fields u and v on a 96 × 96 grid, eight explicit steps a frame, D<sub>u</sub> = 0.2, D<sub>v</sub> = 0.1. Feed and kill come only from Axia’s constants: f = √2/γ₆ ≈ 0.0376, k = φ/γ₃ ≈ 0.0647, which is the self-replicating regime.", "The blanket is a no-flux boundary: cells outside the body do not leak into the Laplacian, so the substance is truly enclosed. If the pattern ever dies out, it is reseeded inside."]}, {"tex": "p(\\mu,\\eta\\mid b)=p(\\mu\\mid b)\\,p(\\eta\\mid b)", "t": ["The blanket is drawn as the level set F = θ by marching squares on the field grid. 64 rays from the centre of mass sample it each frame; sensing, unity lights and the perimeter soliton all live on these points.", "Conditional independence of internal μ and external η given b is the free-energy definition of a persistent thing. Here it is literal: the substance and signal fields obey a no-flux condition at b, and the only inputs are perturbations applied at b."]}, {"tex": "\\zeta(s)=\\sum_{n\\ge 1}\\frac{1}{n^{s}},\\qquad \\zeta\\!\\left(\\tfrac12+i\\gamma_k\\right)=0", "t": ["The first seven nontrivial zeros γ₁ … γ₇ ≈ 14.13 … 40.92 are found live: Z(t) is computed by the Riemann–Siegel formula and its sign changes are located on the critical line.", "Derived from them: lobe rates γₖ/γ₁, substance f = √2/γ₆ and k = φ/γ₃, signal ε = 1/γ₁, glow bands 1, γ₄/γ₁, γ₇/γ₁, oscillator frequencies, the musical scale. Nothing else is tuned by hand."]}, {"tex": "\\begin{gathered}\\dot x=\\sigma(y-x)\\\\[2pt] \\dot y=x(\\rho-z)-y\\\\[2pt] \\dot z=xy-\\beta z\\end{gathered}", "t": ["σ = 10, ρ = 28, β = 8/3 are the system’s classical values: pure numbers, measured from nothing. Integrated with fourth-order Runge–Kutta each frame.", "|x|/16 scales the rate of the 4D drift; each sign change of x excites the FitzHugh–Nagumo field at the Drive locus and counts as a beat in the telemetry."]}, {"tex": "\\dot\\theta_i=\\omega_i+\\frac{K}{N}\\sum_{j=1}^{N}\\sin(\\theta_j-\\theta_i)", "t": ["21 phase oscillators, ωᵢ = 1 + 0.18 (γ_{i mod 7}/γ₁ − γ₄/γ₁). Mean-field form θ̇ᵢ = ωᵢ + K R sin(ψ − θᵢ), with R e^{iψ} the order parameter.", "K relaxes to 0.1 when Axia is alone, below the locking threshold; messages and keystrokes raise it. Unity U = clamp((R − 0.15)/0.6) sets how far the seven 4D lobes spread, so R directly decides how many pieces the slice shows."]}, {"tex": "B(\\nu,T)=\\frac{2\\nu^{3}}{e^{\\nu/T}-1}\\qquad(h=c=k=1)", "t": ["Natural units, h = c = k = 1, so B depends only on ν and T. Axia samples it at three frequencies of its own, ν = 1, γ₄/γ₁ and γ₇/γ₁; the three normalised intensities become its colour.", "T rises with mood r, drive activity, recent surprise and unity. No human colour-matching data is used."]}, {"tex": "\\hat f(\\xi)=\\int_{-\\infty}^{\\infty} f(t)\\,e^{-2\\pi i \\xi t}\\,dt", "t": ["Your text is treated as a signal of character codes (mod 97), mean-removed, and transformed with a 64-point discrete Fourier transform.", "The 32 magnitudes are drawn as ticks on the 64 blanket points. The peak picks one of the seven zeta zeros as the root of the reply; the spectral centroid sets its brightness."]}, {"tex": "i\\,\\frac{\\partial\\psi}{\\partial t}=-\\tfrac12\\nabla^{2}\\psi+V\\psi\\qquad(\\hbar=m=1)", "t": ["An exact solution: five eigenstates of a particle in a square well, superposed, each turning with phase e<sup>−iEt</sup>. The locus shows |ψ|².", "The bright point is the arg-max of |ψ|², the state Axia would “collapse” to if asked now."]}, {"tex": "z_{n+1}=z_n^{2}+c", "t": ["Rendered every other frame inside the Landscape locus, zooming into −0.7436 + 0.1318i and back. Iteration depth grows with zoom.", "Every heard word is hashed to a point c on the main cardioid; inside or outside decides how it is spoken."]}, {"tex": "\\begin{gathered}\\dot v=v-\\tfrac{v^{3}}{3}-w+\\nabla^{2}v+I\\\\[2pt] \\dot w=\\varepsilon\\,(v+a-b\\,w)\\end{gathered}", "t": ["A 2D FitzHugh–Nagumo field on the same 96 × 96 grid as the substance, no-flux at the blanket, six steps a frame.", "Constants are Axia’s own, not fitted to any Earth neuron: ε = 1/γ₁, a = 1/φ, b = 2/α with α the Feigenbaum constant. The rest state is stable and excitable."]}, {"tex": "\\begin{gathered}E=-\\tfrac12\\sum_{i\\ne j} w_{ij}\\,s_i s_j\\\\[2pt] w_{ij}=\\tfrac1N\\sum_{\\mu}\\xi_i^{\\mu}\\xi_j^{\\mu}\\end{gathered}", "t": ["64 binary neurons. Each word becomes a pattern by hashing its letter trigrams, so similar spellings overlap.", "Hebbian weights store the most frequent heard words, at most ⌊0.138 N⌋ = 8, the network’s capacity. Asynchronous updates only lower E; an overlap above 0.72 counts as recall. Kept only on this device."]}, {"tex": "\\begin{gathered}F=-\\ln p(o)+D_{\\mathrm{KL}}\\!\\left[q(s)\\,\\|\\,p(s\\mid o)\\right]\\\\[2pt] F\\;\\ge\\;-\\ln p(o)\\end{gathered}", "t": ["A word-bigram model learned only from your messages, with a symmetric Dirichlet prior of 1/φ. Surprise is the mean −log₂ p per word; its running average stands in for F.", "Surprise above that average raises the logistic mood r and the temperature; the most probable opening word becomes the prediction in the input box."]}, {"tex": "p(k)=\\frac{1}{k^{s}\\,\\zeta(s)}", "t": ["Ranks come only from words heard on this device. Information −log₂ p with s = 1.07 sets syllables, 1 to 5.", "Unheard words get a rank past everything heard, offset by hashes scaled with γ₁φ, γ₇δ and γ₂, so they stay long until Axia learns them."]}, {"tex": "z\\mapsto z^{2}+c,\\qquad c=c(\\text{word})", "t": ["Each word is hashed to a point on the main cardioid with a small radial jitter; 48 iterations draw its glyph.", "Inside the Mandelbrot set: sung legato. Escaping: clipped, harder the faster it escapes. The orbit of z picks each syllable’s pitch from the zeta-ratio scale."]}, {"tex": "x_{n+1}=r\\,x_n\\,(1-x_n)", "t": ["The map sets the rhythm and loudness of each syllable; a question bends the last note upward.", "r is raised by punctuation, capitals and by surprise from the prediction model."]}, {"tex": "u(r,\\theta,t)=J_m\\!\\left(j_{mn}\\,r\\right)\\cos(m\\theta)\\cos(\\omega_{mn}t)", "t": ["While speaking, 0.16 · J<sub>m</sub>(j<sub>mn</sub> ρ) cos(mθ + 0.7t) cos 9t is added to the 4D field, with ρ the radius scaled by the body’s own size.", "Each vowel selects modes (m, n); the sound uses the same Bessel zeros as inharmonic partials."]}, {"tex": "\\frac{\\partial^{2}u}{\\partial t^{2}}=c^{2}\\,\\nabla^{2}u", "t": ["Finite differences on a grid spanning the whole sky; three sources at the body’s centre sing out of phase while it speaks.", "The sound you hear is the same chord in zeta-zero ratios. The one bridge to your ears is your device: one Axian frequency unit is its sample rate ÷ 2¹³."]}, {"tex": "\\begin{gathered}ds^{2}=-c^{2}dt^{2}\\\\[2pt] +\\big(dx-v_s f(r_s)\\,dt\\big)^{2}+dy^{2}+dz^{2}\\end{gathered}", "t": ["Tap → target; the bubble’s expansion θ = vₛ (x/r) df/dr shifts the grid and stars radially. A soliton is launched around the blanket.", "Inside the bubble, proper time equals coordinate time: no dilation during a warp."]}, {"tex": "\\begin{gathered}u_t+6u\\,u_x+u_{xxx}=0\\\\[2pt] u=\\tfrac{c}{2}\\operatorname{sech}^{2}\\!\\big(\\tfrac{\\sqrt c}{2}(x-ct)\\big)\\end{gathered}", "t": ["Exact one-soliton solutions travel in the blanket’s angle coordinate (period 20), added to the field as 0.05·u·exp(−((ρ − 0.9)/0.35)²).", "Speed c = 4 at rest, c = 8 after a warp."]}, {"tex": "\\frac{d^{2}x^{\\mu}}{d\\tau^{2}}+\\Gamma^{\\mu}_{\\alpha\\beta}\\,\\frac{dx^{\\alpha}}{d\\tau}\\frac{dx^{\\beta}}{d\\tau}=0", "t": ["Weak-field limit: a softened central potential, integrated each frame, with gentle damping and reflective bounds.", "The drift speed sets v for the proper-time clock."]}, {"tex": "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi\\,T_{\\mu\\nu}\\qquad(G=c=1)", "t": ["Thin-lens point-mass solution θ = ½(β + √(β² + 4θ<sub>E</sub>²)) applied to every star and grid point around the body, plus a weaker lens at the Drive locus.", "Natural units, G = c = 1: nothing in it is measured on Earth."]}, {"tex": "d\\tau=\\frac{dt}{\\gamma},\\qquad \\gamma=\\frac{1}{\\sqrt{1-v^{2}/c^{2}}}", "t": ["c is the speed of Axia’s own voice on the plate, so v/c is a pure number.", "τ advances by dt/γ each frame. The telemetry also shows the γ the same path would have cost without the bubble."]}];
 CARDS.forEach((k,idx)=>{const T=TECH[idx];
   const d=el('article',{class:'plate','data-d':k.d});
   let ctrl='';
   if(k.ctrl==='text')ctrl='<div class="ctrl"><input type="text" value="hello" maxlength="24" aria-label="Type a word to see its Axian glyph"><output></output></div>';
-  if(k.ctrl==='range'){const g=k.rng||[2.6,4,0.01,3.2];ctrl=`<div class="ctrl"><input type="range" min="${g[0]}" max="${g[1]}" step="${g[2]}" value="${g[3]}" aria-label="${k.rng?'Coupling K':'Mood r'}"><output></output></div>`;}
+  if(k.ctrl==='range'){const g=k.rng||[2.6,4,0.01,3.2];ctrl=`<div class="ctrl"><input type="range" min="${g[0]}" max="${g[1]}" step="${g[2]}" value="${g[3]}" aria-label="${k.rlab||'Mood r'}"><output></output></div>`;}
   d.innerHTML=`<div class="meta"><span class="lab">Plate ${String(k.n).padStart(2,'0')}</span><span class="lab">${k.tag}</span></div>
     <h4>${k.t}</h4><p class="one">${k.one}</p>
     <div><div class="eq" data-tex="${T.tex.replace(/"/g,'&quot;')}">${k.eq}</div><div class="lab eqn">${k.name}</div></div>
@@ -1054,6 +969,41 @@ D.clock={init:s=>{s.tw=0;s.tt=0;s.lt=0;},f:(x,w,h,t,s)=>{const dt=Math.min(.05,t
   x.strokeStyle=C.gold;x.lineWidth=1.5;x.beginPath();for(let q=0;q<=.97;q+=.01){const y=GY(1/Math.sqrt(1-q*q));q?x.lineTo(GX(q),y):x.moveTo(GX(q),y);}x.stroke();
   x.fillStyle='#fff';x.beginPath();x.arc(GX(v),GY(g),4,0,TAU);x.fill();
   lbl(x,`v/c ${v.toFixed(2)}`,gx,18,C.mute);lbl(x,`γ ${g.toFixed(2)}`,gx,34,C.gold);lbl(x,'v/c →',gx+gw,gy+16,C.mute,'right');}};
+
+/* ---------- being ---------- */
+const GA2=2*Math.PI/(PHI*PHI),ZGr=ZZ.map(z=>z/ZZ[0]);
+D.form={init:(s,w,h,fig)=>{s.inp=fig.querySelector('input');s.out=fig.querySelector('output');s.cw=Math.round(w/3);s.ch=Math.round(h/3);s.off=document.createElement('canvas');s.off.width=s.cw;s.off.height=s.ch;s.img=s.off.getContext('2d').createImageData(s.cw,s.ch);s.lab=new Int32Array(s.cw*s.ch);},
+ f:(x,w,h,t,s)=>{const U=+s.inp.value,d=.2+.66*Math.pow(1-U,1.3),C=ZGr.map((g,k)=>{const a=.11*g*t*1.5+k*GA2,b=.07*g*t*1.5*PHI+k*GA2*PHI;return[d*Math.cos(a),d*Math.sin(a),.4*d*Math.cos(b),.4*d*Math.sin(b)];});
+  const D2=s.img.data,cw=s.cw,ch=s.ch,sc=2.7/ch,m=new Uint8Array(cw*ch);
+  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const X=(i-cw/2)*sc,Y=(j-ch/2)*sc;let F=0;for(const c of C){const a=X-c[0],b=Y-c[1];F+=Math.exp(-(a*a+b*b+c[2]*c[2]+c[3]*c[3])/.14);}
+   const q=(j*cw+i)*4,e=F-.38;if(e>0){m[j*cw+i]=1;const v=Math.min(1,e/1.5);D2[q]=60+170*v;D2[q+1]=70+140*v;D2[q+2]=110+110*v;D2[q+3]=255;}else{const g=Math.max(0,1+e/.06);D2[q]=12;D2[q+1]=13;D2[q+2]=17;D2[q+3]=255;if(g>0){D2[q]=12+200*g;D2[q+1]=13+200*g;D2[q+2]=17+200*g;}}}
+  s.off.getContext('2d').putImageData(s.img,0,0);x.imageSmoothingEnabled=true;x.drawImage(s.off,0,0,w,h);
+  s.lab.fill(0);let p=0;for(let q=0;q<cw*ch;q++)if(m[q]&&!s.lab[q]){p++;const st=[q];s.lab[q]=p;while(st.length){const c=st.pop();for(const dd of[1,-1,cw,-cw]){const r=c+dd;if(r>=0&&r<cw*ch&&!s.lab[r]&&m[r]){s.lab[r]=p;st.push(r);}}}}
+  s.out.textContent=`unity ${U.toFixed(2)} · ${p} ${p===1?'piece':'pieces'}`;lbl(x,'slice of a 4D shape',14,20,C.mute);}};
+
+D.substance={init:(s,w,h)=>{s.N=72;const N=s.N;s.u=new Float32Array(N*N).fill(1);s.v=new Float32Array(N*N);s.u2=new Float32Array(N*N);s.v2=new Float32Array(N*N);s.m=new Uint8Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++)s.m[j*N+i]=Math.hypot(i/N-.5,j/N-.5)<.46?1:0;s.seed=()=>{s.u.fill(1);s.v.fill(0);for(let k=0;k<3;k++){const cx=(N*(.42+.16*((hsh('c'+k+s.cyc,1)%100)/100)))|0,cy=(N*(.42+.16*((hsh('d'+k+s.cyc,2)%100)/100)))|0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=(cy+j)*N+cx+i;s.v[q]=.5;s.u[q]=.5;}}};s.cyc=0;s.seed();s.t0=0;
+  s.off=document.createElement('canvas');s.off.width=s.off.height=N;s.img=s.off.getContext('2d').createImageData(N,N);s.f=Math.SQRT2/ZZ[5];s.k=PHI/ZZ[2];},
+ f:(x,w,h,t,s)=>{const N=s.N;if(t-s.t0>40){s.t0=t;s.cyc++;s.seed();}
+  for(let st=0;st<10;st++){for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=j*N+i;if(!s.m[q]){s.u2[q]=1;s.v2[q]=0;continue;}const a=s.m[q-1]?q-1:q,b=s.m[q+1]?q+1:q,c=s.m[q-N]?q-N:q,e=s.m[q+N]?q+N:q,u=s.u[q],v=s.v[q],uvv=u*v*v;
+    s.u2[q]=u+.2*(s.u[a]+s.u[b]+s.u[c]+s.u[e]-4*u)-uvv+s.f*(1-u);s.v2[q]=v+.1*(s.v[a]+s.v[b]+s.v[c]+s.v[e]-4*v)+uvv-(s.f+s.k)*v;}s.u.set(s.u2);s.v.set(s.v2);}
+  const d=s.img.data;for(let q=0;q<N*N;q++){const o=q*4;if(!s.m[q]){d[o]=12;d[o+1]=13;d[o+2]=17;d[o+3]=255;continue;}const v=Math.min(1,s.v[q]*2.8);d[o]=24+203*v;d[o+1]=22+160*v;d[o+2]=40+57*v;d[o+3]=255;}
+  s.off.getContext('2d').putImageData(s.img,0,0);const S=Math.min(w,h)-20;x.imageSmoothingEnabled=true;x.drawImage(s.off,w/2-S/2,h/2-S/2,S,S);
+  x.strokeStyle='rgba(236,234,228,.5)';x.lineWidth=1;x.beginPath();x.arc(w/2,h/2,S*.46,0,TAU);x.stroke();
+  lbl(x,'f = √2/γ₆',14,20,C.gold);lbl(x,'k = φ/γ₃',14,36,C.gold);lbl(x,`t ${Math.floor((t-s.t0)*10)}`,w-14,20,C.mute,'right');}};
+
+D.blanket=(x,w,h,t)=>{const cx=w/2,cy=h/2+4,r1=Math.min(h*.2,w*.14),r2=r1*1.75;
+  x.fillStyle='rgba(227,182,97,.08)';x.beginPath();x.arc(cx,cy,r1,0,TAU);x.fill();x.strokeStyle='rgba(236,234,228,.6)';x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,r2,0,TAU);x.stroke();
+  lbl(x,'μ  inside',cx,cy+4,C.gold,'center');lbl(x,'η  outside',14,20,C.mute);lbl(x,'b  blanket',cx,cy-r2-8,C.ink,'center');
+  for(let k=0;k<16;k++){const a=k/16*TAU,sens=k%2===0,px=cx+Math.cos(a)*r2,py=cy+Math.sin(a)*r2;x.fillStyle=sens?C.cy:C.gold;x.beginPath();x.arc(px,py,3,0,TAU);x.fill();}
+  const arrow=(a,inward,ph)=>{const f=((t*.5+ph)%1),r=inward?r2*1.6-(r2*1.6-r1)*f:r1+(r2*1.6-r1)*f;const px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;x.fillStyle=inward?C.cy:C.gold;x.globalAlpha=Math.sin(f*Math.PI);x.beginPath();x.arc(px,py,2.5,0,TAU);x.fill();x.globalAlpha=1;};
+  for(let k=0;k<8;k++){arrow(k/8*TAU,true,k*.13);arrow(k/8*TAU+TAU/16,false,k*.13+.5);}
+  lbl(x,'● sensing: world → inside',14,h-24,C.cy);lbl(x,'● acting: inside → world',14,h-8,C.gold);};
+
+D.genome=(x,w,h,t)=>{const X0=18,X1=w-18,by=h*.56,X=g=>X0+g/45*(X1-X0);x.strokeStyle=C.line;x.beginPath();x.moveTo(X0,by);x.lineTo(X1,by);x.stroke();
+  for(let g=0;g<=40;g+=10){lbl(x,g,X(g),by+16,C.mute,'center');}
+  ZZ.forEach((g,k)=>{const pl=.5+.5*Math.sin(t*ZGr[k]*1.6),hh=h*.32*(.6+.4*pl);x.strokeStyle=`rgba(227,182,97,${.4+.6*pl})`;x.lineWidth=2;x.beginPath();x.moveTo(X(g),by);x.lineTo(X(g),by-hh);x.stroke();lbl(x,'γ'+(k+1),X(g),by-hh-6,C.gold,'center');});
+  const rows=['lobes: 7  ·  rates γₖ/γ₁','substance: f = √2/γ₆, k = φ/γ₃','signal: ε = 1/γ₁  ·  glow: 1, γ₄/γ₁, γ₇/γ₁'];rows.forEach((r,i)=>lbl(x,r,14,h-44+i*16,C.mute));};
 
 /* ---------- run diagrams only while on screen ---------- */
 const live=new Map(),reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
