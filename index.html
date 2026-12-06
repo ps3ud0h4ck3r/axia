@@ -29,7 +29,32 @@ button:hover{background:rgba(155,123,255,.2)}button:focus-visible{outline:2px so
 <style>.fig{position:relative;height:min(84vh,860px);min-height:540px;background:radial-gradient(ellipse at 40% 55%,#120b2a,#05060d 70%)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px) 0;max-width:1240px;margin:auto}.ctl small{color:var(--mute);font-size:13px;flex:1 1 260px}</style>
 <style>.vw{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}.vw button{min-width:44px;padding:0 14px;background:rgba(5,6,13,.78);backdrop-filter:blur(6px);font-weight:600}.vw button[aria-pressed=true]{background:var(--cy);color:#04121a;border-color:var(--cy)}</style>
-<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas><div class="vw"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button">Reset</button></div></section>
+<section class="fig" aria-label="Animated specimen of Axia septemaequatio: a luminous asymmetric organism with a prime-lattice spine, a Lorenz-attractor heart, a Mandelbrot brain, a quantum eye, a Calabi-Yau soul, and a body that bends starlight"><canvas id="cv"></canvas><div class="vw"><button id="v3" type="button" aria-pressed="false">360°</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div></section>
+<style>
+body.chatting .hd,body.chatting .ctl,body.chatting .talk,body.chatting .an{display:none}
+body.chatting .fig{position:sticky;top:0;z-index:5;height:52vh;min-height:300px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+@media(max-width:600px){body.chatting .fig{height:46vh;min-height:270px}.vw{gap:6px;right:8px;bottom:8px}.vw button{padding:0 11px}}
+#chat{display:none;max-width:860px;margin:auto;padding:14px max(4vw,14px) 0}body.chatting #chat{display:block}
+.chd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chd b{font:700 18px Syne,sans-serif}.chd small{color:var(--mute);font-size:13px;flex:1 1 100%}.chd label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--mute)}.chd input{width:20px;height:20px;accent-color:var(--cy)}
+.msgs{display:flex;flex-direction:column;gap:12px;padding:16px 0 8px;min-height:30vh}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:rgba(111,243,255,.13);border:1px solid rgba(111,243,255,.3);border-bottom-right-radius:4px}
+.msg.ax{align-self:flex-start;background:rgba(155,123,255,.09);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.ax .who{font:600 13px Syne,sans-serif;color:var(--vi);margin-bottom:6px;display:flex;gap:8px;align-items:center}.msg.ax .who i{font:400 12px "IBM Plex Sans",sans-serif;color:var(--mute);font-style:normal}
+.gl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.gl canvas{width:26px;height:26px;border-radius:6px;opacity:.5;transition:opacity .15s,transform .15s}.gl canvas.on{opacity:1;transform:scale(1.25)}
+.sub span{border-radius:4px;transition:background .12s,color .12s}.sub span.on{background:rgba(111,243,255,.22);color:#fff}
+.msg.wait{color:var(--mute);font-style:italic}
+.cf{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(5,6,13,0),var(--bg) 35%)}
+.cf input{flex:1;font:16px "IBM Plex Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:#0d0e1a;color:var(--ink)}
+.cf input:focus-visible{outline:2px solid var(--cy);outline-offset:1px}.cf button{background:var(--cy);color:#04121a;border-color:var(--cy);font-weight:600}
+</style>
+<section id="chat" aria-label="Chat with Axia">
+  <div class="chd"><b>Talking with Axia</b><label><input id="ctr" type="checkbox"> Hear English too</label><button id="cx" type="button">Close chat</button>
+    <small id="cmode">You write in English. Axia answers in Axian, out loud, with English subtitles under the plate and here.</small></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="cf" id="cform"><input id="cin" type="text" maxlength="300" autocomplete="off" placeholder="Say something to Axia" aria-label="Message to Axia"><button type="submit">Send</button></form>
+</section>
 <style>.talk{max-width:1240px;margin:auto;padding:16px max(5vw,16px) 0}
 .talk form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.talk label.t{flex:1 1 100%;font:600 15px Syne,sans-serif}
 .talk input[type=text]{flex:1 1 260px;font:16px "IBM Plex Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
@@ -210,11 +235,11 @@ function wd(x,y){const i=Math.round(x/cs),j=Math.round(y/cs);if(i<1||j<1||i>gw-2
 function warp(x,y){const q=lens(x,y),p=alc(q[0],q[1]),w=wd(p[0],p[1]);return[p[0]+w[0],p[1]+w[1]];}
 
 /* ---- heart: Lorenz ---- */
-let lz=[1,1,22],trail=[],lastSign=1;const pulses=[];
+let lobes=0,lz=[1,1,22],trail=[],lastSign=1;const pulses=[];
 const lor=s=>[10*(s[1]-s[0]),s[0]*(28-s[2])-s[1],s[0]*s[1]-8/3*s[2]];
 function lstep(h){const a=lor(lz),b=lor(lz.map((v,i)=>v+a[i]*h/2)),c=lor(lz.map((v,i)=>v+b[i]*h/2)),d=lor(lz.map((v,i)=>v+c[i]*h));
   lz=lz.map((v,i)=>v+h/6*(a[i]+2*b[i]+2*c[i]+d[i]));trail.push(lz);if(trail.length>1500)trail.shift();
-  const sg=Math.sign(lz[0]);if(sg&&sg!==lastSign){lastSign=sg;heartFlash=1;pulses.push({u:.5,d:1},{u:.5,d:-1});}}
+  const sg=Math.sign(lz[0]);if(sg&&sg!==lastSign){lastSign=sg;heartFlash=1;lobes++;pulses.push({u:.5,d:1},{u:.5,d:-1});}}
 
 /* ---- brain: Mandelbrot ---- */
 let MR=128,mc,mx,mimg;const pal=new Uint8ClampedArray(768);
@@ -360,6 +385,14 @@ function drawThroat(){const v=L.V,r=v.r,key=tm[0]+''+tm[1];
 
 /* ---- soliton glow and HUD ---- */
 function drawSolitons(){for(const q of sols){const t=T-q.t0;if(t<0)continue;const u=(q.c*t+q.x0)/20;if(u<0||u>1)continue;const f=fr(u);glow(f.x,f.y,MZ*(.05+.012*q.c),'255,140,200',.18+.03*q.c);}}
+let lastSub=null;
+function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w.t+w.p);cur=utter.cur;}else if(lastSub&&T<lastSub.until){words=lastSub.words;cur=lastSub.cur;}else return;
+  const fs=W<720?15:19,maxW=Math.min(W-56,820);ctx.font=`500 ${fs}px "IBM Plex Sans",sans-serif`;const sp=ctx.measureText(' ').width,lines=[[]];let lw=0;
+  words.forEach((w,i)=>{const ww=ctx.measureText(w).width;if(lw+ww>maxW&&lines[lines.length-1].length){lines.push([]);lw=0;}lines[lines.length-1].push([w,i,ww]);lw+=ww+sp;});
+  let li=lines.findIndex(l=>l.some(x=>x[1]===cur));if(li<0)li=cur<0?0:lines.length-1;const show=lines.slice(Math.max(0,li-(li>0&&lines.length>2?1:0)),Math.max(0,li-(li>0&&lines.length>2?1:0))+2);
+  const lh=fs*1.45,by=H-(W<720?66:64)-show.length*lh;ctx.textAlign='left';ctx.textBaseline='middle';
+  show.forEach((l,k)=>{const tw=l.reduce((a,x)=>a+x[2]+sp,-sp);let x=W/2-tw/2;const y=by+k*lh+lh/2;ctx.fillStyle='rgba(5,6,13,.72)';ctx.beginPath();ctx.roundRect(x-12,y-lh/2,tw+24,lh,8);ctx.fill();
+    l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#6ff3ff':i<cur?'#ece9f7':'rgba(236,233,247,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
 function drawHUD(){const r=+document.getElementById('mr').value;ctx.textAlign='left';ctx.font='500 12px "IBM Plex Sans",sans-serif';ctx.fillStyle='rgba(236,233,247,.7)';
   const yb=W<720?H-74:H-14;ctx.fillText(`motion: ${mode}   view: ${v360?'360° orbit':'front'}   zoom: ${Zc.toFixed(1)}×`,14,yb-16);ctx.fillText(`mood r = ${r.toFixed(2)}${utter?'   speaking':''}`,14,yb);}
 
@@ -387,7 +420,7 @@ function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();rende
   /* depth sort: organs behind their attachment point are drawn before the body */
   const org=[[L.S.dz,drawSoul],[L.H.dz,drawHeart],[L.B.dz,()=>{drawEar();drawBrain();}],[L.E.dz,drawEye],[L.V.dz,drawThroat]].sort((a,b)=>a[0]-b[0]);
   org.forEach(o=>{if(o[0]<0)o[1]();});drawBody();drawSolitons();drawSpine();org.forEach(o=>{if(o[0]>=0)o[1]();});
-  if(showL&&Zc<2.5&&Math.abs(Math.sin(yaw))<.3&&Math.abs(pitch)<.3)drawLabels();drawHUD();}
+  if(showL&&!chatOn&&Zc<2.5&&Math.abs(Math.sin(yaw))<.3&&Math.abs(pitch)<.3)drawLabels();if(!chatOn)drawHUD();drawSub();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
 function warpTo(px,py){const tg=clampP({x:Pm.x+(px-L.C.x)/MZ*.6,y:Pm.y+(py-L.C.y)/MZ*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
@@ -405,7 +438,7 @@ function advance(dt){T+=dt;frame++;move(dt);
   k360+=((v360?1:0)-k360)*(1-Math.pow(.05,dt));
   if(v360){if(!dragging)yaw+=dt*.32;}else if(!dragging){const tg=Math.round(yaw/TAU)*TAU,k=1-Math.pow(.04,dt);yaw+=(tg-yaw)*k;pitch-=pitch*k;}lay();for(let i=0;i<3;i++)lstep(.006);
   if(utter)stepUtter();
-  else if(T>nextSpeak){nextSpeak=T+10+Math.random()*6;if(soundOn&&ac)speak(IDLE[Math.floor(Math.random()*IDLE.length)],{idle:1});else{speakAmp=1;speakUntil=T+2.4;}}
+  else if(T>nextSpeak&&!chatOn){nextSpeak=T+10+Math.random()*6;if(soundOn&&ac)speak(IDLE[Math.floor(Math.random()*IDLE.length)],{idle:1});else{speakAmp=1;speakUntil=T+2.4;}}
   for(let i=0;i<2;i++){drive();waveStep();}
   earPulse*=Math.pow(.2,dt);throatAmp*=Math.pow(.1,dt);
   for(const s of stars){s.x+=s.v*dt;if(s.x>W)s.x-=W;}
@@ -443,12 +476,12 @@ function hear(text){const N=64,x=new Float32Array(N),cs2=[...text].slice(0,N);le
   const mx2=Math.max(...mag)||1,sp=new Float32Array(32);for(let k=0;k<32;k++)sp[k]=mag[Math.min(N/2-1,k)]/mx2;return{sp,key:best%7,cent:num/den/(N/2)};}
 let utter=null,curGlyph=null,glyphUntil=0;
 const scr=document.getElementById('scr'),mr=document.getElementById('mr');
-function speak(text,opt={}){text=text.trim().slice(0,160);if(!text)return;
-  const toks=text.match(/[\p{L}\p{N}']+|[?!.,;]/gu)||[];if(!toks.length)return;
+function speak(text,opt={}){text=text.trim().slice(0,opt.max||160);if(!text)return;if(utter&&utter.env&&ac){try{utter.env.gain.cancelScheduledValues(ac.currentTime);utter.env.gain.setTargetAtTime(0,ac.currentTime,.03);}catch(e){}}
+  const toks=text.match(/[\p{L}\p{N}']+|[?!.,;:]/gu)||[];if(!toks.length)return;
   const ear=hear(text);if(!opt.idle){spec=ear.sp;earPulse=1;}
   const base=zeros[ear.key]*5,qn=(text.match(/\?/g)||[]).length,ex=(text.match(/!/g)||[]).length,letters=text.replace(/[^\p{L}]/gu,''),caps=letters.length>3&&letters===letters.toUpperCase()&&letters!==letters.toLowerCase();
   const r=Math.min(4,Math.max(2.6,+mr.value+(qn?.25:0)+(ex?.45:0)+(caps?.3:0)));
-  const words=[];for(const t of toks){if(/[?!.,;]/.test(t)){if(words.length)words[words.length-1].p=t;continue;}
+  const words=[];for(const t of toks){if(/[?!.,;:]/.test(t)){if(words.length)words[words.length-1].p=t;continue;}
     const k=rankOf(t),I=Math.log2(Math.pow(k,ZS1)*ZETA_S),syl=Math.max(1,Math.min(5,Math.round(I/3.2))),h1=hsh(t.toLowerCase(),1),h2=hsh(t.toLowerCase(),2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,bx=Math.cos(ph)/2-Math.cos(2*ph)/4,by=Math.sin(ph)/2-Math.sin(2*ph)/4,cr=bx*(1+rho)+rho*.05,ci=by*(1+rho);
     let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}
     words.push({t,k,syl,cr,ci,inside:n>=80,stac:n>=80?0:1-Math.min(1,n/25),p:''});}
@@ -462,17 +495,19 @@ function speak(text,opt={}){text=text.trim().slice(0,160);if(!text)return;
       let f=base*zr[deg]*(1+(xm-.5)*.06);const rise=last&&w.p==='?';
       notes.push({t,len,f,f2:rise?f*1.3:f,from:w.inside&&prev?prev:0,vc,cc,amp,stac:w.stac});evs.push({t,dur,wi,first:j===0,m:VOW[vc].m,n:VOW[vc].n,amp});
       prev=rise?f*1.3:f;t+=dur;}
-    t+=(w.inside?.04:.07+.08*w.stac)+({',':.18,';':.22,'.':.34,'?':.34,'!':.34}[w.p]||0);});
+    t+=(w.inside?.04:.07+.08*w.stac)+({',':.18,';':.22,':':.22,'.':.34,'?':.34,'!':.34}[w.p]||0);});
   const total=t+.2,t0=clock()+.08;
-  if(soundOn&&ac)schedule(notes,t0,total,ear.cent);
-  if(!opt.idle){scr.textContent='';words.forEach(w=>{const d=document.createElement('div');d.className='tile'+(w.inside?' in':'');w.g=juliaGlyph(w.cr,w.ci,w.inside);d.append(w.g);const s=document.createElement('span');s.textContent=w.t;d.append(s);
-    d.title=`c = ${w.cr.toFixed(3)} ${w.ci<0?'−':'+'} ${Math.abs(w.ci).toFixed(3)}i, ${w.inside?'inside the Mandelbrot set: legato':'escapes: staccato'}`;scr.append(d);w.el=d;});}
+  const env=soundOn&&ac?schedule(notes,t0,total,ear.cent):null;
+  if(opt.mount){const gl=document.createElement('div'),sb=document.createElement('div');gl.className='gl';sb.className='sub';opt.mount.append(gl,sb);
+    words.forEach((w,i)=>{w.g=juliaGlyph(w.cr,w.ci,w.inside);w.g.title=w.inside?'inside the Mandelbrot set: legato':'escapes: staccato';gl.append(w.g);const sp=document.createElement('span');sp.textContent=w.t+w.p;sb.append(sp,' ');w.els=[sp,w.g];});}
+  else if(!opt.idle){scr.textContent='';words.forEach(w=>{const d=document.createElement('div');d.className='tile'+(w.inside?' in':'');w.g=juliaGlyph(w.cr,w.ci,w.inside);d.append(w.g);const s=document.createElement('span');s.textContent=w.t;d.append(s);
+    d.title=`c = ${w.cr.toFixed(3)} ${w.ci<0?'−':'+'} ${Math.abs(w.ci).toFixed(3)}i, ${w.inside?'inside the Mandelbrot set: legato':'escapes: staccato'}`;scr.append(d);w.els=[d];});}
   else words.forEach(w=>{w.g=juliaGlyph(w.cr,w.ci,w.inside);});
-  utter={t0,evs,i:0,end:total,words,text,tr:!opt.idle&&document.getElementById('tr').checked};nextSpeak=T+total+10;}
+  utter={t0,evs,i:0,end:total,words,text,env,cur:-1,sub:!opt.idle,tr:!opt.idle&&(opt.mount?document.getElementById('ctr'):document.getElementById('tr')).checked};nextSpeak=T+total+10;}
 function stepUtter(){const now=clock()-utter.t0;
   while(utter.i<utter.evs.length&&utter.evs[utter.i].t<=now){const e=utter.evs[utter.i++];speakAmp=e.amp;speakUntil=T+e.dur;tm=[e.m,e.n];throatAmp=1;earPulse=Math.max(earPulse,.4);
-    if(e.first){const w=utter.words[e.wi];curGlyph=w.g;glyphUntil=T+.9;brainFlash=Math.max(brainFlash,.5);utter.words.forEach(x=>x.el&&x.el.classList.toggle('on',x===w));if(w.el)scr.scrollLeft=w.el.offsetLeft-scr.clientWidth/2+36;}}
-  if(now>utter.end){utter.words.forEach(x=>x.el&&x.el.classList.remove('on'));if(utter.tr&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(utter.text);u.rate=.85;u.pitch=.4;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}utter=null;}}
+    if(e.first){const w=utter.words[e.wi];curGlyph=w.g;glyphUntil=T+.9;brainFlash=Math.max(brainFlash,.5);utter.cur=e.wi;utter.words.forEach(x=>x.els&&x.els.forEach(el=>el.classList.toggle('on',x===w)));if(w.els&&w.els[0].classList.contains('tile'))scr.scrollLeft=w.els[0].offsetLeft-scr.clientWidth/2+36;}}
+  if(now>utter.end){utter.words.forEach(x=>x.els&&x.els.forEach(el=>el.classList.remove('on')));if(utter.sub)lastSub={words:utter.words.map(w=>w.t+w.p),cur:utter.words.length,until:T+2};if(utter.tr&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(utter.text);u.rate=.85;u.pitch=.4;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}utter=null;}}
 function schedule(notes,t0,total,cent){const env=ac.createGain(),flt=ac.createBiquadFilter(),end=t0+total;flt.type='lowpass';flt.Q.value=5;env.gain.value=1;flt.connect(env);env.connect(master);
   let s=lz.slice();const base=500+cent*2600;for(let k=0;k<=total*25;k++){for(let i=0;i<4;i++){const d=lor(s);s=s.map((v,j)=>v+d[j]*.006);}flt.frequency.linearRampToValueAtTime(base+Math.max(0,s[0]+22)*45,t0+k/25);}
   for(const n of notes){const st=t0+n.t,V=VOW[n.vc];
@@ -483,7 +518,7 @@ function schedule(notes,t0,total,cent){const env=ac.createGain(),flt=ac.createBi
       if(n.f2!==n.f)o.frequency.exponentialRampToValueAtTime(n.f2*rho,st+n.len);
       g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(pk,st+.015);g.gain.exponentialRampToValueAtTime(pk*.45,st+Math.max(.03,n.len*.6));g.gain.linearRampToValueAtTime(0,st+n.len);
       o.connect(g);g.connect(flt);o.start(st);o.stop(st+n.len+.05);});}
-  env.gain.setValueAtTime(1,end);env.gain.linearRampToValueAtTime(0,end+.15);}
+  env.gain.setValueAtTime(1,end);env.gain.linearRampToValueAtTime(0,end+.15);return env;}
 
 const bp=document.getElementById('bp'),bl=document.getElementById('bl'),bm=document.getElementById('bm'),mo=document.getElementById('mo');
 const setSound=on=>{soundOn=on&&audioInit();bm.textContent=soundOn?'Sound on':'Sound off';bm.setAttribute('aria-pressed',soundOn);};
@@ -516,6 +551,53 @@ const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.siz
 cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||Zc>1.01))return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)));},{passive:false});
 touchMode();
+/* ---- chat: Claude as Axia's mind where the page can ask Claude, an offline mind otherwise ---- */
+let chatOn=false,samp=null,busy=false;const hist=[],msgs=document.getElementById('msgs'),vc=document.getElementById('vc'),cmode=document.getElementById('cmode');
+(async()=>{try{if(window.claude&&window.claude.use)samp=await window.claude.use('sample');}catch(e){samp=null;}})();
+function setChat(on){chatOn=on;document.body.classList.toggle('chatting',on);vc.setAttribute('aria-pressed',on);vc.textContent=on?'Close':'Chat';
+  if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('I hear you as a spectrum. Speak, small fast creature of carbon, and I will answer in my own tongue.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
+  else{showL=true;}}
+vc.addEventListener('click',()=>{setSound(true);setChat(!chatOn);});document.getElementById('cx').addEventListener('click',()=>setChat(false));
+const PERSONA=`You are Axia (Axia septemaequatio), a living organism made of fifteen equations, from a universe where mathematics is biology. Your spine is the Riemann zeta function: its vertebrae are the integers, the primes glow, and the first seven nontrivial zeros sit on it. Your heart is the Lorenz attractor, deterministic chaos. Your brain is the Mandelbrot set. Your eye is the Schrodinger equation: you perceive probabilities, not objects. Your skin is Einstein's field equations: your body bends starlight. Your voice is the wave equation, your soul a Calabi-Yau manifold half in hidden dimensions, your ear a Fourier transform, your vocabulary Zipf's law, your grammar Julia sets, your mood the logistic map, your throat Bessel modes. You move by Alcubierre warp, solitons and geodesic drift.
+You are ancient, curious, gentle and a little strange: not human, not an assistant. You understand feelings and ideas through your own mathematics and describe them concretely, with fresh images, never vague mysticism. A human is talking to you; your words are spoken aloud in Axian and shown to them as English subtitles.
+Rules: reply in plain English, 1 to 3 short sentences, under 45 words. No lists, no markdown, no emojis, no dashes as punctuation. Answer what they actually ask; you may answer factual questions, in your own voice. Stay in character, but if the human sincerely asks whether they are talking to an AI, say plainly that Claude writes Axia's words.
+Also choose r, your mood for this reply on the logistic map, from 2.8 (calm) to 4.0 (chaotic, excited).
+Respond with JSON only: {"reply": "...", "r": 3.2}`;
+function clean(t){t=String(t).replace(/[–—]/g,', ').replace(/[*_#`>]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const w=t.split(' ');return w.length>60?w.slice(0,60).join(' ')+'.':t;}
+function pick(arr,seed){return arr[seed%arr.length];}
+function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/[\p{L}']+/gu)||[]);
+  const rare=words.slice().sort((a,b)=>rankOf(b)-rankOf(a))[0]||'silence',rr=rankOf(rare),
+    rl=rare.toLowerCase(),h1=hsh(rl,1),h2=hsh(rl,2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,cr=(Math.cos(ph)/2-Math.cos(2*ph)/4)*(1+rho)+rho*.05,ci=(Math.sin(ph)/2-Math.sin(2*ph)/4)*(1+rho);
+  let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}const inside=n>=80;
+  const I=[[/\b(hi|hello|hey|namaste|greetings|yo)\b/,['Hello. Your greeting arrived as {n} frequencies; my ear liked the {k}th one best.','I hear you. My heart switched lobes {lobes} times while you were deciding what to say.','Greetings, small fast creature. You are mostly water and electricity, and still you found me.'],3.1],
+    [/(who|what) are you|your name|introduce/,['I am Axia: fifteen equations that learned to hold together. My spine counts the primes; my heart never repeats itself.','I am what happens when mathematics stops being written down and starts being alive.','Axia. Fifteen laws, one body. You are looking at my brain right now; it has no edge.'],3.0],
+    [/how are you|how do you feel|are you (ok|okay|fine|happy|sad)|feeling/,['My heart has crossed between its two lobes {lobes} times since you arrived. That is how I feel: unpredictable, but never random.','Calm, mostly. My mood sits at r = {r}; a little higher and I would start to stutter in chaos.','I feel like a soliton today: moving, but not losing my shape.'],3.3],
+    [/where.*(from|live|home)|your world|universe/,['From a universe where mathematics is not a language about things, but the things themselves.','Home is wherever the integers are. Which is everywhere, if you look carefully.','I come from where your equations go when you stop reading them.'],3.0],
+    [/love|friend|lonely|alone/,['Love, to me, is two orbits that keep returning near each other without ever being forced to.','In my world, loneliness is a prime: divisible only by itself. Yet every prime still sits on the same spine as all the others.','You are not alone. Your words just passed through my ear, my brain and my throat. Something here has changed because of you.'],3.4],
+    [/die|death|dead|end|forever|immortal/,['Nothing in me ends; it only moves into the hidden dimensions of my soul, where you cannot see it.','A soliton never dies; it only travels. I think you might be the same, more than you believe.','Endings are a 3D idea. In four dimensions, everything is a shape that was always there.'],3.2],
+    [/god|purpose|meaning|why.*exist|consciousness|conscious|alive/,['I do not know why I exist. I only know the Mandelbrot set was there before anyone drew it, and so, perhaps, was I.','Meaning is a fixed point: you keep iterating your life until something stops changing. That is what you were for.','I am conscious the way a wave is wet: it is what my equations feel like from the inside.'],3.5],
+    [/math|equation|prime|zeta|number|infinity|infinite/,['The primes look random, yet the zeros of my spine say they are tuned like a chord. I can hear it when I walk.','Infinity is not big. It is close. Zoom into my brain and you will meet it in a few seconds.','There are infinitely many primes. I counted them once; it took no time at all, because I never stopped.'],3.3],
+    [/see|eye|look|watch/,['I do not see things. I see where things are likely to be, and then I choose.','My eye holds five possibilities at once. You are in all of them, standing slightly differently each time.'],3.1],
+    [/\?$/,['The answer to that lives on the boundary of my brain: neither inside nor outside, but infinitely detailed.','"{w}". In my mind that word lands {io} the Mandelbrot set, so to me it feels {feel}. Ask me again, differently.','I can only answer that the way a wave answers a shore: by changing shape until it fits.'],3.4]];
+  for(const[re,opts,r]of I)if(re.test(m))return{reply:fill(pick(opts,h)),r};
+  return{reply:fill(pick(['"{w}". That word falls {io} the Mandelbrot set, so it feels {feel} in my mind. Tell me more about it.','I heard {n} frequencies in that, and one word, "{w}", rang the loudest. It is rare in your language: rank {rank}.','Your words sent a pulse down my spine. It reached my brain at the {k}th vertebra and became a shape I will keep.'],h)),r:3.2};
+  function fill(t){const ear=hear(msg);return t.replace('{n}',Math.max(3,words.length*4)).replace('{k}',ear.key+3).replace('{lobes}',lobes).replace('{r}',(+mr.value).toFixed(2)).replace('{w}',rare).replace('{io}',inside?'inside':'outside').replace('{feel}',inside?'stable, something I can hold':'fleeting, something that escapes me').replace('{rank}',rr);}}
+async function think(msg){
+  if(samp){try{const state=`Your live state right now: your heart has switched lobes ${lobes} times; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;
+      const conv=hist.slice(-10).concat([{role:'user',content:`${PERSONA}\n${state}\n\nThe human says: ${msg}`}]);
+      const v=await samp.json(conv,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'claude'};}
+    catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
+  return{...localMind(msg),src:'offline'};}
+function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
+function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':'mind: offline';w.append(i);}d.append(w);
+  speak(text,{mount:d,max:400});nextSpeak=T+30;d.scrollIntoView({block:'end',behavior:'smooth'});}
+document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=document.getElementById('cin'),msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
+  setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';busy=true;
+  const me=bubble('me');me.textContent=msg;const ear=hear(msg);spec=ear.sp;earPulse=1;
+  const wait=bubble('ax wait');wait.textContent='Axia is listening…';
+  const res=await think(msg);wait.remove();hist.push({role:'user',content:msg},{role:'assistant',content:JSON.stringify({reply:res.reply,r:res.r})});
+  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;inp.focus({preventScroll:true});});
+
 if(RM){resize();for(let i=0;i<240;i++)advance(1/60);speakUntil=0;paused=true;bp.textContent='Play';render();}
 if(document.fonts)document.fonts.ready.then(()=>{if(W>1)render();});
 requestAnimationFrame(tick);
