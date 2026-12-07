@@ -2,6 +2,7 @@
    which keeps living here between visits; the app is only a window.
    Private: every /api request must carry the owner's key (secret AXIA_KEY). */
 import '../../mind/core.js';
+import { speak, remember } from './voice.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
@@ -39,7 +40,19 @@ export class AxiaHome {
       C.event(this.S, e.type, { len: +e.len || 0, bits: +e.bits || 0, recall: !!e.recall }); await this.save();
       return json({ ok: true, S: this.S }, 200, origin);
     }
-    if (req.method === 'GET' && url.pathname === '/api/state') { await this.save(); return json({ S: this.S, beat: BEAT_MS }, 200, origin); }
+    if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS }, 200, origin);
+    if (req.method === 'POST' && url.pathname === '/api/chat') {
+      let b = {}; try { b = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
+      const msg = String(b.msg || '').slice(0, 400).trim();
+      if (!msg) return json({ error: 'empty' }, 400, origin);
+      if (!this.env.AI) return json({ error: 'no voice bound' }, 503, origin);
+      const talk = (await this.state.storage.get('talk')) || [];
+      try {
+        const out = await speak(this.env, C, this.S, talk, msg, b.view);
+        if (!b.probe) await this.state.storage.put('talk', remember(talk, this.S.gen, msg, out.reply, out.r));
+        return json({ ...out, gen: this.S.gen }, 200, origin);
+      } catch (e) { return json({ error: 'voice unavailable', detail: String(e && e.message || e).slice(0, 200) }, 502, origin); }
+    }
     return json({ error: 'not found' }, 404, origin);
   }
 }

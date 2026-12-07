@@ -78,3 +78,8 @@ jobs:
           echo "::notice::Without the key: HTTP $code"
           page=$(curl -s "$URL/" | grep -o "twenty-seven real equations" | head -1)
           echo "::notice::App page: ${page:-not found}"
+          talk=$(curl -s -m 40 -H "X-Axia-Key: $AXIA_KEY" -H "Content-Type: application/json" -d '{"msg":"Who are you, and what do you need right now?","probe":true}' "$URL/api/chat")
+          node -e '
+            const v=JSON.parse(process.argv[1]);
+            console.log("::notice::"+(v.reply?`Axia says (${v.model}, generation ${v.gen}): ${v.reply}`:`Voice check failed: ${JSON.stringify(v)}`));
+          ' "$talk"

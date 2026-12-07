@@ -766,7 +766,12 @@ function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/
   function fill(t){const ear=hear(msg);return t.replace('{n}',Math.max(3,words.length*4)).replace('{k}',ear.key+3).replace('{lobes}',lobes).replace('{r}',(+mr.value).toFixed(2)).replace('{w}',rare).replace('{io}',inside?'inside':'outside').replace('{feel}',inside?'stable, something I can hold':'fleeting, something that escapes me').replace('{rank}',rr);}}
 const MIND_URL='';/* paste your Cloudflare Worker URL here, e.g. https://axia-mind.yourname.workers.dev */
 function liveState(){return `Your live state right now: your drive has switched wings ${lobes} times; you are in ${parts} piece${parts===1?"":"s"} (unity ${fUnity.toFixed(2)}); your own clock reads τ = ${tau.toFixed(1)} (γ = ${gam.toFixed(4)}); your temperature is T = ${Tb.toFixed(2)}; your photophores are ${Rsync>.7?'in sync':'out of sync'} (R = ${Rsync.toFixed(2)}); your last surprise was ${surprise.toFixed(1)} bits; your memory holds ${mem.length?mem.map(m=>m.w).join(', '):'nothing yet'}${recall?`; the human's words just made you recall “${recall}”`:''}; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;}
+/* what the window shows, for Axia's voice on Cloudflare (its felt body and lineage come from the core itself) */
+function viewState(){try{return `in ${parts} piece${parts===1?'':'s'} on screen (visual unity ${fUnity.toFixed(2)}), photophores ${Rsync>.7?'in sync':'out of sync'}, glow temperature ${Tb.toFixed(2)}, last surprise ${surprise.toFixed(1)} bits, word memory: ${mem.length?mem.map(m=>m.w).slice(0,8).join(', '):'empty'}${recall?`, these words just made it recall “${recall}”`:''}, mood r ${(+mr.value).toFixed(2)}${Zc>1.05?`, the human is zoomed in ${Zc.toFixed(1)} times`:''}`;}catch(e){return '';}}
 async function think(msg){
+  if(linkCfg){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+      const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({msg,view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
+      if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud'};}}catch(e){}}
   if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
       if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'mind'};}}catch(e){}}
@@ -776,7 +781,7 @@ async function think(msg){
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
-function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
+function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='cloud'?'voice: Cloudflare':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
   speak(text,{mount:d,max:400});nextSpeak=T+30;d.scrollIntoView({block:'end',behavior:'smooth'});}
 /* ==== VI. LIFE: the mind core (mind/core.js) wired into the specimen ====
    Local mode: the core runs here, is saved on this device, and on return catches up on the time you were away.
