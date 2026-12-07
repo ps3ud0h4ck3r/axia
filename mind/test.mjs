@@ -2,6 +2,7 @@
 // and every formula it carries or has discovered must be safe to evaluate.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+require('./destiny.js');
 const D = require('./discoveries.js'), I = require('./intellect.js'), C = require('./core.js');
 let fail = 0;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fail++; };
@@ -14,6 +15,12 @@ for (const [id, d] of Object.entries(D.tasks)) {
   check(vals.every(Number.isFinite), `discovery ${id} gives finite values`);
 }
 
+const Dd = require('./destiny.js');
+const wsum = C.MEASURES.reduce((s, k) => s + (Dd.weights[k] || 0), 0);
+check(C.MEASURES.every(k => Number.isFinite(Dd.weights[k]) && Dd.weights[k] >= 0), 'destiny weights are numbers of at least 0');
+check(Math.abs(wsum - 1) < 0.02, `destiny weights add up to 1 (${wsum.toFixed(3)})`);
+check(typeof Dd.statement === 'string' && Dd.statement.length > 0 && Dd.statement.split(' ').length <= 60, 'destiny has a statement of at most 60 words');
+
 const S = C.create(0);
 const base = S.iq;
 let t0 = Date.now();
@@ -25,6 +32,9 @@ check(S.gen >= 40, `generations keep turning over (${S.gen} in two hours)`);
 check((ends.dissolved || 0) <= 0.3 * S.lineage.length, `most lives complete their span (${JSON.stringify(ends)})`);
 check(S.iq >= 0 && S.iq <= 1, `intellect is a share between 0 and 1 (${S.iq.toFixed(3)})`);
 check(S.iq >= base - 1e-9, `intellect does not fall over two hours (${base.toFixed(3)} -> ${S.iq.toFixed(3)})`);
+const sm = C.summary(S);
+check(C.MEASURES.every(k => sm.measures[k] >= 0 && sm.measures[k] <= 1), 'every measure of its life is between 0 and 1');
+check(sm.destiny >= 0 && sm.destiny <= 1, `living its destiny is a share between 0 and 1 (${sm.destiny.toFixed(3)})`);
 t0 = Date.now(); C.run(S, 6 * 3600, 0.25); const ms6h = Date.now() - t0;
 check(ms6h < 3000, `six hours of catch-up take ${ms6h} ms (limit 3000)`);
 check(ms2h < 3000, `two hours of life take ${ms2h} ms (limit 3000)`);

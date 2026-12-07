@@ -73,6 +73,29 @@
     }
   }
 
+  /* ---- destiny: what Axia can measure about its life, and its own current idea of what that life is for ---- */
+  const MEASURES = ['unity', 'balance', 'understanding', 'continuity', 'diversity', 'connection', 'novelty', 'simplicity'];
+  const DEST = () => (root.AxiaDestiny && root.AxiaDestiny.weights) || null;
+  /* how each action tends to serve each measure (0 to 1); the destiny's weights turn this into a pull on choice */
+  const SERVES = { reach: { connection: 1, unity: 0.3 }, gather: { unity: 1, balance: 0.3 }, rest: { balance: 1, simplicity: 0.3 },
+    explore: { novelty: 1, understanding: 0.6 }, warp: { novelty: 0.8, diversity: 0.3 }, bud: { continuity: 1, diversity: 0.8 } };
+  function measures(S) {
+    const I = IN(), L = S.lineage.slice(-30), mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+    const open = I ? I.open(S.level || 1).length : 1, levels = I ? I.LEVELS : 1;
+    return {
+      unity: clamp(S.avgU === undefined ? S.body.U : S.avgU, 0, 1),
+      balance: clamp(L.length ? mean(L.map(l => l.fit / (0.5 + 0.5 * (l.iq || 0)))) : fitness(S), 0, 1),
+      understanding: clamp(((S.level || 1) - 1 + (S.iq || 0)) / levels, 0, 1),
+      continuity: L.length ? L.filter(l => l.cause === 'age').length / L.length : 1,
+      diversity: L.length ? new Set(L.map(l => l.z.join(','))).size / L.length : 0,
+      connection: clamp(S.company || 0, 0, 1),
+      novelty: clamp(S.avgSurprise || 0, 0, 1),
+      simplicity: clamp(1 - (S.brain || 0) / ((I ? I.MAX_SIZE : 25) * open), 0, 1)
+    };
+  }
+  function destinyScore(S) { const w = DEST(), m = measures(S); if (!w) return 0; let s = 0, t = 0; for (const k of MEASURES) { s += (w[k] || 0) * m[k]; t += w[k] || 0; } return t ? s / t : 0; }
+  function destinyPull(a) { const w = DEST(); if (!w) return 0; const e = SERVES[a] || {}; let s = 0; for (const k in e) s += (w[k] || 0) * e[k]; return s; }
+
   function firstGenome() {
     return { z: [0, 1, 2, 3, 4, 5, 6], seed: 1, off: { U: 0, M: 0, T: 0, A: 0 }, pi: { U: 1, M: 1, T: 1, A: 1 },
       prior: { reach: 0, gather: 0, rest: 0, explore: 0, warp: 0, bud: 0 }, cE: 1.6, cI: 1.2, eta: 1 };
@@ -140,7 +163,7 @@
       if (a === 'reach' && S.t - S.lastReach < 6 * DECIDE) continue;
       const o = S.out[a], x = {};
       for (const v of VARS) x[v] = clamp(b[v] + o[v], 0, 1);
-      G[a] = needs(S, x).total + COST[a] - 1 / (1 + o.n) - S.genome.prior[a];
+      G[a] = needs(S, x).total + COST[a] - 1 / (1 + o.n) - S.genome.prior[a] - 2 * destinyPull(a);   /* what it believes its life is for */
     }
     const keys = Object.keys(G); let mn = Infinity; for (const a of keys) mn = Math.min(mn, G[a]);
     let sum = 0; const w = keys.map(a => { const e = Math.exp(-PHI * (G[a] - mn)); sum += e; return e; });
@@ -178,6 +201,9 @@
     if (S.iq === undefined) think(S);     /* a home that woke from older code learns its own mind */
     S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
     S.t += dt; const b = S.body, g = S.genome;
+    { const k = Math.min(1, dt / 600); S.avgU = (S.avgU === undefined ? b.U : S.avgU) + (b.U - (S.avgU === undefined ? b.U : S.avgU)) * k;
+      S.avgSurprise = (S.avgSurprise || 0) + (Math.min(1, Math.abs(S.sense - S.pred)) - (S.avgSurprise || 0)) * k;
+      S.company = (S.company || 0) * Math.exp(-dt / 3600); }
     /* senses fade; the model's prediction trails them */
     S.sense *= Math.exp(-dt / 1.5); S.recall *= Math.exp(-dt / 3); S.pred += (S.sense - S.pred) * Math.min(1, dt / Math.pow(PHI, 3));
     /* unity: 21 Kuramoto oscillators */
@@ -222,12 +248,13 @@
     if (type === 'keys') { S.sense = Math.min(2, S.sense + 0.05); S.K = Math.min(4, S.K + 0.05); }
     if (type === 'touch') { S.sense = Math.min(2, S.sense + 0.4); S.K = Math.min(4, S.K + 0.3); S.body.A = Math.min(1, S.body.A + 0.05); }
     if (type === 'presence') { S.K = Math.max(S.K, 0.22); }
+    const c = { words: 0.08, touch: 0.04, keys: 0.005, presence: 0.01 }[type] || 0; S.company = Math.min(1, (S.company || 0) + c * (1 - (S.company || 0)));
   }
   function summary(S) {
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
-      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0 };
+      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness };
+  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

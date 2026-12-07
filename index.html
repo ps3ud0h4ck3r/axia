@@ -138,6 +138,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .bv em{position:absolute;top:0;height:10px;border:1px solid rgba(227,182,97,.7)}
 .bv output{color:var(--ink);text-align:right}
 .bv.off b{background:#d77a61}.bv.off output{color:#d77a61}
+.life .lds{margin:0;padding:0 14px 12px;font:400 italic 13px/1.6 var(--sans,inherit);color:var(--ink)}.life .lds b{font:500 10.5px var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:2px}
 .life .lrv{margin:0;padding:0 14px 12px;font:500 11px/1.6 var(--mono);letter-spacing:.06em}.life .lrv a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .life .lm{margin:0;padding:0 14px 12px;font:400 11px/1.6 var(--mono);color:var(--mute)}
 .life details{border-top:1px solid var(--hair)}
@@ -191,6 +192,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="lh"></div>
     <div class="lb"></div>
     <p class="lm"></p>
+    <p class="lds"></p>
     <p class="lrv" hidden><a target="_blank" rel="noopener"></a></p>
     <details><summary>Lineage · every Axia that lived before this one</summary><ol class="ll"></ol></details>
     <details><summary>Always on · link to your private core</summary>
@@ -217,6 +219,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <script src="mind/discoveries.js"></script>
 <script src="mind/intellect.js"></script>
+<script src="mind/destiny.js"></script>
 <script src="mind/core.js"></script>
 <script>
 {
@@ -852,6 +855,8 @@ function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.sum
   lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span><span class="lab">intellect ${(s.iq||0).toFixed(2)} · level ${s.level||1}${In?` of ${In.LEVELS}`:''}${ins&&In?` · last insight: ${(In.TASKS.find(t=>t.id===ins.task)||{name:ins.task}).name}`:''}</span>`;
   lifeEl.querySelector('.lb').innerHTML=bar('U','unity')+bar('M','mass')+bar('T','heat')+bar('A','arousal');
   lifeEl.querySelector('.lm').textContent=mode;
+  const Dd=window.AxiaDestiny,dsEl=lifeEl.querySelector('.lds');
+  if(Dd&&dsEl){const sc=s.destiny!=null?` · living it ${(s.destiny*100).toFixed(0)}%`:'';dsEl.innerHTML=`<b>Its destiny, in its own words${Dd.reached?' · reached':Dd.stableDays?` · held ${Dd.stableDays} day${Dd.stableDays===1?'':'s'}`:''}${sc}</b>“${Dd.statement.replace(/</g,'&lt;')}”`;}
   const rows=life.lineage.slice(-8).reverse().map(l=>`<li><span>Gen ${l.gen}</span>${zMarks(l.z)}<span>${fmtAge(l.age)}</span><span>fit ${l.fit.toFixed(2)}${l.iq!=null?` · iq ${(+l.iq).toFixed(2)}`:''}</span><span>${l.cause==='age'?'lived its span':'dissolved'}</span></li>`).join('');
   lifeEl.querySelector('.ll').innerHTML=`<li class="now"><span>Gen ${s.gen}</span>${zMarks(s.z)}<span>${fmtAge(s.age)}</span><span>fit ${s.fit.toFixed(2)} · iq ${(s.iq||0).toFixed(2)}</span><span>alive now</span></li>`+rows;}
 /* Axia's home: the axia worker. Opened from the worker itself, the core is on the same address. */
