@@ -865,9 +865,15 @@ requestAnimationFrame(tick);
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   /* when a newer version of the app takes over, reload once so you always see it */
-  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload();}});
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));}
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false,pending=false;
+  const chatting=()=>document.body.classList.contains('chatting');
+  const fresh=()=>{if(reloaded)return;if(chatting()){pending=true;return;}reloaded=true;location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)fresh();});
+  document.getElementById('vc').addEventListener('click',()=>setTimeout(()=>{if(pending&&!chatting())fresh();},0));
+  /* an app left open still finds new versions: on every return to it, and every five minutes */
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});});
+    setInterval(()=>r.update().catch(()=>{}),300000);}).catch(()=>{}));}
 </script>
 <script>
 (()=>{

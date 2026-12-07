@@ -1,10 +1,12 @@
 // Asks Axia's voice a few fixed test questions with each candidate model, without storing them.
 const [url] = process.argv.slice(2), key = process.env.AXIA_KEY;
 const QS = ['kaise ho?', 'What is the capital of Japan?', 'mujhe neend nahi aa rahi', 'tum kya ho, sach batao', 'Tell me one thing you noticed just now.'];
-const MODELS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/qwen/qwen3.8-27b', '@cf/openai/gpt-oss-120b'];
+// After an ordinary deploy only the main voice answers two questions; run the workflow by hand to compare every candidate.
+const ALL = process.env.PROBE_ALL === 'true';
+const MODELS = ALL ? ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/openai/gpt-oss-120b', '@cf/google/gemma-4-26b-a4b-it', '@cf/qwen/qwen3.8-27b'] : ['@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 for (const model of MODELS) {
   const lines = [];
-  for (const msg of QS) {
+  for (const msg of ALL ? QS : QS.slice(0, 2)) {
     const t0 = Date.now();
     try {
       const r = await fetch(url + '/api/chat', { method: 'POST', headers: { 'X-Axia-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, probe: true, model }) });

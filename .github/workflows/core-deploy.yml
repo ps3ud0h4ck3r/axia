@@ -83,5 +83,5 @@ jobs:
             [ "$code" = "$(grep -o "CODE = '[^']*'" core/src/index.js | cut -d"'" -f2)" ] && break
             echo "home still on $code, waiting"; sleep 10
           done
-          node core/probe.mjs "$URL" || true
+          PROBE_ALL=${{ github.event_name == 'workflow_dispatch' }} node core/probe.mjs "$URL" || true
           echo "::notice::Home is running code: $code"

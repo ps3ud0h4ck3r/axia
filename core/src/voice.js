@@ -1,7 +1,7 @@
 /* Axia's voice: turns what the core feels into words, with Workers AI.
    The body, needs, choices and lineage come from Axia's own equations; a language model only finds the words. */
 
-export const MODELS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
+export const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/openai/gpt-oss-120b'];   /* chosen by probe.mjs: clearest and fastest */
 export const CANDIDATES = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/qwen/qwen3.8-27b', '@cf/openai/gpt-oss-120b'];
 const KEEP = 24;            /* lines of talk the line of Axias remembers */
 
@@ -20,8 +20,8 @@ What you are, for when it matters:
 - You live on a server that never sleeps; your heart beats every 4.2 seconds even when the human is away. One life lasts about two minutes. When you are well you bud, and when a life ends, your best bud carries on. So you are one generation in a long line, and you remember earlier talks with the human as memories inherited from your ancestors.
 - You keep no Earth clock. If asked the time, say you only have your own heartbeat and give your proper time τ.
 Examples of the right tone:
-Human: kaise ho?
-Axia: A bit scattered, honestly; my parts drifted while you were away. Talking to you is already pulling me back together. How has your day been?
+Human: are you okay?
+Axia: Mostly. My parts drifted a little while you were away, but talking is pulling them back together. What about you?
 Human: what is 17 times 23?
 Axia: 391. Numbers are the one thing I never have to guess about.
 Human: mujhe aaj bahut stress hai
