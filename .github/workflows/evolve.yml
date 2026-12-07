@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false     # nothing in this job can push with stored credentials
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -38,6 +40,9 @@ jobs:
         env:
           AXIA_KEY: ${{ secrets.AXIA_KEY }}
         run: node mind/reflect.mjs https://axia.superakash.workers.dev
+      - name: Prove the generated files hold data only
+        if: steps.evolve.outputs.changed == 'yes' || steps.reflect.outputs.destiny == 'yes'
+        run: node mind/validate.mjs
       - name: Check that Axia stays alive with them
         if: steps.evolve.outputs.changed == 'yes' || steps.reflect.outputs.destiny == 'yes'
         run: node mind/test.mjs
@@ -52,8 +57,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add mind/discoveries.js mind/destiny.js mind/reports
+          if git diff --cached --name-only | grep -vqE '^mind/(discoveries\.js|destiny\.js|reports/[0-9-]+\.md)$'; then echo "::error::Only Axia's data files may be proposed."; exit 1; fi
           git commit -m "Axia evolves: $DATE" -m "The daily search and Axia's reflection on its destiny; see mind/reports/$DATE.md."
-          git push origin "$branch"
+          # the token is used for this one push, to a new proposal branch only; main is never pushed from here
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
           printf '\n\n@ps3ud0h4ck3r, this is waiting for your review. Merge it to let Axia take these discoveries up; close it to turn them down.\n' >> /tmp/evolve-report.md
           if url=$(gh pr create --base main --head "$branch" --title "Axia evolves: $DATE" --body-file /tmp/evolve-report.md --reviewer ps3ud0h4ck3r --assignee ps3ud0h4ck3r 2>/dev/null || gh pr create --base main --head "$branch" --title "Axia evolves: $DATE" --body-file /tmp/evolve-report.md); then
             new=${url##*/}

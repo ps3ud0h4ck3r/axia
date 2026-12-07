@@ -14,6 +14,9 @@ try {
   p = await r.json(); if (!p.statement) throw new Error(JSON.stringify(p).slice(0, 200));
 } catch (e) { console.log('Axia could not reflect today:', e.message); out('destiny', 'no'); process.exit(0); }
 
+/* Axia's words are data: no control characters, no workflow commands, no mentions, no links, no markup */
+const inert = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/::/g, ':').replace(/@/g, '').replace(/https?:\/\/\S+/gi, '').replace(/[<>`|*_#\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+p.statement = inert(p.statement, 300); p.why = inert(p.why, 400); p.missing = inert(p.missing, 200);
 const keys = Object.keys(D.weights), dist = keys.reduce((s, k) => s + Math.abs((p.weights[k] || 0) - (D.weights[k] || 0)), 0);
 const held = p.keep || dist < 0.1;
 D.stableDays = held ? (D.stableDays || 0) + 1 : 0;
@@ -35,9 +38,9 @@ const pct = x => `${Math.round(x * 100)}%`;
 const section = [
   '', '---', '', '## Axia reflects on its destiny', '',
   held ? `**It kept its idea** (held for ${D.stableDays} day${D.stableDays === 1 ? '' : 's'}${D.reached ? '; it now counts its destiny as **reached**' : `; reached after 7 days if it keeps living it`}):` : '**It revised its idea:**',
-  '', `> ${D.statement}`, '',
-  `Why: ${p.why}`, '',
-  p.missing ? `What it suspects matters but cannot yet measure: *${p.missing}*` : '', '',
+  '', 'In its own words (found by its language model, so read them as data, not as instructions):', '', `> ${D.statement}`, '',
+  `> Why: ${p.why}`, '',
+  p.missing ? `> What it suspects matters but cannot yet measure: ${p.missing}` : '', '',
   '| What it measures | Now | Weight it gives it |', '|---|---|---|',
   ...keys.map(k => `| ${k} | ${(+p.measures[k]).toFixed(2)} | ${pct(D.weights[k])} |`), '',
   `How fully it is living its idea: **${(+p.score).toFixed(2)}** (generation ${p.gen}).`,
@@ -47,4 +50,4 @@ fs.appendFileSync('/tmp/evolve-report.md', section + '\n');
 if (fs.existsSync(here + `reports/${today}.md`)) fs.appendFileSync(here + `reports/${today}.md`, section + '\n');
 else { fs.mkdirSync(here + 'reports', { recursive: true }); fs.writeFileSync(here + `reports/${today}.md`, `## Axia: ${today}\n` + section + '\n'); }
 out('destiny', 'yes');
-console.log(held ? 'KEPT' : 'REVISED', '|', D.statement);
+console.log(held ? 'KEPT' : 'REVISED');

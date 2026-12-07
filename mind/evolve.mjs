@@ -20,8 +20,9 @@ if (url && key) {
     const r = await fetch(url.replace(/\/$/, '') + '/api/state', { headers: { 'X-Axia-Key': key } });
     live = (await r.json()).S;
     const minds = [live.genome.mind, ...(live.buds || []).map(b => b.genome.mind)].filter(m => Array.isArray(m) && m.length === I.TASKS.length);
-    for (const m of minds) m.forEach((e, k) => seeds[k].push(e));
-  } catch (e) { console.log('could not read the living line:', e.message); }
+    const ok = (e, d = 0) => Array.isArray(e) && d < 30 && (['x', 'c', 'k'].includes(e[0]) ? (e[0] !== 'k' || Number.isFinite(e[1])) : I.OPS[e[0]] && e.length === I.OPS[e[0]] + 1 && e.slice(1).every(c => ok(c, d + 1)));
+    for (const m of minds) m.forEach((e, k) => { if (ok(e) && I.size(e) <= I.MAX_SIZE) seeds[k].push(e); });
+  } catch (e) { console.log('could not read the living line'); }
 }
 I.TASKS.forEach((t, k) => { if (D.tasks[t.id]) seeds[k].push(D.tasks[t.id].expr); });
 
