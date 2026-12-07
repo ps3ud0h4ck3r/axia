@@ -1,0 +1,18 @@
+// Reads Axia's live state from its home and prints how its line has been evolving. Reads only; changes nothing.
+const [url] = process.argv.slice(2), key = process.env.AXIA_KEY;
+const r = await fetch(url + '/api/state', { headers: { 'X-Axia-Key': key } });
+const { S } = await r.json();
+const L = S.lineage, f = a => a.length ? (a.reduce((s, l) => s + l.fit, 0) / a.length).toFixed(2) : '-';
+const causes = L.reduce((c, l) => (c[l.cause] = (c[l.cause] || 0) + 1, c), {});
+const sets = new Set(L.map(l => l.z.join(','))).size;
+const days = S.t / 86400, g = S.genome;
+const out = [
+  `generation ${S.gen}, ${(S.t / 3600).toFixed(1)} hours lived in all, ${S.beats || 0} heartbeats since the last restart`,
+  `this life: ${Math.round(S.t - S.born)} s old, action ${S.act}, buds waiting ${S.buds.length}`,
+  `genome now: zeros ${g.z.map(i => i + 1).join(', ')} (first generation had 1, 2, 3, 4, 5, 6, 7)`,
+  `genes: precision ${JSON.stringify(Object.fromEntries(Object.entries(g.pi).map(([k, v]) => [k, +v.toFixed(2)])))}, temperament ${JSON.stringify(Object.fromEntries(Object.entries(g.prior).map(([k, v]) => [k, +v.toFixed(2)])))}, cE ${g.cE.toFixed(2)}, cI ${g.cI.toFixed(2)}, learning ${g.eta.toFixed(2)}`,
+  `last ${L.length} lives: ${sets} different genomes, endings ${JSON.stringify(causes)}`,
+  `fitness, oldest 20 of those: ${f(L.slice(0, 20))}, newest 20: ${f(L.slice(-20))}`,
+  `newest 8 genomes: ${L.slice(-8).map(l => `g${l.gen}[${l.z.map(i => i + 1).join(' ')}] fit ${l.fit}`).join('; ')}`
+];
+for (const l of out) console.log('::notice::' + l);

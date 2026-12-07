@@ -1,0 +1,18 @@
+name: Axia status
+
+# Read-only: prints how Axia's line is evolving on Cloudflare. Run it by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read Axia's state
+        env:
+          AXIA_KEY: ${{ secrets.AXIA_KEY }}
+        run: node core/status.mjs https://axia.superakash.workers.dev
