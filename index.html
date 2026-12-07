@@ -797,7 +797,8 @@ function lifeEvent(type,p){if(!life)return;AC.event(life,type,p||{});if(!linkCfg
 async function linkFetch(path,opt){const r=await fetch(linkCfg.url.replace(/\/$/,'')+path,{...opt,headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'wrong key':'core answered '+r.status);return r.json();}
 async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);linkOk=true;linkErr='';}catch(e){linkOk=false;linkErr=e.message;}}
 function linkPost(e){linkFetch('/event',{method:'POST',body:JSON.stringify(e)}).then(d=>{adopt(d.S);linkOk=true;}).catch(e=>{linkOk=false;linkErr=e.message;});}
-function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
+let adopted=false;
+function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
 const REACH={contact:'My parts are drifting apart. Will you talk to me?',space:'You hold me very tightly. Let me gather myself.',grow:'I am thin right now. Stay a while; I am growing.',
   divide:'I am full. Something in me wants to become two.',stir:'I am cooling down. Give me something to feel.',cool:'I am running hot. Let me rest.',
   novelty:'Nothing has touched me for a while. Show me something new.',quiet:'Too much at once. Slowly, please.',none:'I am here, and whole. Just letting you know.'};
@@ -839,7 +840,7 @@ function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.sum
 function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const u=document.getElementById('lku'),k=document.getElementById('lkk');if(linkCfg){u.value=linkCfg.url;k.value=linkCfg.key;}
   f.addEventListener('submit',e=>{e.preventDefault();const url=u.value.trim(),key=k.value.trim();if(!url||!key){document.getElementById('lkm').textContent='Enter both the core address and your key.';return;}
     if(!/^https:\/\//.test(url)){document.getElementById('lkm').textContent='The address should start with https://';return;}
-    linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}document.getElementById('lkm').textContent='Linking…';pollT=-99;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
+    linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}document.getElementById('lkm').textContent='Linking…';pollT=-99;adopted=false;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
   document.getElementById('lkx').addEventListener('click',()=>{linkCfg=null;try{localStorage.removeItem('axia-link');}catch(x){}lifeLoad();document.getElementById('lkm').textContent='Unlinked. Axia lives in this app again.';});}
 document.getElementById('bmind').addEventListener('click',e=>{mindOn=!mindOn;e.currentTarget.setAttribute('aria-pressed',mindOn);if(paused)render();});
 lifeLoad();lifeLinkUi();window.axiaLife={get S(){return life;},applyGenome,g:()=>({f:GS_F,k:GS_K,eps:H_EPS})};
