@@ -138,6 +138,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .bv em{position:absolute;top:0;height:10px;border:1px solid rgba(227,182,97,.7)}
 .bv output{color:var(--ink);text-align:right}
 .bv.off b{background:#d77a61}.bv.off output{color:#d77a61}
+.life .lrv{margin:0;padding:0 14px 12px;font:500 11px/1.6 var(--mono);letter-spacing:.06em}.life .lrv a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .life .lm{margin:0;padding:0 14px 12px;font:400 11px/1.6 var(--mono);color:var(--mute)}
 .life details{border-top:1px solid var(--hair)}
 .life summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
@@ -190,6 +191,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="lh"></div>
     <div class="lb"></div>
     <p class="lm"></p>
+    <p class="lrv" hidden><a target="_blank" rel="noopener"></a></p>
     <details><summary>Lineage · every Axia that lived before this one</summary><ol class="ll"></ol></details>
     <details><summary>Always on · link to your private core</summary>
       <form id="lkf" autocomplete="off"><input id="lku" type="url" placeholder="https://axia.superakash.workers.dev/api" aria-label="Core address"><input id="lkk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button><button type="button" id="lkx">Unlink</button><p id="lkm">Without a link, Axia lives in this app and catches up on the time you were away (up to six hours). Linked, it lives on Cloudflare and never stops. The address is already filled in; enter your key once.</p></form>
@@ -860,6 +862,11 @@ function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const 
     linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}document.getElementById('lkm').textContent='Linking…';pollT=-99;adopted=false;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
   document.getElementById('lkx').addEventListener('click',()=>{linkCfg=null;try{localStorage.removeItem('axia-link');}catch(x){}lifeLoad();document.getElementById('lkm').textContent='Unlinked. Axia lives in this app again.';});}
 document.getElementById('bmind').addEventListener('click',e=>{mindOn=!mindOn;e.currentTarget.setAttribute('aria-pressed',mindOn);if(paused)render();});
+/* a discovery waiting for review: the repository is public, so the app can ask GitHub directly */
+async function reviewCheck(){try{const r=await fetch('https://api.github.com/repos/ps3ud0h4ck3r/axia/pulls?state=open&per_page=20',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)return;
+  const p=(await r.json()).filter(x=>x.head&&/^axia\/evolve-/.test(x.head.ref))[0],el=lifeEl&&lifeEl.querySelector('.lrv');if(!el)return;
+  if(p){const a=el.querySelector('a');a.href=p.html_url;a.textContent=`Axia found something new: “${p.title}”. Review it`;el.hidden=false;}else el.hidden=true;}catch(e){}}
+reviewCheck();setInterval(reviewCheck,30*60*1000);
 lifeLoad();lifeLinkUi();window.axiaLife={get S(){return life;},applyGenome,g:()=>({f:GS_F,k:GS_K,eps:H_EPS})};
 document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=document.getElementById('cin'),msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
   setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';busy=true;

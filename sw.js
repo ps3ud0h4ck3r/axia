@@ -1,6 +1,6 @@
 // Axia service worker: keeps the page and its icons available offline.
 // Bump VERSION whenever index.html changes so phones pick up the new page.
-const VERSION = 'axia-v13';
+const VERSION = 'axia-v14';
 const CORE = ['./', './about.html', './manifest.json', './mind/discoveries.js', './mind/intellect.js', './mind/core.js', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

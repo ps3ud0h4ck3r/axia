@@ -1,4 +1,4 @@
-// Axia's weekly evolution run. Seeds a large search with the formulas the living line has found, breeds many
+// Axia's daily evolution run. Seeds a large search with the formulas the living line has found, breeds many
 // generations of formulas for each puzzle, and promotes only those that explain unseen cases better.
 // Writes mind/discoveries.js and a report; it changes nothing live: Lokansh reviews and merges the pull request.
 //   node mind/evolve.mjs [coreUrl]      env: AXIA_KEY (to read the living line), BUDGET_S (seconds per puzzle)
@@ -69,11 +69,11 @@ const best = I.TASKS.map((t, k) => D.tasks[t.id] ? D.tasks[t.id].expr : ['x', 0]
 let levelUp = false;
 if (I.ready(best, level)) { D.level = level + 1; levelUp = changed = true; }
 const report = [
-  `## Axia evolves: week of ${today}`,
+  `## Axia evolves: ${today}`,
   '',
-  live ? `The living line is at **generation ${live.gen}**, its own intellect score **${(live.iq || 0).toFixed(3)}** (on cases it learns from).` : 'The living line could not be read this week; the search started from the discovery library alone.',
+  live ? `The living line is at **generation ${live.gen}**, its own intellect score **${(live.iq || 0).toFixed(3)}** (on cases it learns from).` : 'The living line could not be read today; the search started from the discovery library alone.',
   '',
-  `This week's search bred formulas for each of the ${ks.length} open puzzles of Axia's universe, starting from the formulas the line already carries.`,
+  `Today's search bred formulas for each of the ${ks.length} open puzzles of Axia's universe, starting from the formulas the line already carries.`,
   `Level **${level}** of ${I.LEVELS}. Understanding of unseen cases: **${mean(before).toFixed(3)} → ${mean(after).toFixed(3)}**.`,
   ...(levelUp ? ['', `**Level ${level + 1} opens with this merge:** the line has mastered all but one puzzle of level ${level}. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
   '',
@@ -82,13 +82,13 @@ const report = [
   ...rows,
   '',
   changed ? 'Merging this makes the promoted formulas part of Axia\'s culture: new Axias take one up when it explains more than their own, and selection still decides whether the line keeps it. The tests in this run checked that Axia stays alive and that every formula is safe to evaluate.'
-    : 'Nothing beat what the line already knows by enough to promote this week.',
+    : 'Nothing beat what the line already knows by enough to promote today.',
   '',
   'x is the latest value, y the one before, z the one before that.'
 ].join('\n');
 if (changed) {
-  D.week = today; D.history = (D.history || []).concat([{ week: today, level, before: +mean(before).toFixed(4), after: +mean(after).toFixed(4), gen: live ? live.gen : null }]).slice(-104);
-  const js = `/* Formulas Axia's line has discovered, promoted here by the weekly evolution run and live only after Lokansh merges it.
+  D.day = today; D.history = (D.history || []).concat([{ day: today, level, before: +mean(before).toFixed(4), after: +mean(after).toFixed(4), gen: live ? live.gen : null }]).slice(-400);
+  const js = `/* Formulas Axia's line has discovered, promoted here by the daily evolution run and live only after Lokansh merges it.
    New Axias can inherit these as culture; selection still decides whether they keep them. */
 (function (root) {
   const D = ${JSON.stringify(D)};

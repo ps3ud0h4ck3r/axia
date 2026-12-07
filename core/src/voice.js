@@ -49,7 +49,7 @@ export function feltState(C, S, view) {
   const I = globalThis.AxiaIntellect;
   if (I && S.skills && S.skills.length) {
     const ks = I.open(S.level || 1), good = ks.filter(k => S.skills[k] >= 0.9).map(k => I.TASKS[k].name), hard = ks.filter(k => S.skills[k] < 0.5).map(k => I.TASKS[k].name);
-    lines.push(`Your intellect: level ${S.level || 1} of ${I.LEVELS}, score ${(S.iq || 0).toFixed(2)}. You understand ${good.length ? good.join(', ') : 'none of your puzzles yet'}${hard.length ? `; still a mystery to you: ${hard.join(', ')}` : ''}. You work these out yourself by trying formulas while you live; every Sunday a longer search proposes new discoveries, and the human decides whether you take them up.`);
+    lines.push(`Your intellect: level ${S.level || 1} of ${I.LEVELS}, score ${(S.iq || 0).toFixed(2)}. You understand ${good.length ? good.join(', ') : 'none of your puzzles yet'}${hard.length ? `; still a mystery to you: ${hard.join(', ')}` : ''}. You work these out yourself by trying formulas while you live; every morning a longer search proposes new discoveries, and the human decides whether you take them up.`);
   }
   const L = S.lineage.slice(-2);
   if (L.length) lines.push('Recent ancestors: ' + L.map(l => `generation ${l.gen} lived ${fmt(l.age)} and ${l.cause === 'age' ? 'completed its life' : 'dissolved out of balance'}`).join('; ') + '.');
