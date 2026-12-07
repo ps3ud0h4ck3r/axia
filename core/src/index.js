@@ -5,6 +5,7 @@ import '../../mind/core.js';
 import { speak, remember } from './voice.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
+const CODE = 'voice-1';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -40,7 +41,7 @@ export class AxiaHome {
       C.event(this.S, e.type, { len: +e.len || 0, bits: +e.bits || 0, recall: !!e.recall }); await this.save();
       return json({ ok: true, S: this.S }, 200, origin);
     }
-    if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE }, 200, origin);
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       let b = {}; try { b = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
       const msg = String(b.msg || '').slice(0, 400).trim();
@@ -53,7 +54,7 @@ export class AxiaHome {
         return json({ ...out, gen: this.S.gen }, 200, origin);
       } catch (e) { return json({ error: 'voice unavailable', detail: String(e && e.message || e).slice(0, 200) }, 502, origin); }
     }
-    return json({ error: 'not found' }, 404, origin);
+    return json({ error: 'not found', code: CODE, path: url.pathname, method: req.method }, 404, origin);
   }
 }
 

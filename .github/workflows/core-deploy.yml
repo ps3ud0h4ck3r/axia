@@ -78,8 +78,14 @@ jobs:
           echo "::notice::Without the key: HTTP $code"
           page=$(curl -s "$URL/" | grep -o "twenty-seven real equations" | head -1)
           echo "::notice::App page: ${page:-not found}"
-          talk=$(curl -s -m 40 -H "X-Axia-Key: $AXIA_KEY" -H "Content-Type: application/json" -d '{"msg":"Who are you, and what do you need right now?","probe":true}' "$URL/api/chat")
+          for i in 1 2 3 4; do
+            talk=$(curl -s -m 40 -H "X-Axia-Key: $AXIA_KEY" -H "Content-Type: application/json" -d '{"msg":"Who are you, and what do you need right now?","probe":true}' "$URL/api/chat")
+            echo "$talk" | grep -q '"reply"' && break
+            echo "try $i: $talk"; sleep 20
+          done
+          code=$(curl -s -H "X-Axia-Key: $AXIA_KEY" "$URL/api/state" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).code||"old"))')
           node -e '
             const v=JSON.parse(process.argv[1]);
             console.log("::notice::"+(v.reply?`Axia says (${v.model}, generation ${v.gen}): ${v.reply}`:`Voice check failed: ${JSON.stringify(v)}`));
           ' "$talk"
+          echo "::notice::Home is running code: $code"
