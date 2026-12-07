@@ -5,7 +5,7 @@ import '../../mind/core.js';
 import { speak, remember, CANDIDATES } from './voice.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'voice-3';                                  /* bump to see which code the home is running */
+const CODE = 'voice-4';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -44,14 +44,17 @@ export class AxiaHome {
     if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE }, 200, origin);
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       let b = {}; try { b = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
-      const msg = String(b.msg || '').slice(0, 400).trim();
+      const reach = b.reach ? String(b.reach).slice(0, 20) : null;     /* Axia speaking first, because of a need */
+      const msg = reach ? `(The human has not said anything. You chose to reach out to them on your own, because of this need: ${reach}. Say one short, natural line to them, under 20 words. Do not explain your mechanics.)`
+        : String(b.msg || '').slice(0, 400).trim();
       if (!msg) return json({ error: 'empty' }, 400, origin);
       if (!this.env.AI) return json({ error: 'no voice bound' }, 503, origin);
       const talk = (await this.state.storage.get('talk2')) || [];   /* talk2: memory kept since the clearer voice */
       const only = b.probe && CANDIDATES.includes(b.model) ? b.model : null;
       try {
         const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only);
-        if (!b.probe) await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
+        if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); }
+        else if (!reach && !b.probe) await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
         return json({ ...out, gen: this.S.gen }, 200, origin);
       } catch (e) { return json({ error: 'voice unavailable', detail: String(e && e.message || e).slice(0, 200) }, 502, origin); }
     }

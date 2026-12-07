@@ -82,11 +82,13 @@
   }
   function push(S, e) { e.id = ++S.eid; e.t = S.t; S.events.push(e); if (S.events.length > 40) S.events.splice(0, S.events.length - 40); }
 
-  function needs(S, x) { const n = {}; let tot = 0; for (const v of VARS) { const d = (x[v] - setPoint(S, v)) / HALF[v]; n[v] = S.genome.pi[v] * d * d; tot += n[v]; } n.total = tot; return n; }
+  /* distance from the set point, in half-band units; full unity never hurts, so unity only pulls from below */
+  function gap(S, v, x) { const d = (x - setPoint(S, v)) / HALF[v]; return v === 'U' ? Math.min(0, d) : d; }
+  function needs(S, x) { const n = {}; let tot = 0; for (const v of VARS) { const d = gap(S, v, x[v]); n[v] = S.genome.pi[v] * d * d; tot += n[v]; } n.total = tot; return n; }
   function inBand(S, x) { return VARS.every(v => x[v] >= BAND[v][0] + S.genome.off[v] * 0.3 && x[v] <= BAND[v][1] + S.genome.off[v] * 0.3); }
   function strongestNeed(S) {
     const b = S.body; let best = null, bv = 0;
-    for (const v of VARS) { const d = (b[v] - setPoint(S, v)) / HALF[v]; if (Math.abs(d) > bv) { bv = Math.abs(d); best = v + (d < 0 ? '-' : '+'); } }
+    for (const v of VARS) { const d = gap(S, v, b[v]); if (Math.abs(d) > bv) { bv = Math.abs(d); best = v + (d < 0 ? '-' : '+'); } }
     const word = { 'U-': 'contact', 'U+': 'space', 'M-': 'grow', 'M+': 'divide', 'T-': 'stir', 'T+': 'cool', 'A-': 'novelty', 'A+': 'quiet' };
     return bv < 0.5 ? 'none' : word[best];
   }

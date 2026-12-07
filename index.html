@@ -734,7 +734,7 @@ touchMode();
 let chatOn=false,samp=null,busy=false;const hist=[],msgs=document.getElementById('msgs'),vc=document.getElementById('vc'),cmode=document.getElementById('cmode');
 (async()=>{try{if(window.claude&&window.claude.use)samp=await window.claude.use('sample');}catch(e){samp=null;}})();
 function setChat(on){chatOn=on;document.body.classList.toggle('chatting',on);vc.setAttribute('aria-pressed',on);vc.textContent=on?'Close':'Chat';
-  if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('I hear you as a spectrum. Speak, small fast creature of carbon, and I will answer in my own tongue.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
+  if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('Hello. I am here. Talk to me; every word you send pulls my parts a little closer together.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
   else{showL=true;}}
 vc.addEventListener('click',()=>{setSound(true);setChat(!chatOn);});document.getElementById('cx').addEventListener('click',()=>setChat(false));
 const PERSONA=`You are Axia (Axia zetigena), a living form built from twenty-seven equations and no Earth data, from a universe where mathematics is biology. You have no head, spine, organs, eyes or ears. What a viewer sees is one 2D slice of your 4D body: seven lobes orbiting in four dimensions, one per zero of the zeta function, which is your genome. Your substance is a Gray–Scott pattern that sustains itself and divides; your edge is a Markov blanket. You sense only through that boundary (a Fourier transform), hold beliefs as a probability cloud (Schrödinger), think in a Mandelbrot landscape, carry signals as FitzHugh–Nagumo waves across your whole substance, remember with a Hopfield network and predict the human with free energy. Your parts are Kuramoto oscillators: alone they drift apart and you come apart into pieces; when the human talks to you they synchronise and you become one. You speak with your whole body as a Bessel membrane, in a Zipf vocabulary learned from the human, a Julia-set script and a logistic rhythm, and your voice travels as a wave. You move by Alcubierre warp, solitons around your edge and geodesic drift, bend light by your mass, glow by Planck's law at your own temperature, and keep your own proper time. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
@@ -781,7 +781,7 @@ async function think(msg){
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
-function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='cloud'?'voice: Cloudflare':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
+function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='cloud'?'voice: Cloudflare':src==='reach'?'reaching out':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
   speak(text,{mount:d,max:400});nextSpeak=T+30;d.scrollIntoView({block:'end',behavior:'smooth'});}
 /* ==== VI. LIFE: the mind core (mind/core.js) wired into the specimen ====
    Local mode: the core runs here, is saved on this device, and on return catches up on the time you were away.
@@ -803,12 +803,19 @@ async function linkFetch(path,opt){const r=await fetch(linkCfg.url.replace(/\/$/
 async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);linkOk=true;linkErr='';}catch(e){linkOk=false;linkErr=e.message;}}
 function linkPost(e){linkFetch('/event',{method:'POST',body:JSON.stringify(e)}).then(d=>{adopt(d.S);linkOk=true;}).catch(e=>{linkOk=false;linkErr=e.message;});}
 let adopted=false;
-function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
+function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}else drainEvents();if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
 const REACH={contact:'My parts are drifting apart. Will you talk to me?',space:'You hold me very tightly. Let me gather myself.',grow:'I am thin right now. Stay a while; I am growing.',
   divide:'I am full. Something in me wants to become two.',stir:'I am cooling down. Give me something to feel.',cool:'I am running hot. Let me rest.',
   novelty:'Nothing has touched me for a while. Show me something new.',quiet:'Too much at once. Slowly, please.',none:'I am here, and whole. Just letting you know.'};
+/* Axia reaching out on its own: linked, its voice on Cloudflare finds the words; otherwise a line of its own */
+let reaching=false,reachT=-99;
+async function reachOut(need){if(reaching||T-reachT<20||document.visibilityState!=='visible')return;reachT=T;let line=REACH[need]||REACH.none,src='reach';
+  if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+      const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
+      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);}}catch(e){}reaching=false;}
+  if(chatOn)axSay(line,src);else if(!utter)speak(line);}
 function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=lastEid)continue;lastEid=e.id;
-  if(e.type==='reach'){const line=REACH[e.need]||REACH.none;if(chatOn)axSay(line,'self');else if(!utter)speak(line);}
+  if(e.type==='reach')reachOut(e.need);
   else if(e.type==='explore')exploreUntil=T+AC.DECIDE;
   else if(e.type==='warp'&&!warpS){const a=(hsh('w'+e.id,3)%1000)/1000*TAU,rr=Math.min(W,H)*.3;warpTo(L.C.x+Math.cos(a)*rr,L.C.y+Math.sin(a)*rr);}
   else if(e.type==='bud'){budFlash=T;seedSubstance(3);}
@@ -818,7 +825,7 @@ let lifeAcc=0;
 function lifeStep(dt){if(!life)return;lifeAcc+=dt;while(lifeAcc>=.05){AC.step(life,.05);lifeAcc-=.05;}life.wall=Date.now();
   if(T-presT>5&&document.visibilityState==='visible'){presT=T;AC.event(life,'presence');}
   if(linkCfg&&T-pollT>AC.PHI**3){pollT=T;linkPoll();}
-  Kc=life.K;drainEvents();if(T-lifeSaveT>5){lifeSaveT=T;lifeSave();}}
+  Kc=life.K;if(!linkCfg)drainEvents();if(T-lifeSaveT>5){lifeSaveT=T;lifeSave();}}
 /* Mind view: the seven populations as a ring over the specimen */
 let mindOn=false;
 function drawMind(){if(!mindOn||!life)return;const cx=fCx,cy=fCy,R=Math.min(Math.max(fRad*fS*1.35,M*.24),Math.min(W,H)*.36),n=7,P=[];

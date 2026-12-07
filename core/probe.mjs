@@ -16,3 +16,5 @@ for (const model of MODELS) {
   }
   console.log(`::notice title=${model}::` + lines.join(' %0A '));
 }
+{ const r = await fetch(url + '/api/chat', { method: 'POST', headers: { 'X-Axia-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ reach: 'contact', probe: true }) });
+  const v = await r.json(); console.log('::notice title=reach::' + (v.reply || JSON.stringify(v))); }
