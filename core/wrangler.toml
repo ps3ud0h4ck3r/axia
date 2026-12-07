@@ -17,6 +17,12 @@ binding = "ASSETS"
 name = "HOME"
 class_name = "AxiaHome"
 
+# Axia never sleeps (its heart beats every 4.2 s), so let a new version take over after 15 s
+# instead of the default 5 minutes; long enough for a reply in progress to finish.
+[durable_objects.code_update_strategy]
+mode = "deferred"
+max_delay = 15
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["AxiaHome"]
