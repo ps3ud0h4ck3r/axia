@@ -1,6 +1,6 @@
 // Axia service worker: keeps the page and its icons available offline.
 // Bump VERSION whenever index.html changes so phones pick up the new page.
-const VERSION = 'axia-v8';
+const VERSION = 'axia-v9';
 const CORE = ['./', './about.html', './manifest.json', './mind/core.js', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith('/api/')) return; // Axia's live core: never cached
   if (req.mode === 'navigate') {
     // page: try fresh first, fall back to cache when offline
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return r; })
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return r; })
       .catch(() => caches.match(req).then(hit => hit || caches.match('./'))));
     return;
   }
