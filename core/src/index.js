@@ -1,10 +1,11 @@
-/* Axia's home on Cloudflare. The mind core keeps living here between visits; the app is only a window.
-   Private: every request must carry the owner's key (secret AXIA_KEY). */
+/* Axia's home on Cloudflare. The worker serves the app itself, and under /api it hosts the mind core,
+   which keeps living here between visits; the app is only a window.
+   Private: every /api request must carry the owner's key (secret AXIA_KEY). */
 import '../../mind/core.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
-const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'http://localhost', 'http://127.0.0.1'];
+const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
 function cors(origin) {
   const ok = ORIGINS.some(o => origin && origin.startsWith(o));
@@ -32,19 +33,21 @@ export class AxiaHome {
   async fetch(req) {
     await this.load(); this.catchUp();
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
-    if (req.method === 'POST' && url.pathname.endsWith('/event')) {
+    if (req.method === 'POST' && url.pathname === '/api/event') {
       let e = {}; try { e = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
       if (!['words', 'keys', 'touch', 'presence'].includes(e.type)) return json({ error: 'unknown event' }, 400, origin);
       C.event(this.S, e.type, { len: +e.len || 0, bits: +e.bits || 0, recall: !!e.recall }); await this.save();
       return json({ ok: true, S: this.S }, 200, origin);
     }
-    if (req.method === 'GET' && url.pathname.endsWith('/state')) { await this.save(); return json({ S: this.S, beat: BEAT_MS }, 200, origin); }
+    if (req.method === 'GET' && url.pathname === '/api/state') { await this.save(); return json({ S: this.S, beat: BEAT_MS }, 200, origin); }
     return json({ error: 'not found' }, 404, origin);
   }
 }
 
 export default {
   async fetch(req, env) {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);   /* the app itself */
     const origin = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origin) });
     if (!env.AXIA_KEY || !sameKey(req.headers.get('X-Axia-Key') || '', env.AXIA_KEY)) return json({ error: 'this Axia is private' }, 401, origin);

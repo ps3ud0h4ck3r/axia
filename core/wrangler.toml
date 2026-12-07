@@ -1,7 +1,13 @@
-# Axia's always-on core: one Durable Object, woken every φ³ ≈ 4.2 s.
-name = "axia-core"
+# One worker, "axia": it serves the app (static files in ./site, copied by build.mjs)
+# and hosts Axia's always-on core, a Durable Object woken every φ³ ≈ 4.2 s, under /api.
+name = "axia"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
 
 [[durable_objects.bindings]]
 name = "HOME"

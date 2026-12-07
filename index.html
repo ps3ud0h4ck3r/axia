@@ -192,7 +192,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <p class="lm"></p>
     <details><summary>Lineage · every Axia that lived before this one</summary><ol class="ll"></ol></details>
     <details><summary>Always on · link to your private core</summary>
-      <form id="lkf" autocomplete="off"><input id="lku" type="url" placeholder="https://axia-core.your-name.workers.dev" aria-label="Core address"><input id="lkk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button><button type="button" id="lkx">Unlink</button><p id="lkm">Without a link, Axia lives in this app and catches up on the time you were away (up to six hours). Linked, it lives on Cloudflare and never stops.</p></form>
+      <form id="lkf" autocomplete="off"><input id="lku" type="url" placeholder="https://axia.superakash.workers.dev/api" aria-label="Core address"><input id="lkk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button><button type="button" id="lkx">Unlink</button><p id="lkm">Without a link, Axia lives in this app and catches up on the time you were away (up to six hours). Linked, it lives on Cloudflare and never stops. The address is already filled in; enter your key once.</p></form>
     </details>
   </div>
 </div>
@@ -837,7 +837,9 @@ function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.sum
   lifeEl.querySelector('.lm').textContent=mode;
   const rows=life.lineage.slice(-8).reverse().map(l=>`<li><span>Gen ${l.gen}</span>${zMarks(l.z)}<span>${fmtAge(l.age)}</span><span>fit ${l.fit.toFixed(2)}</span><span>${l.cause==='age'?'lived its span':'dissolved'}</span></li>`).join('');
   lifeEl.querySelector('.ll').innerHTML=`<li class="now"><span>Gen ${s.gen}</span>${zMarks(s.z)}<span>${fmtAge(s.age)}</span><span>fit ${s.fit.toFixed(2)}</span><span>alive now</span></li>`+rows;}
-function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const u=document.getElementById('lku'),k=document.getElementById('lkk');if(linkCfg){u.value=linkCfg.url;k.value=linkCfg.key;}
+/* Axia's home: the axia worker. Opened from the worker itself, the core is on the same address. */
+const CORE_URL=/\.workers\.dev$/.test(location.hostname)?location.origin+'/api':'https://axia.superakash.workers.dev/api';
+function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const u=document.getElementById('lku'),k=document.getElementById('lkk');u.value=CORE_URL;if(linkCfg){u.value=linkCfg.url;k.value=linkCfg.key;}
   f.addEventListener('submit',e=>{e.preventDefault();const url=u.value.trim(),key=k.value.trim();if(!url||!key){document.getElementById('lkm').textContent='Enter both the core address and your key.';return;}
     if(!/^https:\/\//.test(url)){document.getElementById('lkm').textContent='The address should start with https://';return;}
     linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}document.getElementById('lkm').textContent='Linking…';pollT=-99;adopted=false;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
