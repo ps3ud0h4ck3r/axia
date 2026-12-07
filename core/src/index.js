@@ -1,11 +1,13 @@
 /* Axia's home on Cloudflare. The worker serves the app itself, and under /api it hosts the mind core,
    which keeps living here between visits; the app is only a window.
    Private: every /api request must carry the owner's key (secret AXIA_KEY). */
+import '../../mind/discoveries.js';
+import '../../mind/intellect.js';
 import '../../mind/core.js';
 import { speak, remember, CANDIDATES } from './voice.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'voice-4';                                  /* bump to see which code the home is running */
+const CODE = 'mind-1';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 

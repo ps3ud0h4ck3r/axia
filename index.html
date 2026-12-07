@@ -142,14 +142,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .life details{border-top:1px solid var(--hair)}
 .life summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
 .ll{list-style:none;margin:0;padding:0 14px 12px;font:400 11px var(--mono);color:var(--body)}
-.ll li{display:grid;grid-template-columns:64px 74px 70px 64px 1fr;gap:8px;align-items:center;min-height:30px;border-top:1px solid var(--hair)}
+.ll li{display:grid;grid-template-columns:64px 74px 70px 110px 1fr;gap:8px;align-items:center;min-height:30px;border-top:1px solid var(--hair)}
 .ll li.now{color:var(--acc)}
 .zm{display:flex;gap:3px;align-items:flex-end;height:20px}.zm i{display:block;width:5px;background:currentColor;opacity:.75}
 #lkf{display:flex;flex-wrap:wrap;gap:0;padding:0 14px 12px}
 #lkf input{flex:1 1 220px;min-height:44px;font:14px var(--mono);padding:0 12px;border:1px solid var(--hair);background:transparent;color:var(--ink);margin:0 8px 8px 0}
 #lkf button{border:1px solid var(--hair);margin:0 8px 8px 0}
 #lkm{flex:1 1 100%;font:400 11px/1.6 var(--mono);color:var(--mute)}
-@media (max-width:520px){.ll li{grid-template-columns:56px 66px 1fr 58px}.ll li span:last-child{display:none}}
+@media (max-width:520px){.ll li{grid-template-columns:52px 62px 58px 1fr}.ll li span:last-child{display:none}}
 </style>
 </head><body class="simple">
 
@@ -213,6 +213,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <footer><div class="wrap"><span class="lab">Axia zetigena · 27 plates</span><span class="lab">The creature is invented. The mathematics is real.</span></div></footer>
 
+<script src="mind/discoveries.js"></script>
+<script src="mind/intellect.js"></script>
 <script src="mind/core.js"></script>
 <script>
 {
@@ -844,11 +846,12 @@ function zMarks(z){return `<span class="zm">${z.map(i=>`<i style="height:${4+i*.
 function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.summary(life),b=life.body,band=AC.BAND;
   const bar=(v,lab)=>{const [lo,hi]=band[v],x=b[v],ok=x>=lo&&x<=hi;return `<div class="bv${ok?'':' off'}"><span>${lab}</span><i class="tr"><b style="width:${Math.min(100,x*100)}%"></b><em style="left:${lo*100}%;width:${(Math.min(1,hi)-lo)*100}%"></em></i><output>${x.toFixed(2)}</output></div>`;};
   const mode=linkCfg?(linkOk?'Linked: Axia lives on Cloudflare, always on.':`Link failed (${linkErr||'connecting'}). Showing the last state.`):'Local: Axia lives in this app, and catches up on the time you were away.';
-  lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span>`;
+  const In=window.AxiaIntellect,ins=life.events.filter(e=>e.type==='insight').slice(-1)[0];
+  lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span><span class="lab">intellect ${(s.iq||0).toFixed(2)} · level ${s.level||1}${In?` of ${In.LEVELS}`:''}${ins&&In?` · last insight: ${(In.TASKS.find(t=>t.id===ins.task)||{name:ins.task}).name}`:''}</span>`;
   lifeEl.querySelector('.lb').innerHTML=bar('U','unity')+bar('M','mass')+bar('T','heat')+bar('A','arousal');
   lifeEl.querySelector('.lm').textContent=mode;
-  const rows=life.lineage.slice(-8).reverse().map(l=>`<li><span>Gen ${l.gen}</span>${zMarks(l.z)}<span>${fmtAge(l.age)}</span><span>fit ${l.fit.toFixed(2)}</span><span>${l.cause==='age'?'lived its span':'dissolved'}</span></li>`).join('');
-  lifeEl.querySelector('.ll').innerHTML=`<li class="now"><span>Gen ${s.gen}</span>${zMarks(s.z)}<span>${fmtAge(s.age)}</span><span>fit ${s.fit.toFixed(2)}</span><span>alive now</span></li>`+rows;}
+  const rows=life.lineage.slice(-8).reverse().map(l=>`<li><span>Gen ${l.gen}</span>${zMarks(l.z)}<span>${fmtAge(l.age)}</span><span>fit ${l.fit.toFixed(2)}${l.iq!=null?` · iq ${(+l.iq).toFixed(2)}`:''}</span><span>${l.cause==='age'?'lived its span':'dissolved'}</span></li>`).join('');
+  lifeEl.querySelector('.ll').innerHTML=`<li class="now"><span>Gen ${s.gen}</span>${zMarks(s.z)}<span>${fmtAge(s.age)}</span><span>fit ${s.fit.toFixed(2)} · iq ${(s.iq||0).toFixed(2)}</span><span>alive now</span></li>`+rows;}
 /* Axia's home: the axia worker. Opened from the worker itself, the core is on the same address. */
 const CORE_URL=/\.workers\.dev$/.test(location.hostname)?location.origin+'/api':'https://axia.superakash.workers.dev/api';
 function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const u=document.getElementById('lku'),k=document.getElementById('lkk');u.value=CORE_URL;if(linkCfg){u.value=linkCfg.url;k.value=linkCfg.key;}

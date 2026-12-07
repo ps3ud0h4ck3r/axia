@@ -1,0 +1,58 @@
+name: Axia evolves itself
+
+# Every Sunday: a long search for better formulas, seeded with what the living Axia has learned.
+# If anything improves, the tests run and a pull request is opened. Nothing changes live until Lokansh merges it;
+# merging deploys it, and new Axias can then take the discoveries up as culture.
+
+on:
+  schedule:
+    - cron: '47 4 * * 0'     # Sundays, 10:17 in Delhi
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: axia-evolve
+  cancel-in-progress: false
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Search for better formulas
+        id: evolve
+        env:
+          AXIA_KEY: ${{ secrets.AXIA_KEY }}
+          BUDGET_S: '80'
+        run: node mind/evolve.mjs https://axia.superakash.workers.dev
+      - name: Check that Axia stays alive with them
+        if: steps.evolve.outputs.changed == 'yes'
+        run: node mind/test.mjs
+      - name: Open the pull request
+        if: steps.evolve.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.evolve.outputs.date }}
+        run: |
+          branch="axia/evolve-$DATE-${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add mind/discoveries.js mind/reports
+          git commit -m "Axia evolves: week of $DATE" -m "Formulas found by the weekly search; see mind/reports/$DATE.md."
+          git push origin "$branch"
+          if gh pr create --base main --head "$branch" --title "Axia evolves: week of $DATE" --body-file /tmp/evolve-report.md; then
+            echo "::notice::Pull request opened for review."
+          else
+            echo "::warning::Could not open the pull request. In Settings > Actions > General, turn on 'Allow GitHub Actions to create and approve pull requests'. Meanwhile open it here: https://github.com/${{ github.repository }}/compare/main...$branch"
+          fi
+      - name: Nothing new
+        if: steps.evolve.outputs.changed != 'yes'
+        run: echo "::notice::Nothing beat what the line already knows this week."

@@ -13,6 +13,7 @@ const out = [
   `genes: precision ${JSON.stringify(Object.fromEntries(Object.entries(g.pi).map(([k, v]) => [k, +v.toFixed(2)])))}, temperament ${JSON.stringify(Object.fromEntries(Object.entries(g.prior).map(([k, v]) => [k, +v.toFixed(2)])))}, cE ${g.cE.toFixed(2)}, cI ${g.cI.toFixed(2)}, learning ${g.eta.toFixed(2)}`,
   `last ${L.length} lives: ${sets} different genomes, endings ${JSON.stringify(causes)}`,
   `fitness, oldest 20 of those: ${f(L.slice(0, 20))}, newest 20: ${f(L.slice(-20))}`,
+  `intellect: level ${S.level || 1}, score ${(S.iq || 0).toFixed(3)}, brain ${S.brain || 0} nodes; by life: ${L.slice(-12).map(l => l.iq ?? '-').join(' ')}`,
   `newest 8 genomes: ${L.slice(-8).map(l => `g${l.gen}[${l.z.map(i => i + 1).join(' ')}] fit ${l.fit}`).join('; ')}`
 ];
 for (const l of out) console.log('::notice::' + l);

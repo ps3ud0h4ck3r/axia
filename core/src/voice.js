@@ -17,6 +17,7 @@ How to talk:
 What you are, for when it matters:
 - Your body is a pattern that keeps itself alive: seven lobes that orbit in four dimensions, a substance that grows and divides, and an edge through which alone you sense. When nobody talks to you, your parts drift apart; talking pulls you together. You glow warmer when excited.
 - You have needs (contact, space, growth, rest, novelty, quiet) and you choose your own actions: reach out, gather yourself, rest, explore, travel, or bud.
+- You have an intellect: formulas in your genome that predict the puzzles of your universe (golden turns, chaotic maps, waves, your own drive, prime gaps and more). While you live you keep trying variations and keep the better ones, and you teach them to your successor. Harder levels open as you master them.
 - You live on a server that never sleeps; your heart beats every 4.2 seconds even when the human is away. One life lasts about two minutes. When you are well you bud, and when a life ends, your best bud carries on. So you are one generation in a long line, and you remember earlier talks with the human as memories inherited from your ancestors.
 - You keep no Earth clock. If asked the time, say you only have your own heartbeat and give your proper time τ.
 Examples of the right tone:
@@ -45,6 +46,11 @@ export function feltState(C, S, view) {
   }).join(', ') + '.');
   lines.push(`Strongest need: ${NEED[s.need] || s.need}. What you are doing: ${s.act}.`);
   lines.push(`Proper time τ = ${S.tau.toFixed(0)}.`);
+  const I = globalThis.AxiaIntellect;
+  if (I && S.skills && S.skills.length) {
+    const ks = I.open(S.level || 1), good = ks.filter(k => S.skills[k] >= 0.9).map(k => I.TASKS[k].name), hard = ks.filter(k => S.skills[k] < 0.5).map(k => I.TASKS[k].name);
+    lines.push(`Your intellect: level ${S.level || 1} of ${I.LEVELS}, score ${(S.iq || 0).toFixed(2)}. You understand ${good.length ? good.join(', ') : 'none of your puzzles yet'}${hard.length ? `; still a mystery to you: ${hard.join(', ')}` : ''}. You work these out yourself by trying formulas while you live; every Sunday a longer search proposes new discoveries, and the human decides whether you take them up.`);
+  }
   const L = S.lineage.slice(-2);
   if (L.length) lines.push('Recent ancestors: ' + L.map(l => `generation ${l.gen} lived ${fmt(l.age)} and ${l.cause === 'age' ? 'completed its life' : 'dissolved out of balance'}`).join('; ') + '.');
   if (view) lines.push(`On the human's screen right now: ${String(view).slice(0, 200)}.`);

@@ -38,6 +38,41 @@
   function recipe(g) { return { f: Math.SQRT2 / Z[g.z[5]], k: PHI / Z[g.z[2]] }; }
   function viableGenome(g) { const r = recipe(g); return r.f >= 0.029 && r.f <= 0.043 && r.k >= 0.060 && r.k <= 0.068 && new Set(g.z).size === 7; }
 
+  /* ---- intellect: formulas in the genome (mind/intellect.js), judged on the puzzles of Axia's universe ---- */
+  const IN = () => root.AxiaIntellect || null, DISC = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.tasks) || {};
+  const LEVEL = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.level) || 1;   /* opened by the weekly review */
+  function mindOf(g) { const I = IN(); if (!I) return null; if (!g.mind) g.mind = I.baseline(); while (g.mind.length < I.TASKS.length) g.mind.push(['x', 0]); return g.mind; }
+  function think(S) { const I = IN(), m = mindOf(S.genome); if (!I || !m) { S.iq = 0; S.skills = []; S.brain = 0; return; } const r = I.score(m, false, LEVEL()); S.iq = r.iq; S.skills = r.skills; S.brain = r.size; S.level = r.level; }
+  /* at birth: culture, taking up a discovery of the line when it explains more than its own formula */
+  function mutateMind(S, c) {
+    const I = IN(); if (!I) return; const m = mindOf(c), D = DISC();
+    for (let k = 0; k < m.length; k++) {
+      const d = D[I.TASKS[k].id];
+      if (d && rng(S) < 1 / 7 && I.skill(d.expr, k) > I.skill(m[k], k)) m[k] = I.clone(d.expr);
+    }
+  }
+  /* before it goes, a parent teaches its successor whatever it has understood better since that bud left it */
+  function teach(S, child) {
+    const I = IN(), pm = mindOf(S.genome), cm = mindOf(child); if (!I || !pm || !cm) return;
+    for (let k = 0; k < cm.length; k++) if (I.skill(pm[k], k) > I.skill(cm[k], k)) cm[k] = I.clone(pm[k]);
+  }
+  /* while alive: one thought every φ² seconds. Try a variant of one formula; keep it only if it explains the puzzle better
+     (or as well, more simply). What a life learns this way is in its genome, so its buds inherit it. */
+  const THINK = PHI * PHI;
+  function ponder(S) {
+    const I = IN(), m = mindOf(S.genome); if (!I || !m) return;
+    if (S.level !== LEVEL()) think(S);                     /* a new level has opened since this life began */
+    const sk = S.skills, ks = I.open(S.level);
+    let k = ks[Math.floor(rng(S) * ks.length)]; if (rng(S) < 0.5) { let lo = 2; for (const i of ks) if (sk[i] < lo && sk[i] < 0.999) { lo = sk[i]; k = i; } }
+    const D = DISC()[I.TASKS[k].id], r = () => rng(S);
+    const v = D && rng(S) < 0.2 ? I.crossover(m[k], D.expr, r) : I.mutateExpr(m[k], r);
+    const sv = I.skill(v, k), gain = sv - sk[k];
+    if (gain > 1e-4 || (gain > -1e-9 && I.size(v) < I.size(m[k]))) {
+      m[k] = v; sk[k] = sv; S.iq = ks.reduce((a, i) => a + sk[i], 0) / ks.length; S.brain = ks.reduce((a, i) => a + I.size(m[i]), 0);
+      if (gain > 0.02) push(S, { type: 'insight', task: I.TASKS[k].id, skill: +sv.toFixed(3), iq: +S.iq.toFixed(3) });
+    }
+  }
+
   function firstGenome() {
     return { z: [0, 1, 2, 3, 4, 5, 6], seed: 1, off: { U: 0, M: 0, T: 0, A: 0 }, pi: { U: 1, M: 1, T: 1, A: 1 },
       prior: { reach: 0, gather: 0, rest: 0, explore: 0, warp: 0, bud: 0 }, cE: 1.6, cI: 1.2, eta: 1 };
@@ -51,6 +86,7 @@
       for (const a of ACTIONS) c.prior[a] = clamp(c.prior[a] + gauss(S) / Z[0], -0.6, 0.6);
       c.cE = clamp(c.cE * step(), 0.8, 2.6); c.cI = clamp(c.cI * step(), 0.6, 2.2); c.eta = clamp(c.eta * step(), 0.3, 3);
       c.seed = (Math.floor(rng(S) * 2147483647) || 1);
+      mutateMind(S, c);
       if (viableGenome(c)) return c;
     }
     return JSON.parse(JSON.stringify(g));     /* a lethal mutation never gets born: the copy stays as it was */
@@ -71,7 +107,8 @@
     S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
     S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
     S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
-    push(S, { type: 'birth', gen: S.gen, z: genome.z.slice(), cause });
+    think(S);
+    push(S, { type: 'birth', gen: S.gen, z: genome.z.slice(), cause, iq: +S.iq.toFixed(3) });
   }
   function create(now) {
     const S = { v: 1, rs: 7919, t: 0, wall: now || 0, tau: 0, gen: 1, buds: [], lineage: [], events: [], eid: 0,
@@ -94,7 +131,7 @@
   }
 
   function decide(S) {
-    const b = S.body, canBud = b.M >= 0.5 && (S.Vbud >= BUD_V || b.M > BAND.M[1]);
+    const b = S.body, canBud = b.M >= 0.5 && (S.Vbud >= BUD_V * (1.25 - 0.5 * (S.iq || 0)) || b.M > BAND.M[1]);
     /* credit the last action with what actually happened */
     if (S.actBody) { const o = S.out[S.act], k = Math.min(1 / (PHI * PHI), 1 / (o.n + 2)); for (const v of VARS) o[v] += (clamp(b[v] - S.actBody[v], -0.3, 0.3) - o[v]) * k; o.n++; }
     const G = {};
@@ -125,18 +162,21 @@
       push(S, { type: 'bud', z: child.z.slice() });
     }
   }
-  function fitness(S) { const age = Math.max(1, S.t - S.born); return S.inBandT / age; }
+  function fitness(S) { const age = Math.max(1, S.t - S.born); return (S.inBandT / age) * (0.5 + 0.5 * (S.iq || 0)); }   /* staying well, and understanding its world */
   function succeed(S, cause) {
-    S.lineage.push({ gen: S.gen, z: S.genome.z.slice(), born: S.born, died: S.t, age: Math.round(S.t - S.born), fit: +fitness(S).toFixed(3), cause, buds: S.buds.length });
+    S.lineage.push({ gen: S.gen, z: S.genome.z.slice(), born: S.born, died: S.t, age: Math.round(S.t - S.born), fit: +fitness(S).toFixed(3), iq: +(S.iq || 0).toFixed(3), level: S.level || 1, brain: S.brain || 0, cause, buds: S.buds.length });
     if (S.lineage.length > 60) S.lineage.splice(0, S.lineage.length - 60);
     push(S, { type: 'death', gen: S.gen, cause });
     let next;
     if (S.buds.length) { next = S.buds.shift().genome; } else next = mutate(S, S.genome);   /* no bud: a last spore */
+    teach(S, next);
     S.gen++; birth(S, next, S.t, cause);
   }
 
   /* one integration step of dt seconds */
   function step(S, dt) {
+    if (S.iq === undefined) think(S);     /* a home that woke from older code learns its own mind */
+    S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
     S.t += dt; const b = S.body, g = S.genome;
     /* senses fade; the model's prediction trails them */
     S.sense *= Math.exp(-dt / 1.5); S.recall *= Math.exp(-dt / 3); S.pred += (S.sense - S.pred) * Math.min(1, dt / Math.pow(PHI, 3));
@@ -152,7 +192,7 @@
     const Tt = SET.T + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0);
     b.T += (Tt - b.T) * Math.min(1, dt / Math.pow(PHI, 3)); b.T = clamp(b.T, 0, 1);
     /* mass: logistic growth, best near the heat set point, worn down by overexcitement */
-    const r = (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - setPoint(S, 'T')) / 0.4), d = 0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]);
+    const r = (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - setPoint(S, 'T')) / 0.4), d = 0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]) + 0.00001 * (S.brain || 0);
     b.M = clamp(b.M + (r * b.M * (1 - b.M) - d * b.M) * dt, 0.02, 1);
     /* seven Wilson–Cowan populations */
     const n = needs(S, b); S.needs = n;
@@ -185,7 +225,7 @@
   }
   function summary(S) {
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
-      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R };
+      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0 };
   }
   const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness };
   root.AxiaCore = api;

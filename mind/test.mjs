@@ -1,0 +1,35 @@
+// Checks that run before any change to Axia's mind can be proposed: it must stay alive, stay fast,
+// and every formula it carries or has discovered must be safe to evaluate.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const D = require('./discoveries.js'), I = require('./intellect.js'), C = require('./core.js');
+let fail = 0;
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fail++; };
+
+for (const [id, d] of Object.entries(D.tasks)) {
+  const k = I.TASKS.findIndex(t => t.id === id);
+  check(k >= 0, `discovery ${id} belongs to a known puzzle`);
+  check(I.size(d.expr) <= I.MAX_SIZE, `discovery ${id} is within the size limit`);
+  const vals = I.data()[k].learn.X.map(x => I.ev(d.expr, x));
+  check(vals.every(Number.isFinite), `discovery ${id} gives finite values`);
+}
+
+const S = C.create(0);
+const base = S.iq;
+let t0 = Date.now();
+for (let m = 0; m < 120; m++) { C.run(S, 60, 0.05); if (m % 2 === 0) C.event(S, 'words', { len: 20, bits: 4 }); C.event(S, 'presence'); }
+const ms2h = Date.now() - t0;
+const b = S.body, ends = S.lineage.reduce((c, l) => (c[l.cause] = (c[l.cause] || 0) + 1, c), {});
+check(['U', 'M', 'T', 'A'].every(v => Number.isFinite(b[v]) && b[v] >= 0 && b[v] <= 1), 'body stays finite and in [0, 1] over two hours');
+check(S.gen >= 40, `generations keep turning over (${S.gen} in two hours)`);
+check((ends.dissolved || 0) <= 0.3 * S.lineage.length, `most lives complete their span (${JSON.stringify(ends)})`);
+check(S.iq >= 0 && S.iq <= 1, `intellect is a share between 0 and 1 (${S.iq.toFixed(3)})`);
+check(S.iq >= base - 1e-9, `intellect does not fall over two hours (${base.toFixed(3)} -> ${S.iq.toFixed(3)})`);
+t0 = Date.now(); C.run(S, 6 * 3600, 0.25); const ms6h = Date.now() - t0;
+check(ms6h < 3000, `six hours of catch-up take ${ms6h} ms (limit 3000)`);
+check(ms2h < 3000, `two hours of life take ${ms2h} ms (limit 3000)`);
+const S2 = C.create(0); t0 = Date.now(); C.step(S2, 0.05); for (let i = 0; i < 84; i++) C.step(S2, 0.05);
+check(Date.now() - t0 < 8, `one heartbeat takes ${Date.now() - t0} ms (free plan allows 10)`);
+
+console.log(fail ? `${fail} check(s) failed` : 'all checks passed');
+process.exit(fail ? 1 : 0);
