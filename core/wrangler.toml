@@ -1,0 +1,12 @@
+# Axia's always-on core: one Durable Object, woken every φ³ ≈ 4.2 s.
+name = "axia-core"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "HOME"
+class_name = "AxiaHome"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AxiaHome"]

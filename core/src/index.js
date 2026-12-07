@@ -1,0 +1,54 @@
+/* Axia's home on Cloudflare. The mind core keeps living here between visits; the app is only a window.
+   Private: every request must carry the owner's key (secret AXIA_KEY). */
+import '../../mind/core.js';
+const C = globalThis.AxiaCore;
+const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
+const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
+const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'http://localhost', 'http://127.0.0.1'];
+
+function cors(origin) {
+  const ok = ORIGINS.some(o => origin && origin.startsWith(o));
+  return { 'Access-Control-Allow-Origin': ok ? origin : ORIGINS[0], 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Axia-Key', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' };
+}
+const json = (b, status, origin) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(origin) } });
+function sameKey(a, b) { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+
+export class AxiaHome {
+  constructor(state, env) { this.state = state; this.env = env; this.S = null; }
+  async load() {
+    if (this.S) return this.S;
+    this.S = (await this.state.storage.get('S')) || null;
+    if (!this.S) { this.S = C.create(Date.now()); this.S.wall = Date.now(); await this.save(); }
+    if (!(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + BEAT_MS);
+    return this.S;
+  }
+  catchUp() {
+    const now = Date.now(), gap = Math.max(0, (now - (this.S.wall || now)) / 1000);
+    if (gap > 0) { C.run(this.S, Math.min(gap, MAX_CATCHUP), gap > 60 ? 0.25 : 0.05); this.S.wall = now; }
+  }
+  async save() { await this.state.storage.put('S', this.S); }
+  async alarm() { await this.load(); this.catchUp(); await this.save(); await this.state.storage.setAlarm(Date.now() + BEAT_MS); }
+  async fetch(req) {
+    await this.load(); this.catchUp();
+    const url = new URL(req.url), origin = req.headers.get('Origin') || '';
+    if (req.method === 'POST' && url.pathname.endsWith('/event')) {
+      let e = {}; try { e = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
+      if (!['words', 'keys', 'touch', 'presence'].includes(e.type)) return json({ error: 'unknown event' }, 400, origin);
+      C.event(this.S, e.type, { len: +e.len || 0, bits: +e.bits || 0, recall: !!e.recall }); await this.save();
+      return json({ ok: true, S: this.S }, 200, origin);
+    }
+    if (req.method === 'GET' && url.pathname.endsWith('/state')) { await this.save(); return json({ S: this.S, beat: BEAT_MS }, 200, origin); }
+    return json({ error: 'not found' }, 404, origin);
+  }
+}
+
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '';
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(origin) });
+    if (!env.AXIA_KEY || !sameKey(req.headers.get('X-Axia-Key') || '', env.AXIA_KEY)) return json({ error: 'this Axia is private' }, 401, origin);
+    const home = env.HOME.get(env.HOME.idFromName('axia'));
+    return home.fetch(req);
+  }
+};

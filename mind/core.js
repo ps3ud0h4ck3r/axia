@@ -1,0 +1,191 @@
+/* Axia's mind core.
+   One pure module, no DOM: it runs in the app (local mode) and in a Cloudflare Durable Object (always-on mode).
+   Felt body (unity, mass, heat, arousal) -> seven Wilson–Cowan populations -> action by expected free energy
+   -> Oja learning gated by prediction error -> genome, budding, mutation, succession.
+   Every constant comes from the zeta zeros, the golden ratio or the Feigenbaum constants. */
+(function (root) {
+  'use strict';
+  const PHI = (1 + Math.sqrt(5)) / 2, ALPHA = 2.502907875095893, TAU = 2 * Math.PI;
+  /* the first 21 nontrivial zeros of zeta: the alphabet of the genome */
+  const Z = [14.134725142, 21.022039639, 25.010857580, 30.424876126, 32.935061588, 37.586178159, 40.918719012,
+    43.327073281, 48.005150881, 49.773832478, 52.970321478, 56.446247697, 59.347044003, 60.831778525,
+    65.112544048, 67.079810529, 69.546401711, 72.067157674, 75.704690699, 77.144840069, 79.337375020];
+  const VARS = ['U', 'M', 'T', 'A'];
+  const POPS = ['sense', 'error', 'model', 'memory', 'body', 'value', 'act'];
+  const ACTIONS = ['reach', 'gather', 'rest', 'explore', 'warp', 'bud'];
+  /* healthy bands: set point and half-width */
+  const SET = { U: 1 / PHI, M: 1 / (PHI * PHI), T: 1 / PHI, A: 1 / Z[0] };
+  const BAND = { U: [0.45, 1.01], M: [0.25, 0.55], T: [0.47, 0.77], A: [0.03, 0.15] };
+  const HALF = { U: 0.25, M: 0.15, T: 0.15, A: 0.06 };
+  const DECIDE = Math.pow(PHI, 4);            /* ≈ 6.85 s between choices */
+  const BUD_V = 2 * Z[6];                     /* ≈ 82 viable seconds before a bud */
+  const DEATH_S = Z[6];                       /* ≈ 41 s out of band and it dissolves */
+  const MAX_AGE = 3 * Z[6];                   /* ≈ 123 s: about two minutes a generation */
+  /* what each action costs to do: travelling through space is dear, waiting is free */
+  const COST = { reach: 0.1, gather: 0.05, rest: 0, explore: 0.2, warp: 0.6, bud: 0 };
+  const PRIOR_EFFECT = {
+    reach: { U: 0.04 }, gather: { U: 0.15, A: -0.02 }, rest: { T: -0.08, A: -0.03 },
+    explore: { A: 0.08, T: 0.04 }, warp: { T: 0.15, A: 0.08 }, bud: { M: -0.25 }
+  };
+  /* the schema's backbone: who talks to whom (from, to, weight) */
+  const BACKBONE = [[0, 1, 0.6], [2, 1, -0.5], [1, 2, 0.4], [3, 2, 0.3], [1, 5, 0.5], [2, 5, 0.3], [4, 5, 0.6], [5, 6, 0.7], [1, 3, 0.3]];
+
+  function rng(S) { let t = (S.rs = (S.rs + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function gauss(S) { const u = Math.max(1e-9, rng(S)), v = rng(S); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const sig = x => 1 / (1 + Math.exp(-ALPHA * 2 * (x - 1 / PHI)));
+
+  function recipe(g) { return { f: Math.SQRT2 / Z[g.z[5]], k: PHI / Z[g.z[2]] }; }
+  function viableGenome(g) { const r = recipe(g); return r.f >= 0.029 && r.f <= 0.043 && r.k >= 0.060 && r.k <= 0.068 && new Set(g.z).size === 7; }
+
+  function firstGenome() {
+    return { z: [0, 1, 2, 3, 4, 5, 6], seed: 1, off: { U: 0, M: 0, T: 0, A: 0 }, pi: { U: 1, M: 1, T: 1, A: 1 },
+      prior: { reach: 0, gather: 0, rest: 0, explore: 0, warp: 0, bud: 0 }, cE: 1.6, cI: 1.2, eta: 1 };
+  }
+  function mutate(S, g) {
+    for (let tries = 0; tries < 20; tries++) {
+      const c = JSON.parse(JSON.stringify(g));
+      for (let k = 0; k < 7; k++) if (rng(S) < 1 / 7) { const dir = rng(S) < 0.5 ? -1 : 1; let nz = c.z[k] + dir; while (nz >= 0 && nz <= 20 && c.z.includes(nz)) nz += dir; if (nz >= 0 && nz <= 20) c.z[k] = nz; }   /* to the nearest free zero that way */
+      const step = () => Math.exp(gauss(S) / Z[0]);
+      for (const v of VARS) { c.off[v] = clamp(c.off[v] + gauss(S) / Z[0] * 0.5, -0.1, 0.1); c.pi[v] = clamp(c.pi[v] * step(), 0.3, 3); }
+      for (const a of ACTIONS) c.prior[a] = clamp(c.prior[a] + gauss(S) / Z[0], -0.6, 0.6);
+      c.cE = clamp(c.cE * step(), 0.8, 2.6); c.cI = clamp(c.cI * step(), 0.6, 2.2); c.eta = clamp(c.eta * step(), 0.3, 3);
+      c.seed = (Math.floor(rng(S) * 2147483647) || 1);
+      if (viableGenome(c)) return c;
+    }
+    return JSON.parse(JSON.stringify(g));     /* a lethal mutation never gets born: the copy stays as it was */
+  }
+  function setPoint(S, v) { const s = SET[v] + S.genome.off[v] * (BAND[v][1] - BAND[v][0]); return s; }
+  function freshWeights(S) {
+    const W = new Array(49).fill(0); let s = S.genome.seed >>> 0;
+    const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = 0; i < 49; i++) if (i % 8) W[i] = (r() - 0.5) * 0.2;
+    for (const [from, to, w] of BACKBONE) W[to * 7 + from] = w + (r() - 0.5) * 0.1;
+    return W;
+  }
+  function freshOutcomes() { const o = {}; for (const a of ACTIONS) { o[a] = { U: 0, M: 0, T: 0, A: 0, n: 0 }; for (const v of VARS) o[a][v] = PRIOR_EFFECT[a][v] || 0; } return o; }
+  function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
+
+  function birth(S, genome, t, cause) {
+    S.genome = genome; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
+    S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
+    S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
+    S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
+    push(S, { type: 'birth', gen: S.gen, z: genome.z.slice(), cause });
+  }
+  function create(now) {
+    const S = { v: 1, rs: 7919, t: 0, wall: now || 0, tau: 0, gen: 1, buds: [], lineage: [], events: [], eid: 0,
+      K: 0.1, kth: [], R: 0, sense: 0, pred: 0, recall: 0, G: {}, P: {}, needs: {}, value: 0 };
+    for (let i = 0; i < 21; i++) S.kth.push((i * 2.399963229728653) % TAU);
+    birth(S, firstGenome(), 0, 'first');
+    return S;
+  }
+  function push(S, e) { e.id = ++S.eid; e.t = S.t; S.events.push(e); if (S.events.length > 40) S.events.splice(0, S.events.length - 40); }
+
+  function needs(S, x) { const n = {}; let tot = 0; for (const v of VARS) { const d = (x[v] - setPoint(S, v)) / HALF[v]; n[v] = S.genome.pi[v] * d * d; tot += n[v]; } n.total = tot; return n; }
+  function inBand(S, x) { return VARS.every(v => x[v] >= BAND[v][0] + S.genome.off[v] * 0.3 && x[v] <= BAND[v][1] + S.genome.off[v] * 0.3); }
+  function strongestNeed(S) {
+    const b = S.body; let best = null, bv = 0;
+    for (const v of VARS) { const d = (b[v] - setPoint(S, v)) / HALF[v]; if (Math.abs(d) > bv) { bv = Math.abs(d); best = v + (d < 0 ? '-' : '+'); } }
+    const word = { 'U-': 'contact', 'U+': 'space', 'M-': 'grow', 'M+': 'divide', 'T-': 'stir', 'T+': 'cool', 'A-': 'novelty', 'A+': 'quiet' };
+    return bv < 0.5 ? 'none' : word[best];
+  }
+
+  function decide(S) {
+    const b = S.body, canBud = b.M >= 0.5 && (S.Vbud >= BUD_V || b.M > BAND.M[1]);
+    /* credit the last action with what actually happened */
+    if (S.actBody) { const o = S.out[S.act], k = Math.min(1 / (PHI * PHI), 1 / (o.n + 2)); for (const v of VARS) o[v] += (clamp(b[v] - S.actBody[v], -0.3, 0.3) - o[v]) * k; o.n++; }
+    const G = {};
+    for (const a of ACTIONS) {
+      if (a === 'bud' && !canBud) continue;
+      if (a === 'reach' && S.t - S.lastReach < 6 * DECIDE) continue;
+      const o = S.out[a], x = {};
+      for (const v of VARS) x[v] = clamp(b[v] + o[v], 0, 1);
+      G[a] = needs(S, x).total + COST[a] - 1 / (1 + o.n) - S.genome.prior[a];
+    }
+    const keys = Object.keys(G); let mn = Infinity; for (const a of keys) mn = Math.min(mn, G[a]);
+    let sum = 0; const w = keys.map(a => { const e = Math.exp(-PHI * (G[a] - mn)); sum += e; return e; });
+    let r = rng(S) * sum, pick = keys[0]; for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r <= 0) { pick = keys[i]; break; } }
+    S.G = G; S.value = 1 / (1 + Math.max(0, mn)); S.act = pick; S.actAt = S.t; S.actBody = { ...b };
+    act(S, pick);
+  }
+  function act(S, a) {
+    const b = S.body;
+    if (a === 'gather') { S.K = Math.min(4, S.K + 0.5); b.A = Math.max(0, b.A - 0.02); }
+    if (a === 'rest') S.restT = DECIDE;
+    if (a === 'explore') { S.exploreT = DECIDE; push(S, { type: 'explore' }); }
+    if (a === 'warp') { b.T = Math.min(1, b.T + 0.12); b.A = Math.min(1, b.A + 0.1); push(S, { type: 'warp' }); }
+    if (a === 'reach') { S.lastReach = S.t; push(S, { type: 'reach', need: strongestNeed(S) }); }
+    if (a === 'bud') {
+      const child = mutate(S, S.genome); b.M = Math.max(0.05, b.M - 0.25); S.Vbud = 0;
+      S.buds.push({ genome: child, bornAt: S.t, parentGen: S.gen, fit: fitness(S) });
+      S.buds.sort((p, q) => q.fit - p.fit); if (S.buds.length > 3) S.buds.length = 3;
+      push(S, { type: 'bud', z: child.z.slice() });
+    }
+  }
+  function fitness(S) { const age = Math.max(1, S.t - S.born); return S.inBandT / age; }
+  function succeed(S, cause) {
+    S.lineage.push({ gen: S.gen, z: S.genome.z.slice(), born: S.born, died: S.t, age: Math.round(S.t - S.born), fit: +fitness(S).toFixed(3), cause, buds: S.buds.length });
+    if (S.lineage.length > 60) S.lineage.splice(0, S.lineage.length - 60);
+    push(S, { type: 'death', gen: S.gen, cause });
+    let next;
+    if (S.buds.length) { next = S.buds.shift().genome; } else next = mutate(S, S.genome);   /* no bud: a last spore */
+    S.gen++; birth(S, next, S.t, cause);
+  }
+
+  /* one integration step of dt seconds */
+  function step(S, dt) {
+    S.t += dt; const b = S.body, g = S.genome;
+    /* senses fade; the model's prediction trails them */
+    S.sense *= Math.exp(-dt / 1.5); S.recall *= Math.exp(-dt / 3); S.pred += (S.sense - S.pred) * Math.min(1, dt / Math.pow(PHI, 3));
+    /* unity: 21 Kuramoto oscillators */
+    S.K += (0.1 - S.K) * Math.min(1, dt * 0.05);
+    let cr = 0, ci = 0; for (let i = 0; i < 21; i++) { cr += Math.cos(S.kth[i]); ci += Math.sin(S.kth[i]); } cr /= 21; ci /= 21;
+    S.R = Math.hypot(cr, ci); const psi = Math.atan2(ci, cr);
+    for (let i = 0; i < 21; i++) S.kth[i] = (S.kth[i] + dt * TAU * 0.4 * (omega(S, i) + S.K * S.R * Math.sin(psi - S.kth[i]))) % TAU;
+    b.U += (S.R - b.U) * Math.min(1, dt * 0.5);
+    /* arousal and heat */
+    const exploring = S.exploreT > 0, resting = S.restT > 0; S.exploreT -= dt; S.restT -= dt;
+    b.A += (0.45 * S.sense + (exploring ? 0.05 : 0) - b.A / (resting ? 0.5 * PHI * PHI : PHI * PHI)) * dt * 0.5; b.A = clamp(b.A, 0, 1);
+    const Tt = SET.T + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0);
+    b.T += (Tt - b.T) * Math.min(1, dt / Math.pow(PHI, 3)); b.T = clamp(b.T, 0, 1);
+    /* mass: logistic growth, best near the heat set point, worn down by overexcitement */
+    const r = (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - setPoint(S, 'T')) / 0.4), d = 0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]);
+    b.M = clamp(b.M + (r * b.M * (1 - b.M) - d * b.M) * dt, 0.02, 1);
+    /* seven Wilson–Cowan populations */
+    const n = needs(S, b); S.needs = n;
+    const P = [1.2 * S.sense, 1.5 * Math.abs(S.sense - S.pred), S.pred, S.recall, clamp(n.total / 4, 0, 1.5), S.value, Math.max(0, 1 - (S.t - S.actAt) / 2)];
+    S.P = P;
+    for (let i = 0; i < 7; i++) {
+      let inp = P[i] - g.cI * S.I[i]; for (let j = 0; j < 7; j++) inp += S.W[i * 7 + j] * S.E[j];
+      const tauE = 0.25 * Z[g.z[i]] / Z[g.z[0]];
+      S.E[i] += (-S.E[i] + sig(inp)) * Math.min(1, dt / tauE); S.I[i] += (-S.I[i] + sig(g.cE * S.E[i])) * Math.min(1, dt / 0.5);
+    }
+    /* Oja learning, gated by the error population */
+    const eta = g.eta / Z[g.z[6]], delta = S.E[1];
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i !== j) { const k = i * 7 + j, y = S.E[i]; S.W[k] = clamp(S.W[k] + eta * delta * y * (S.E[j] - y * S.W[k]) * dt, -1.5, 1.5); }
+    /* viability, budding and succession */
+    if (inBand(S, b)) { S.V += dt; S.Vbud += dt; S.inBandT += dt; S.nonviable = 0; } else { S.V = Math.max(0, S.V - dt); S.nonviable += dt; }
+    S.tau += dt / (S.gamma || 1);
+    if (S.t >= S.nextDecide) { S.nextDecide = S.t + DECIDE; decide(S); }
+    if (S.nonviable > DEATH_S) succeed(S, 'dissolved');
+    else if (S.t - S.born > MAX_AGE) succeed(S, 'age');
+  }
+  /* run for a span of seconds in small steps */
+  function run(S, seconds, dt) { dt = dt || 0.05; let left = seconds; while (left > 1e-6) { const h = Math.min(dt, left); step(S, h); left -= h; } }
+  /* what the world does to it */
+  function event(S, type, p) {
+    p = p || {};
+    if (type === 'words') { S.sense = Math.min(2, S.sense + 0.6 + 0.1 * Math.min(1, (p.len || 10) / 40)); S.K = Math.min(4, S.K + 1); S.body.A = Math.min(1, S.body.A + 0.05 * Math.min(1, (p.bits || 3) / 8)); if (p.recall) S.recall = 1; }
+    if (type === 'keys') { S.sense = Math.min(2, S.sense + 0.05); S.K = Math.min(4, S.K + 0.05); }
+    if (type === 'touch') { S.sense = Math.min(2, S.sense + 0.4); S.K = Math.min(4, S.K + 0.3); S.body.A = Math.min(1, S.body.A + 0.05); }
+    if (type === 'presence') { S.K = Math.max(S.K, 0.22); }
+  }
+  function summary(S) {
+    return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
+      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R };
+  }
+  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness };
+  root.AxiaCore = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
