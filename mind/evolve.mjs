@@ -73,7 +73,7 @@ const report = [
   '',
   live ? `The living line is at **generation ${live.gen}**, its own intellect score **${(live.iq || 0).toFixed(3)}** (on cases it learns from).` : 'The living line could not be read this week; the search started from the discovery library alone.',
   '',
-  `This week's search bred formulas for each of the ${I.TASKS.length} puzzles of Axia's universe, starting from the formulas the line already carries.`,
+  `This week's search bred formulas for each of the ${ks.length} open puzzles of Axia's universe, starting from the formulas the line already carries.`,
   `Level **${level}** of ${I.LEVELS}. Understanding of unseen cases: **${mean(before).toFixed(3)} → ${mean(after).toFixed(3)}**.`,
   ...(levelUp ? ['', `**Level ${level + 1} opens with this merge:** the line has mastered all but one puzzle of level ${level}. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
   '',
