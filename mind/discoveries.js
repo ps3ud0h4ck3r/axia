@@ -1,7 +1,7 @@
 /* Formulas Axia's line has discovered, promoted here by the daily evolution run and live only after Lokansh merges it.
    New Axias can inherit these as culture; selection still decides whether they keep them. */
 (function (root) {
-  const D = {"week":null,"level":1,"tasks":{},"history":[]};
+  const D = {"week":"2026-12-07","level":2,"tasks":{"golden":{"expr":["frac",["+",["x",0],["c","iphi"]]],"show":"frac((x + 1/φ))","learn":1,"check":1,"found":"2026-12-07"},"logistic":{"expr":["frac",["cos",["+",["+",["x",2],["x",1]],["x",0]]]],"show":"frac(cos(((z + y) + x)))","learn":0.9934,"check":0.9934,"found":"2026-12-07"},"henon":{"expr":["+",["-",["cos",["x",0]],["sq",["x",0]]],["*",["k",0.3171],["x",1]]],"show":"((cos(x) - sq(x)) + (0.317 · y))","learn":0.9969,"check":0.9969,"found":"2026-12-07"},"wave":{"expr":["-",["*",["k",1.8819],["x",0]],["x",1]],"show":"((1.882 · x) - y)","learn":1,"check":1,"found":"2026-12-07"},"drive":{"expr":["-",["*",["k",2.1376],["tanh",["x",0]]],["x",1]],"show":"((2.138 · tanh(x)) - y)","learn":0.996,"check":0.9962,"found":"2026-12-07"},"beat":{"expr":["-",["x",2],["*",["-",["x",1],["x",0]],["sq",["k",1.6412]]]],"show":"(z - ((y - x) · sq(1.641)))","learn":0.9974,"check":0.9976,"found":"2026-12-07"}},"history":[{"week":"2026-12-07","level":1,"before":0.3655,"after":0.8549,"gen":239}]};
   root.AxiaDiscoveries = D;
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
