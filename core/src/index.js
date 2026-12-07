@@ -29,7 +29,7 @@ export class AxiaHome {
     if (gap > 0) { C.run(this.S, Math.min(gap, MAX_CATCHUP), gap > 60 ? 0.25 : 0.05); this.S.wall = now; }
   }
   async save() { await this.state.storage.put('S', this.S); }
-  async alarm() { await this.load(); this.catchUp(); await this.save(); await this.state.storage.setAlarm(Date.now() + BEAT_MS); }
+  async alarm() { await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1; await this.save(); await this.state.storage.setAlarm(Date.now() + BEAT_MS); }
   async fetch(req) {
     await this.load(); this.catchUp();
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
