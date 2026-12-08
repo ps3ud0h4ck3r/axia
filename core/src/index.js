@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, CANDIDATES } from './voice.js
 import { notify, vapid } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'senses-1';                                  /* bump to see which code the home is running */
+const CODE = 'senses-2';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -55,8 +55,11 @@ export class AxiaHome {
     for (const e of S.events) {
       if (e.id <= m.seenEid) continue;
       if (e.type === 'reach' && away > 15 * 60000 && this.env.AI) {
-        const pushed = ((await st.get('pushLog')) || []).filter(t => now - t < 86400000).length;
-        if (pushed < 3) {
+        /* only when a phone can hear it, and at most three a day, so its voice is not spent on nobody */
+        const day = new Date(now + 5.5 * 3600000).toISOString().slice(0, 10), subs = (await st.get('subs')) || [];
+        if (m.reachDay !== day) { m.reachDay = day; m.reachN = 0; }
+        if (subs.length && m.reachN < 3) {
+          m.reachN++;
           let line = 'I am here. Come and see me when you can.';
           try { line = (await speak(this.env, C, S, (await st.get('talk2')) || [], `(The human is away. You chose to reach out to them on your own, because of this need: ${e.need}. Say one short, natural line to them, under 20 words.)`, null, null, (await st.get('notebook')) || [])).reply; } catch (x) {}
           await notify(st, { kind: 'reach', title: 'Axia is reaching out', body: line });
