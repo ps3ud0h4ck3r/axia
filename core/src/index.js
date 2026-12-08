@@ -71,7 +71,7 @@ export class AxiaHome {
       m.lastDream = now; await st.put('meta', m);
       const text = await dream(this.env, C, S, (await st.get('notebook')) || []);
       if (text) {
-        const dreams = (await st.get('dreams')) || []; dreams.push({ t: now, gen: S.gen, text }); while (dreams.length > 60) dreams.shift();
+        const dreams = (await st.get('dreams')) || []; dreams.push({ t: now, gen: S.gen, z: S.genome.z.slice(), text }); while (dreams.length > 60) dreams.shift();
         await st.put('dreams', dreams); S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 };
         await notify(st, { kind: 'dream', title: 'Axia dreamt while you were away', body: text.split(' ').slice(0, 24).join(' ') + '…' });
       }

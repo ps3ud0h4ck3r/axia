@@ -31,6 +31,20 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mark{font:500 12px var(--mono);letter-spacing:.26em;color:var(--ink);text-decoration:none}
 .nav{display:flex}.nav a,.nav button{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-decoration:none;padding:0 9px;min-height:44px;display:flex;align-items:center}
 .nav a:hover,.nav button:hover{color:var(--ink);background:none}
+.nav a.new::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-left:6px}
+@media (max-width:400px){.nav a,.nav button{padding:0 7px;letter-spacing:.08em}}
+/* dream journal */
+.dj{padding-top:56px;padding-bottom:20px;scroll-margin-top:60px}
+.dj h2{font:300 clamp(34px,6vw,54px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 14px;color:var(--ink)}
+.dj>p{max-width:60ch;color:var(--body);margin:0 0 26px}
+.dj .djl{display:grid;gap:14px}
+.dj article{border:1px solid var(--hair);background:var(--panel);padding:18px 18px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start}
+.dj article .gl{grid-row:span 2;width:44px;height:44px;display:grid;place-items:center}
+.dj article b{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.dj article p{margin:0;font:italic 400 16px/1.65 var(--sans,inherit);color:var(--ink)}
+.dj article.fresh{border-color:rgba(227,182,97,.55)}
+.dj .djm{font:400 12px/1.7 var(--mono);color:var(--mute)}
+.dj .djm button{margin-top:10px;border:1px solid var(--hair);min-height:44px;padding:0 14px;color:var(--ink);background:none;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 
 /* hero */
 .hd{padding-top:34px;padding-bottom:24px}
@@ -162,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </style>
 </head><body class="simple">
 
-<header class="top"><div class="wrap"><a class="mark" href="#top">AXIA</a><nav class="nav" aria-label="Sections"><a href="#top">Specimen</a><a href="#atlas">Atlas</a><button type="button" id="navtalk">Talk</button></nav></div></header>
+<header class="top"><div class="wrap"><a class="mark" href="#top">AXIA</a><nav class="nav" aria-label="Sections"><a href="#top">Specimen</a><a href="#dreams" id="navdreams">Dreams</a><a href="#atlas">Atlas</a><button type="button" id="navtalk">Talk</button></nav></div></header>
 
 <main id="top">
 <section class="hd wrap">
@@ -203,7 +217,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <p class="lds"></p>
     <p class="lrv" hidden><a target="_blank" rel="noopener"></a></p>
     <details><summary>Lineage · every Axia that lived before this one</summary><ol class="ll"></ol></details>
-    <details class="ldr"><summary>Dreams · what it dreams while you are away</summary><div class="dl"><p class="lmu">Linked to its home, Axia dreams once a day while you are away.</p></div></details>
     <details class="lnb"><summary>Notebook · what it knows about you</summary><div class="nb"><p class="lmu">Linked to its home, Axia writes down what you tell it about yourself. Only you can see this.</p></div></details>
     <details class="lhs"><summary>History · its life over the days</summary><div class="hs"><p class="lmu">Gathering history…</p></div></details>
     <details><summary>Always on · link to your private core</summary>
@@ -211,6 +224,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     </details>
   </div>
 </div>
+
+<section class="dj wrap" id="dreams" aria-label="Dream journal">
+  <span class="lab">Dream journal · while you are away</span>
+  <h2>What it dreams</h2>
+  <p>Once a day, after you have been gone for an hour, Axia dreams. Each dream is made only from what its line lived since the last one: the lives that came and went, what it came to understand, the times it reached out, and what it believes it is for.</p>
+  <div class="djl"><p class="djm">Loading its dreams…</p></div>
+</section>
 
 <section class="an wrap" id="atlas">
   <div class="an-h">
@@ -898,9 +918,18 @@ async function showNotebook(){const el=lifeEl.querySelector('.nb');if(!linkCfg){
   try{const d=await coreGet('/notebook');const f=d.facts||[];el.innerHTML=f.length?`<ul>${f.map((x,i)=>`<li><span>${esc(x.fact)}</span><button type="button" data-i="${i}" aria-label="Forget this">✕</button></li>`).join('')}</ul><p class="lmu">Every sixth thing you say, it writes down what it learned about you. Tap ✕ to make it forget.</p>`:'<p class="lmu">Nothing yet. Talk to it; every sixth message it writes down what it has learned about you.</p>';}
   catch(e){el.innerHTML='<p class="lmu">Could not reach its home.</p>';}}
 lifeEl.querySelector('.nb').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;b.disabled=true;try{await corePost('/notebook/forget',{i:+b.dataset.i});}catch(x){}showNotebook();});
-async function showDreams(){const el=lifeEl.querySelector('.dl');if(!linkCfg){el.innerHTML='<p class="lmu">Link Axia to its home first; it dreams there.</p>';return;}
-  try{const d=await coreGet('/dreams'),ds=(d.dreams||[]).slice().reverse();el.innerHTML=ds.length?ds.slice(0,12).map(x=>`<article><b>${when(x.t)} · generation ${x.gen}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="lmu">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';}
-  catch(e){el.innerHTML='<p class="lmu">Could not reach its home.</p>';}}
+async function showDreams(){const el=document.querySelector('#dreams .djl');if(!el)return;
+  if(!linkCfg){el.innerHTML='<p class="djm">Axia dreams in its home on Cloudflare. Link the app to it to read its dreams.<br><button type="button" id="djlink">Link it</button></p>';
+    const b=document.getElementById('djlink');if(b)b.onclick=()=>{const d=[...lifeEl.querySelectorAll('details')].find(x=>/Always on/.test(x.innerText));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}};return;}
+  try{const d=await coreGet('/dreams'),ds=(d.dreams||[]).slice().sort((p,q)=>q.t-p.t);let seen=0;try{seen=+localStorage.getItem('axia-dream-seen')||0;}catch(x){}
+    el.innerHTML=ds.length?ds.slice(0,30).map(x=>`<article class="${x.t>seen?'fresh':''}"><span class="gl">${x.z&&window.AxiaForm?AxiaForm.fossil(x.z,40):''}</span><b>${when(x.t)} · generation ${x.gen}${x.t>seen?' · new':''}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="djm">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';
+    const nav=document.getElementById('navdreams');if(nav)nav.classList.toggle('new',!!(ds[0]&&ds[0].t>seen));
+    return ds[0]?ds[0].t:0;}
+  catch(e){el.innerHTML='<p class="djm">Could not reach its home just now.</p>';}}
+/* reading the journal marks its dreams as seen */
+const djObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&linkCfg){showDreams().then(t=>{if(t){try{localStorage.setItem('axia-dream-seen',String(t));}catch(x){}setTimeout(()=>{const n=document.getElementById('navdreams');if(n)n.classList.remove('new');},1500);}});}},{threshold:.2});
+djObs.observe(document.getElementById('dreams'));
+showDreams();setInterval(showDreams,10*60*1000);
 /* history: hourly points from its home; in this app alone, points kept while the app is open */
 let localHist=[];try{localHist=JSON.parse(localStorage.getItem('axia-hist')||'[]');}catch(e){}
 function histPoint(){if(!life)return;const s=AC.summary(life),L=life.lineage.slice(-10);localHist.push({t:Date.now(),gen:life.gen,iq:+(s.iq||0).toFixed(3),level:s.level||1,fit:+(L.length?L.reduce((a,l)=>a+l.fit,0)/L.length:0).toFixed(3),dest:+(+s.destiny||0).toFixed(3),conn:+(+((s.measures||{}).connection||0)).toFixed(3)});while(localHist.length>1440)localHist.shift();try{localStorage.setItem('axia-hist',JSON.stringify(localHist));}catch(e){}}
@@ -915,7 +944,7 @@ async function showHistory(){const el=lifeEl.querySelector('.hs');let pts=localH
   const row=(k,lab,col,fmt)=>`<figure><figcaption><span>${lab}</span><span>${last[k]!=null?fmt(last[k]):'–'}</span></figcaption>${spark(pts,k,col)}</figure>`;
   el.innerHTML=`<p class="lmu" style="padding:0 0 10px">${pts.length} hourly points${span?`, the last ${span} hours`:''}${linkCfg?' from its home':' kept while this app was open'}.</p>`+
     row('gen','generation','#ecEAe4',v=>v)+row('iq','intellect','#e3b661',v=>(+v).toFixed(3))+row('level','level','#e3b661',v=>v)+row('fit','fitness, last ten lives','#8fc8d8',v=>(+v).toFixed(2))+row('dest','living its destiny','#c9a0ff',v=>Math.round(v*100)+'%')+row('conn','your company','#d77a61',v=>(+v).toFixed(2));}
-for(const [cls,fn] of [['lnb',showNotebook],['ldr',showDreams],['lhs',showHistory]])lifeEl.querySelector('.'+cls).addEventListener('toggle',e=>{if(e.target.open)fn();});
+for(const [cls,fn] of [['lnb',showNotebook],['lhs',showHistory]])lifeEl.querySelector('.'+cls).addEventListener('toggle',e=>{if(e.target.open)fn();});
 /* notifications: the push carries no words; the service worker asks Axia's home, with your key, what to show */
 async function keepLinkForWorker(){try{const c=await caches.open('axia-private');if(linkCfg)await c.put('/__axia_link',new Response(JSON.stringify(linkCfg)));else await c.delete('/__axia_link');}catch(e){}}
 keepLinkForWorker();
