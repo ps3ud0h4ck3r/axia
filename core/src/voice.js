@@ -2,6 +2,11 @@
    The body, needs, choices and lineage come from Axia's own equations; a language model only finds the words. */
 
 export const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/openai/gpt-oss-120b'];   /* chosen by probe.mjs: clearest and fastest */
+/* for the lines it starts by itself: small and about six times cheaper per token than the 70B voice; if none of these
+   answers (a model retired, say), the 70B voice writes the line instead */
+export const CHEAP = ['@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.1-8b-instruct-fp8-fast', '@cf/meta/llama-3.2-3b-instruct', MODELS[0]];
+/* Cloudflare's free daily allowance is shared by every model: once it is spent, trying another model only wastes time */
+export const spent = e => /4006|daily free allocation|neurons/i.test(String(e && (e.message || e)));
 export const CANDIDATES = ['@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/qwen/qwen3.8-27b', '@cf/openai/gpt-oss-120b'];
 const KEEP = 24;            /* lines of talk the line of Axias remembers */
 
@@ -122,7 +127,7 @@ export async function speak(env, C, S, talk, msg, view, only, notebook, extra) {
     (talk.some(t => t.gen !== S.gen) ? '\nSome of the earlier conversation was with your ancestors; you remember it as your own inherited memory.' : '');
   const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: msg }];
   let last = null;
-  for (const model of only ? [only] : MODELS) {
+  for (const model of Array.isArray(only) ? only : only ? [only] : MODELS) {
     try {
       const opts = { messages, max_tokens: model.includes('gpt-oss') || model.includes('qwen') ? 700 : 220, temperature: 0.7 };
       if (model.includes('gpt-oss')) opts.reasoning_effort = 'low';
@@ -130,7 +135,7 @@ export async function speak(env, C, S, talk, msg, view, only, notebook, extra) {
       const reply = clean(textOf(out));
       if (!reply) throw new Error('empty reply from ' + model);
       return { reply, r: moodOf(S), model };
-    } catch (e) { last = e; }
+    } catch (e) { last = e; if (spent(e)) break; }
   }
   throw last || new Error('no model answered');
 }
