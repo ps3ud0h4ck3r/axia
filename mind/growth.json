@@ -190,5 +190,50 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-08",
+  "gen": 800,
+  "iq": 0.8565,
+  "level": {
+   "from": 3,
+   "to": 3
+  },
+  "unseen": {
+   "before": 0.781,
+   "after": 0.8462
+  },
+  "puzzles": 14,
+  "searched": 209949,
+  "improved": [
+   {
+    "id": "blend",
+    "name": "blended worlds",
+    "before": 0,
+    "after": 0.9128,
+    "show": "((cos((-1.449 + x)) + (y / 1.201)) - sin(z))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": []
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 2,
+   "score": 0.669,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
