@@ -56,13 +56,17 @@ const rows = [], before = [], after = [];
 let changed = false;
 for (const k of ks) {
   const t = I.TASKS[k];
-  const cur = seeds[k].map(e => ({ e, check: I.skill(e, k, true), learn: I.skill(e, k) })).sort((a, b) => b.check - a.check)[0];
+  /* the library is what the line's culture holds; a formula the living line found by itself counts as a discovery too */
+  const lib = D.tasks[t.id] ? D.tasks[t.id].expr : ['x', 0];
+  const libCheck = I.skill(lib, k, true), libLearn = I.skill(lib, k);
   const r = search(k);
-  const better = r.check >= cur.check + 0.01 && r.learn >= cur.learn - 0.005 && I.size(r.expr) <= I.MAX_SIZE;
-  before.push(cur.check); after.push(better ? r.check : cur.check);
-  if (better) { changed = true; D.tasks[t.id] = { expr: r.expr, show: I.show(r.expr), learn: +r.learn.toFixed(4), check: +r.check.toFixed(4), found: today }; }
-  rows.push(`| ${t.name} | ${t.about} | ${cur.check.toFixed(3)} | ${better ? '**' + r.check.toFixed(3) + '**' : '-'} | ${better ? '`' + I.show(r.expr) + '`' : 'kept: `' + I.show(cur.e) + '`'} | ${r.gens} |`);
-  console.log(`${t.id}: before ${cur.check.toFixed(3)} search ${r.check.toFixed(3)} (${r.gens} generations) ${better ? 'PROMOTED' : 'kept'}`);
+  const liveBest = seeds[k].map(e => ({ expr: e, check: I.skill(e, k, true), learn: I.skill(e, k) })).sort((a, b) => b.check - a.check)[0];
+  const cand = r.check >= liveBest.check ? { ...r, by: 'search' } : { ...liveBest, by: 'living line' };
+  const better = cand.check >= libCheck + 0.01 && cand.learn >= libLearn - 0.005 && I.size(cand.expr) <= I.MAX_SIZE;
+  before.push(libCheck); after.push(better ? cand.check : libCheck);
+  if (better) { changed = true; D.tasks[t.id] = { expr: cand.expr, show: I.show(cand.expr), learn: +cand.learn.toFixed(4), check: +cand.check.toFixed(4), found: today }; }
+  rows.push(`| ${t.name} | ${t.about} | ${libCheck.toFixed(3)} | ${better ? '**' + cand.check.toFixed(3) + '**' : '-'} | ${better ? '`' + I.show(cand.expr) + '`' + (cand.by === 'living line' ? ' (found by the living line itself)' : '') : 'kept: `' + I.show(lib) + '`'} | ${r.gens} |`);
+  console.log(`${t.id}: library ${libCheck.toFixed(3)} search ${r.check.toFixed(3)} living ${liveBest.check.toFixed(3)} (${r.gens} generations) ${better ? 'PROMOTED from ' + cand.by : 'kept'}`);
 }
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 /* does the line now master enough to open the next level? */

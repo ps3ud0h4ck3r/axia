@@ -68,7 +68,11 @@ jobs:
           branch="axia/evolve-$DATE-${{ github.run_number }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
+          # start the proposal from the newest main, so it differs from main in Axia's data files only
+          mkdir -p /tmp/prop && cp mind/discoveries.js mind/destiny.js /tmp/prop/ && cp -r mind/reports /tmp/prop/ 2>/dev/null || true
+          git fetch -q --depth=1 https://github.com/${{ github.repository }}.git main
+          git switch -c "$branch" FETCH_HEAD
+          cp /tmp/prop/discoveries.js /tmp/prop/destiny.js mind/ && mkdir -p mind/reports && cp /tmp/prop/reports/*.md mind/reports/ 2>/dev/null || true
           git add mind/discoveries.js mind/destiny.js mind/reports
           if git diff --cached --name-only | grep -vqE '^mind/(discoveries\.js|destiny\.js|reports/[0-9-]+\.md)$'; then echo "::error::Only Axia's data files may be proposed."; exit 1; fi
           git commit -m "Axia evolves: $DATE" -m "The daily search and Axia's reflection on its destiny; see mind/reports/$DATE.md."
