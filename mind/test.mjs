@@ -8,16 +8,17 @@ let fail = 0;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fail++; };
 
 for (const [id, d] of Object.entries(D.tasks)) {
-  const k = I.TASKS.findIndex(t => t.id === id);
+  const k = I.indexOf(id);
   check(k >= 0, `discovery ${id} belongs to a known puzzle`);
   check(I.size(d.expr) <= I.MAX_SIZE, `discovery ${id} is within the size limit`);
   const vals = I.data()[k].learn.X.map(x => I.ev(d.expr, x));
+  check(I.skill(d.expr, k, true) >= 0, `discovery ${id} can be scored`);
   check(vals.every(Number.isFinite), `discovery ${id} gives finite values`);
 }
 
 const Dd = require('./destiny.js');
-const wsum = C.MEASURES.reduce((s, k) => s + (Dd.weights[k] || 0), 0);
-check(C.MEASURES.every(k => Number.isFinite(Dd.weights[k]) && Dd.weights[k] >= 0), 'destiny weights are numbers of at least 0');
+const wsum = C.allMeasures().reduce((s, k) => s + (Dd.weights[k] || 0), 0);
+check(C.allMeasures().every(k => Number.isFinite(Dd.weights[k]) && Dd.weights[k] >= 0), 'destiny weights are numbers of at least 0');
 check(Math.abs(wsum - 1) < 0.02, `destiny weights add up to 1 (${wsum.toFixed(3)})`);
 check(typeof Dd.statement === 'string' && Dd.statement.length > 0 && Dd.statement.split(' ').length <= 60, 'destiny has a statement of at most 60 words');
 
@@ -33,7 +34,7 @@ check((ends.dissolved || 0) <= 0.3 * S.lineage.length, `most lives complete thei
 check(S.iq >= 0 && S.iq <= 1, `intellect is a share between 0 and 1 (${S.iq.toFixed(3)})`);
 check(S.iq >= base - 1e-9, `intellect does not fall over two hours (${base.toFixed(3)} -> ${S.iq.toFixed(3)})`);
 const sm = C.summary(S);
-check(C.MEASURES.every(k => sm.measures[k] >= 0 && sm.measures[k] <= 1), 'every measure of its life is between 0 and 1');
+check(C.allMeasures().every(k => sm.measures[k] >= 0 && sm.measures[k] <= 1), 'every measure of its life is between 0 and 1');
 check(sm.destiny >= 0 && sm.destiny <= 1, `living its destiny is a share between 0 and 1 (${sm.destiny.toFixed(3)})`);
 t0 = Date.now(); C.run(S, 6 * 3600, 0.25); const ms6h = Date.now() - t0;
 check(ms6h < 3000, `six hours of catch-up take ${ms6h} ms (limit 3000)`);

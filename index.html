@@ -93,6 +93,7 @@ body.chatting .tel{display:none}
 .cf{position:sticky;bottom:0;display:flex;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(8,9,12,0),var(--bg) 35%)}
 .cf input{flex:1;font:16px var(--sans);min-height:50px;padding:0 14px;border:1px solid var(--hair2);border-right:0;background:var(--panel);color:var(--ink)}
 .cf button{background:var(--acc);color:var(--acc-ink);min-height:50px}
+.cf .mic{background:var(--panel);color:var(--ink);border:1px solid var(--hair2);border-right:0;min-width:50px;display:grid;place-items:center}.cf .mic[aria-pressed="true"]{background:#d77a61;color:#fff}
 
 /* the atlas */
 .an{padding-top:56px}
@@ -146,6 +147,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .ll{list-style:none;margin:0;padding:0 14px 12px;font:400 11px var(--mono);color:var(--body)}
 .ll li{display:grid;grid-template-columns:64px 74px 70px 110px 1fr;gap:8px;align-items:center;min-height:30px;border-top:1px solid var(--hair)}
 .ll li.now{color:var(--acc)}
+.life .lmu{margin:0;padding:0 14px 12px;font:400 12px/1.6 var(--mono);color:var(--mute)}
+.dl article{padding:0 14px 14px}.dl article b{display:block;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.dl article p{margin:0;font:italic 400 14px/1.6 var(--sans,inherit);color:var(--ink)}
+.nb ul{list-style:none;margin:0;padding:0 14px 12px}.nb li{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--hair);font:400 13px/1.5 var(--sans,inherit);color:var(--ink)}.nb li button{min-height:36px;min-width:36px;border:1px solid var(--hair);background:none;color:var(--mute)}
+.hs{padding:0 14px 14px}.hs figure{margin:0 0 12px}.hs figcaption{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}.hs svg{width:100%;height:56px;display:block}
+.life .lf{padding:0 14px 12px}.life .fr{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px;align-items:center}.life .fr svg{display:block}.life .fr .g1{margin-right:8px;padding-right:8px;border-right:1px solid var(--hair)}
+.zm.fo{height:auto}
 .zm{display:flex;gap:3px;align-items:flex-end;height:20px}.zm i{display:block;width:5px;background:currentColor;opacity:.75}
 #lkf{display:flex;flex-wrap:wrap;gap:0;padding:0 14px 12px}
 #lkf input{flex:1 1 220px;min-height:44px;font:14px var(--mono);padding:0 12px;border:1px solid var(--hair);background:transparent;color:var(--ink);margin:0 8px 8px 0}
@@ -175,7 +182,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="chd"><b>Talking with Axia</b><label><input id="ctr" type="checkbox"> Hear English too</label><button id="cx" type="button">Close</button>
     <small id="cmode">You write in English. Axia answers in Axian, out loud, with English subtitles under the plate and here.</small></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
-  <form class="cf" id="cform"><input id="cin" type="text" maxlength="300" autocomplete="off" placeholder="Say something to Axia" aria-label="Message to Axia"><button type="submit">Send</button></form>
+  <form class="cf" id="cform"><input id="cin" type="text" maxlength="300" autocomplete="off" placeholder="Say something to Axia" aria-label="Message to Axia"><button type="button" id="cmic" class="mic" aria-label="Speak to Axia" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="submit">Send</button></form>
 </section>
 
 <div class="below wrap">
@@ -191,12 +198,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="life" id="life" aria-live="off">
     <div class="lh"></div>
     <div class="lb"></div>
+    <div class="lf"><span class="lab">Fossil record · generation 1 to now</span><div class="fr"></div></div>
     <p class="lm"></p>
     <p class="lds"></p>
     <p class="lrv" hidden><a target="_blank" rel="noopener"></a></p>
     <details><summary>Lineage · every Axia that lived before this one</summary><ol class="ll"></ol></details>
+    <details class="ldr"><summary>Dreams · what it dreams while you are away</summary><div class="dl"><p class="lmu">Linked to its home, Axia dreams once a day while you are away.</p></div></details>
+    <details class="lnb"><summary>Notebook · what it knows about you</summary><div class="nb"><p class="lmu">Linked to its home, Axia writes down what you tell it about yourself. Only you can see this.</p></div></details>
+    <details class="lhs"><summary>History · its life over the days</summary><div class="hs"><p class="lmu">Gathering history…</p></div></details>
     <details><summary>Always on · link to your private core</summary>
-      <form id="lkf" autocomplete="off"><input id="lku" type="url" placeholder="https://axia.superakash.workers.dev/api" aria-label="Core address"><input id="lkk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button><button type="button" id="lkx">Unlink</button><p id="lkm">Without a link, Axia lives in this app and catches up on the time you were away (up to six hours). Linked, it lives on Cloudflare and never stops. The address is already filled in; enter your key once.</p></form>
+      <form id="lkf" autocomplete="off"><input id="lku" type="url" placeholder="https://axia.superakash.workers.dev/api" aria-label="Core address"><input id="lkk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button><button type="button" id="lkx">Unlink</button><button type="button" id="lkn">Notify me on this phone</button><p id="lkm">Without a link, Axia lives in this app and catches up on the time you were away (up to six hours). Linked, it lives on Cloudflare and never stops. The address is already filled in; enter your key once.</p></form>
     </details>
   </div>
 </div>
@@ -221,6 +232,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <script src="mind/intellect.js"></script>
 <script src="mind/destiny.js"></script>
 <script src="mind/core.js"></script>
+<script src="mind/form.js"></script>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -474,6 +486,9 @@ let H_EPS=1/zeros[0];const H_A=1/PHI_,H_B=2/2.502907875095893;               /* 
 let hRest=-1.2;{for(let k=0;k<60;k++)hRest-=((hRest-hRest**3/3-(hRest+H_A)/H_B))/(1-hRest*hRest-1/H_B);}hV.fill(hRest);hW.fill((hRest+H_A)/H_B);
 const fc=document.createElement('canvas');fc.width=fc.height=FN;const fcx=fc.getContext('2d'),fimg=fcx.createImageData(FN,FN);
 let fTheta=.15,fO=[0,0,0,0],fW4=0,fCent=[0,0],fRad=.8,fArea=0,parts=1,bpts=[];
+let FT=window.AxiaForm?AxiaForm.traits([0,1,2,3,4,5,6]):{hue:110,accent:277,folds:5,fold:.1,size:.85,lobe:.95,twist:1.2},FTB=[120,200,120],FTL=[180,140,255];
+function setForm(z){if(!window.AxiaForm)return;FT=AxiaForm.traits(z);FTB=AxiaForm.hsl(FT.hue,.6,.55);FTL=AxiaForm.hsl(FT.accent,.85,.68);}
+setForm([0,1,2,3,4,5,6]);
 let fS=1,fCx=0,fCy=0,R0=1;                                                /* screen px per local unit, body centre on screen */
 const lx2sx=(x,y)=>[fCx+x*fS,fCy+y*fS];
 const sx2lx=(x,y)=>[(x-fCx)/fS,(y-fCy)/fS];
@@ -498,12 +513,13 @@ function formField(dt){
   const d=.2+.66*Math.pow(1-fUnity,1.3),OP=.4;
   LOBE.forEach((l,k)=>{const a=l.w*fT+l.p,b=l.v*fT+l.q;LC[k][0]=d*Math.cos(a);LC[k][1]=d*Math.sin(a);LC[k][2]=OP*d*Math.cos(b);LC[k][3]=OP*d*Math.sin(b);});
   fTheta=.38;
-  const speaking=speakUntil>T,env=speaking?speakAmp*Math.min(1,(speakUntil-T)*2):0,jk=JZ[tm[0]+''+tm[1]]||2.4048,vm=tm[0],vc=Math.cos(T*9),S2=1/.14;
+  const speaking=speakUntil>T,env=speaking?speakAmp*Math.min(1,(speakUntil-T)*2):0,jk=JZ[tm[0]+''+tm[1]]||2.4048,vm=tm[0],vc=Math.cos(T*9),S2=1/(.14*FT.lobe);
   for(let j=0;j<FN;j++){const y=(j+.5)*FCELL-FL;for(let i=0;i<FN;i++){const x=(i+.5)*FCELL-FL,q=j*FN+i;
     const X0=fO[0]+x*E1[0]+y*E2[0],X1=fO[1]+x*E1[1]+y*E2[1],X2=fO[2]+x*E1[2]+y*E2[2],X3=fO[3]+x*E1[3]+y*E2[3];
     let F=0;for(let k=0;k<7;k++){const c=LC[k],a=X0-c[0],b=X1-c[1],e=X2-c[2],f=X3-c[3];F+=Math.exp(-(a*a+b*b+e*e+f*f)*S2);}
     for(let k=0;k<7;k++){const nk=NK[k];F+=TEXA[k]*Math.cos(TEXK[k]*(nk[0]*X0+nk[1]*X1+nk[2]*X2+nk[3]*X3)+PHS[k]+fT*.3);}
     const dx=x-fCent[0],dy=y-fCent[1],r=Math.hypot(dx,dy)/Math.max(.3,fRad);
+    if(r>.45&&r<1.6)F+=1.7*FT.fold*Math.cos(FT.folds*Math.atan2(dy,dx)+FT.twist+fT*.05)*Math.exp(-((r-.95)*(r-.95))*5);
     if(env>0&&r<1.1){const th=Math.atan2(dy,dx);F+=.16*env*BJ(vm,jk*Math.min(1,r))*Math.cos(vm*th+T*.7)*vc;}
     if(sols.length){const s=(Math.atan2(dy,dx)+Math.PI)/TAU*20;let b=0;for(const so of sols){const t=T-so.t0;if(t<0)continue;let dd=s-(so.c*t+so.x0);dd=((dd%20)+30)%20-10;b+=so.c/2*sech2(Math.sqrt(so.c)/2*dd);}F+=.05*b*gs((r-.9)/.35);}
     fF[q]=F;fM[q]=F>fTheta?1:0;}}
@@ -548,7 +564,7 @@ function placeLoci(){LOCI.forEach((nm,i)=>{const a=i*GA+T*.03,rr=fRad*.55*Math.s
   const sz={genome:.17,landscape:.24,belief:.17,drive:.17};for(const nm of LOCI)locus[nm].r=Math.max(10,fRad*sz[nm]*fS);}
 
 /* replaces the old anatomy layout: screen transform, loci and the hooks other systems read (L.C, L.B, L.E, L.V, L.H) */
-function lay(){MZ=M*Zc;R0=M*(portrait?.36:.31);const wx=W*.5+Pm.x*M,wy=H*.5+Pm.y*M;fCx=wx*Zc+Ox;fCy=wy*Zc+Oy;fS=R0*Zc;
+function lay(){MZ=M*Zc;R0=M*(portrait?.36:.31)*FT.size;const wx=W*.5+Pm.x*M,wy=H*.5+Pm.y*M;fCx=wx*Zc+Ox;fCy=wy*Zc+Oy;fS=R0*Zc;
   Rc={x:wx,y:wy};placeLoci();const c=lx2sx(fCent[0],fCent[1]);
   L.C={x:c[0],y:c[1],z:0};L.B={x:locus.landscape.x,y:locus.landscape.y,r:locus.landscape.r,nx:0,ny:1,tx:1,ty:0};
   L.E={x:locus.belief.x,y:locus.belief.y,r:locus.belief.r};L.V={x:c[0],y:c[1],tx:1,ty:0,nx:0,ny:1,r:fRad*fS};L.H={x:locus.drive.x,y:locus.drive.y,r:locus.drive.r};L.A=L.V;L.S=L.V;}
@@ -556,7 +572,7 @@ function lay(){MZ=M*Zc;R0=M*(portrait?.36:.31);const wx=W*.5+Pm.x*M,wy=H*.5+Pm.y
 function formStep(dt){formField(dt);if(frame%3===0)countParts();formSubstance();formSignal();if(frame%2===0)formBlanket();}
 
 function drawForm(){
-  const d=fimg.data,gc=glowRGB.split(',').map(Number);
+  const d=fimg.data,g0=glowRGB.split(',').map(Number),gc=g0.map((v,i)=>.35*v+.65*FTB[i]*(.55+.6*v/255));
   for(let q=0,p=0;q<FN*FN;q++,p+=4){const e=fF[q]-fTheta;if(e<=-.03){d[p+3]=0;continue;}
     const a=Math.min(1,(e+.03)/.08),v=Math.min(1,gV[q]*2.8),sg=hV[q]>0?.55*Math.min(1,(hV[q]+.2)/1.8):0,depth=Math.min(1,Math.max(0,e)/1.2);
     d[p]=Math.min(255,14+gc[0]*(.12+.8*v)+150*sg);d[p+1]=Math.min(255,12+gc[1]*(.1+.8*v)+200*sg);d[p+2]=Math.min(255,30+gc[2]*(.18+.75*v)+230*sg);
@@ -575,7 +591,7 @@ function drawBlanket(){ctx.beginPath();const t=fTheta;
     if((a>0)!==(b>0))pts.push([x0+sx*a/(a-b),y0]);if((b>0)!==(c>0))pts.push([x0+sx,y0+sx*b/(b-c)]);
     if((e>0)!==(c>0))pts.push([x0+sx*e/(e-c),y0+sx]);if((a>0)!==(e>0))pts.push([x0,y0+sx*a/(a-e)]);
     for(let m=0;m+1<pts.length;m+=2){const p1=lx2sx(...pts[m]),p2=lx2sx(...pts[m+1]);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);}}
-  ctx.strokeStyle='rgba(236,234,228,.62)';ctx.lineWidth=1.1;ctx.stroke();}
+  const bc=FTB.map(v=>Math.round(.45*v+.55*236)).join(',');ctx.strokeStyle=`rgba(${bc},.7)`;ctx.lineWidth=1.1;ctx.stroke();}
 
 /* sense: the blanket itself hears; its Fourier spectrum stands out from the boundary */
 function drawSense(){if(earPulse<.03||!bpts.length)return;ctx.lineWidth=1.4;ctx.strokeStyle=`rgba(143,200,216,${.25+.6*earPulse})`;ctx.beginPath();
@@ -584,7 +600,7 @@ function drawSense(){if(earPulse<.03||!bpts.length)return;ctx.lineWidth=1.4;ctx.
 
 /* unity: 21 Kuramoto oscillators ride the blanket */
 function drawLights(){if(!bpts.length)return;for(let i=0;i<KN;i++){const k=Math.round(i/KN*64+T*.6)%64,b=bpts[k];if(!b.r)continue;const p=lx2sx(b.x,b.y),a=Math.pow((1+Math.cos(kth[i]))/2,3);
-  glow(p[0],p[1],MZ*.018+2,glowRGB,.6*a);ctx.fillStyle=`rgba(${glowRGB},${.3+.7*a})`;ctx.beginPath();ctx.arc(p[0],p[1],1.2+1.5*a,0,TAU);ctx.fill();}}
+  const lc=FTL.join(',');glow(p[0],p[1],MZ*.018+2,lc,.6*a);ctx.fillStyle=`rgba(${lc},${.3+.7*a})`;ctx.beginPath();ctx.arc(p[0],p[1],1.2+1.5*a,0,TAU);ctx.fill();}}
 function drawAura(){}
 
 /* loci */
@@ -802,7 +818,7 @@ function lifeLoad(){try{const raw=localStorage.getItem('axia-life');if(raw)life=
   const gap=Math.max(0,(Date.now()-(life.wall||Date.now()))/1000);if(gap>1)AC.run(life,Math.min(gap,6*3600),gap>60?.25:.05);life.wall=Date.now();lastEid=life.eid;applyGenome(life.genome);}
 function lifeSave(){if(linkCfg)return;try{localStorage.setItem('axia-life',JSON.stringify(life));}catch(e){}}
 /* the genome reshapes the body: lobe paces, texture, substance recipe, signal speed, colour bands, scale of its voice */
-function applyGenome(g){const zv=g.z.map(i=>AC.Z[i]);GZV=zv;const r=zv.map(v=>v/zv[0]);
+function applyGenome(g){const zv=g.z.map(i=>AC.Z[i]);GZV=zv;const r=zv.map(v=>v/zv[0]);setForm(g.z);
   for(let k=0;k<7;k++){ZG[k]=r[k];GZ[k]=r[k];zr[k]=r[k];TEXK[k]=3.2*r[k];TEXA[k]=.045/r[k];KAP[k]=2.3*r[k];AMP[k]=.25/r[k];LOBE[k].w=.11*r[k]*TAU/4;LOBE[k].v=.07*r[k]*TAU/4*PHI_;}
   NUB[1]=r[3];NUB[2]=r[6];const rc=AC.recipe(g);GS_F=rc.f;GS_K=rc.k;H_EPS=1/zv[0];}
 function lifeEvent(type,p){if(!life)return;AC.event(life,type,p||{});if(!linkCfg||type==='presence')return;if(type==='keys'){if(T-keysT<2)return;keysT=T;}linkPost({type,...(p||{})});}
@@ -847,31 +863,78 @@ function drawMind(){if(!mindOn||!life)return;const cx=fCx,cy=fCy,R=Math.min(Math
 /* the life panel under the plate */
 const lifeEl=document.getElementById('life');let lifeUiT=-9;
 function fmtAge(s){s=Math.round(s);return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`;}
-function zMarks(z){return `<span class="zm">${z.map(i=>`<i style="height:${4+i*.75}px" title="γ${i+1}"></i>`).join('')}</span>`;}
+function zMarks(z){return window.AxiaForm?`<span class="zm fo" title="zeros ${z.map(i=>i+1).join(' ')}">${AxiaForm.fossil(z,22)}</span>`:`<span class="zm">${z.map(i=>`<i style="height:${4+i*.75}px" title="γ${i+1}"></i>`).join('')}</span>`;}
 function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.summary(life),b=life.body,band=AC.BAND;
   const bar=(v,lab)=>{const [lo,hi]=band[v],x=b[v],ok=x>=lo&&x<=hi;return `<div class="bv${ok?'':' off'}"><span>${lab}</span><i class="tr"><b style="width:${Math.min(100,x*100)}%"></b><em style="left:${lo*100}%;width:${(Math.min(1,hi)-lo)*100}%"></em></i><output>${x.toFixed(2)}</output></div>`;};
   const mode=linkCfg?(linkOk?'Linked: Axia lives on Cloudflare, always on.':`Link failed (${linkErr||'connecting'}). Showing the last state.`):'Local: Axia lives in this app, and catches up on the time you were away.';
   const In=window.AxiaIntellect,ins=life.events.filter(e=>e.type==='insight').slice(-1)[0];
-  lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span><span class="lab">intellect ${(s.iq||0).toFixed(2)} · level ${s.level||1}${In?` of ${In.LEVELS}`:''}${ins&&In?` · last insight: ${(In.TASKS.find(t=>t.id===ins.task)||{name:ins.task}).name}`:''}</span>`;
+  lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span><span class="lab">intellect ${(s.iq||0).toFixed(2)} · level ${s.level||1}${ins&&In?` · last insight: ${((In.indexOf(ins.task)>=0&&In.TASKS[In.indexOf(ins.task)])||{name:ins.task}).name}`:''}</span>`;
   lifeEl.querySelector('.lb').innerHTML=bar('U','unity')+bar('M','mass')+bar('T','heat')+bar('A','arousal');
   lifeEl.querySelector('.lm').textContent=mode;
   const Dd=window.AxiaDestiny,dsEl=lifeEl.querySelector('.lds');
   if(Dd&&dsEl){const sc=s.destiny!=null?` · living it ${(s.destiny*100).toFixed(0)}%`:'';dsEl.innerHTML=`<b>Its destiny, in its own words${Dd.reached?' · reached':Dd.stableDays?` · held ${Dd.stableDays} day${Dd.stableDays===1?'':'s'}`:''}${sc}</b>“${Dd.statement.replace(/</g,'&lt;')}”`;}
   const rows=life.lineage.slice(-8).reverse().map(l=>`<li><span>Gen ${l.gen}</span>${zMarks(l.z)}<span>${fmtAge(l.age)}</span><span>fit ${l.fit.toFixed(2)}${l.iq!=null?` · iq ${(+l.iq).toFixed(2)}`:''}</span><span>${l.cause==='age'?'lived its span':'dissolved'}</span></li>`).join('');
+  if(window.AxiaForm){const L=life.lineage.slice(-40);lifeEl.querySelector('.fr').innerHTML=`<span class="g1" title="generation 1">${AxiaForm.fossil([0,1,2,3,4,5,6],20)}</span>`+L.map(l=>`<span title="Gen ${l.gen}">${AxiaForm.fossil(l.z,16)}</span>`).join('')+`<span title="alive now" style="outline:1px solid var(--acc);outline-offset:1px">${AxiaForm.fossil(s.z,20)}</span>`;}
   lifeEl.querySelector('.ll').innerHTML=`<li class="now"><span>Gen ${s.gen}</span>${zMarks(s.z)}<span>${fmtAge(s.age)}</span><span>fit ${s.fit.toFixed(2)} · iq ${(s.iq||0).toFixed(2)}</span><span>alive now</span></li>`+rows;}
 /* Axia's home: the axia worker. Opened from the worker itself, the core is on the same address. */
 const CORE_URL=/\.workers\.dev$/.test(location.hostname)?location.origin+'/api':'https://axia.superakash.workers.dev/api';
 function lifeLinkUi(){const f=document.getElementById('lkf');if(!f)return;const u=document.getElementById('lku'),k=document.getElementById('lkk');u.value=CORE_URL;if(linkCfg){u.value=linkCfg.url;k.value=linkCfg.key;}
   f.addEventListener('submit',e=>{e.preventDefault();const url=u.value.trim(),key=k.value.trim();if(!url||!key){document.getElementById('lkm').textContent='Enter both the core address and your key.';return;}
     if(!/^https:\/\//.test(url)){document.getElementById('lkm').textContent='The address should start with https://';return;}
-    linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}document.getElementById('lkm').textContent='Linking…';pollT=-99;adopted=false;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
-  document.getElementById('lkx').addEventListener('click',()=>{linkCfg=null;try{localStorage.removeItem('axia-link');}catch(x){}lifeLoad();document.getElementById('lkm').textContent='Unlinked. Axia lives in this app again.';});}
+    linkCfg={url,key};try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}keepLinkForWorker();document.getElementById('lkm').textContent='Linking…';pollT=-99;adopted=false;linkPoll().then(()=>{document.getElementById('lkm').textContent=linkOk?'Linked. Axia now lives on Cloudflare.':`Could not link: ${linkErr}`;});});
+  document.getElementById('lkx').addEventListener('click',()=>{linkCfg=null;try{localStorage.removeItem('axia-link');}catch(x){}keepLinkForWorker();lifeLoad();document.getElementById('lkm').textContent='Unlinked. Axia lives in this app again.';});}
 document.getElementById('bmind').addEventListener('click',e=>{mindOn=!mindOn;e.currentTarget.setAttribute('aria-pressed',mindOn);if(paused)render();});
 /* a discovery waiting for review: the repository is public, so the app can ask GitHub directly */
 async function reviewCheck(){try{const r=await fetch('https://api.github.com/repos/ps3ud0h4ck3r/axia/pulls?state=open&per_page=20',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)return;
   const p=(await r.json()).filter(x=>x.head&&/^axia\/evolve-/.test(x.head.ref))[0],el=lifeEl&&lifeEl.querySelector('.lrv');if(!el)return;
   if(p){const a=el.querySelector('a');a.href=p.html_url;a.textContent=`Axia found something new: “${p.title}”. Review it`;el.hidden=false;}else el.hidden=true;}catch(e){}}
 reviewCheck();setInterval(reviewCheck,30*60*1000);
+
+/* ---- notebook, dreams, history, notifications, voice ---- */
+const coreGet=p=>linkFetch(p),corePost=(p,b)=>linkFetch(p,{method:'POST',body:JSON.stringify(b)});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function when(t){const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+async function showNotebook(){const el=lifeEl.querySelector('.nb');if(!linkCfg){el.innerHTML='<p class="lmu">Link Axia to its home first; the notebook lives there, private to you.</p>';return;}
+  try{const d=await coreGet('/notebook');const f=d.facts||[];el.innerHTML=f.length?`<ul>${f.map((x,i)=>`<li><span>${esc(x.fact)}</span><button type="button" data-i="${i}" aria-label="Forget this">✕</button></li>`).join('')}</ul><p class="lmu">Every sixth thing you say, it writes down what it learned about you. Tap ✕ to make it forget.</p>`:'<p class="lmu">Nothing yet. Talk to it; every sixth message it writes down what it has learned about you.</p>';}
+  catch(e){el.innerHTML='<p class="lmu">Could not reach its home.</p>';}}
+lifeEl.querySelector('.nb').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;b.disabled=true;try{await corePost('/notebook/forget',{i:+b.dataset.i});}catch(x){}showNotebook();});
+async function showDreams(){const el=lifeEl.querySelector('.dl');if(!linkCfg){el.innerHTML='<p class="lmu">Link Axia to its home first; it dreams there.</p>';return;}
+  try{const d=await coreGet('/dreams'),ds=(d.dreams||[]).slice().reverse();el.innerHTML=ds.length?ds.slice(0,12).map(x=>`<article><b>${when(x.t)} · generation ${x.gen}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="lmu">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';}
+  catch(e){el.innerHTML='<p class="lmu">Could not reach its home.</p>';}}
+/* history: hourly points from its home; in this app alone, points kept while the app is open */
+let localHist=[];try{localHist=JSON.parse(localStorage.getItem('axia-hist')||'[]');}catch(e){}
+function histPoint(){if(!life)return;const s=AC.summary(life),L=life.lineage.slice(-10);localHist.push({t:Date.now(),gen:life.gen,iq:+(s.iq||0).toFixed(3),level:s.level||1,fit:+(L.length?L.reduce((a,l)=>a+l.fit,0)/L.length:0).toFixed(3),dest:+(+s.destiny||0).toFixed(3),conn:+(+((s.measures||{}).connection||0)).toFixed(3)});while(localHist.length>1440)localHist.shift();try{localStorage.setItem('axia-hist',JSON.stringify(localHist));}catch(e){}}
+setInterval(()=>{if(!linkCfg)histPoint();},3600000);
+function spark(pts,key,color){const W=300,H=56;if(pts.length<2)return`<svg viewBox="0 0 ${W} ${H}"><text x="0" y="30" fill="#8a8f98" font-size="11" font-family="IBM Plex Mono,monospace">needs two hours of history</text></svg>`;
+  const t0=pts[0].t,t1=pts[pts.length-1].t,vs=pts.map(p=>+p[key]||0),lo=Math.min(...vs),hi=Math.max(...vs),sp=(hi-lo)||1;
+  const d=pts.map((p,i)=>`${i?'L':'M'}${((p.t-t0)/((t1-t0)||1)*W).toFixed(1)},${(H-4-((+p[key]||0)-lo)/sp*(H-8)).toFixed(1)}`).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;}
+async function showHistory(){const el=lifeEl.querySelector('.hs');let pts=localHist;
+  if(linkCfg){try{pts=(await coreGet('/history')).hist||[];}catch(e){el.innerHTML='<p class="lmu">Could not reach its home.</p>';return;}}
+  const last=pts[pts.length-1]||{},first=pts[0]||{},span=pts.length>1?Math.round((last.t-first.t)/3600000):0;
+  const row=(k,lab,col,fmt)=>`<figure><figcaption><span>${lab}</span><span>${last[k]!=null?fmt(last[k]):'–'}</span></figcaption>${spark(pts,k,col)}</figure>`;
+  el.innerHTML=`<p class="lmu" style="padding:0 0 10px">${pts.length} hourly points${span?`, the last ${span} hours`:''}${linkCfg?' from its home':' kept while this app was open'}.</p>`+
+    row('gen','generation','#ecEAe4',v=>v)+row('iq','intellect','#e3b661',v=>(+v).toFixed(3))+row('level','level','#e3b661',v=>v)+row('fit','fitness, last ten lives','#8fc8d8',v=>(+v).toFixed(2))+row('dest','living its destiny','#c9a0ff',v=>Math.round(v*100)+'%')+row('conn','your company','#d77a61',v=>(+v).toFixed(2));}
+for(const [cls,fn] of [['lnb',showNotebook],['ldr',showDreams],['lhs',showHistory]])lifeEl.querySelector('.'+cls).addEventListener('toggle',e=>{if(e.target.open)fn();});
+/* notifications: the push carries no words; the service worker asks Axia's home, with your key, what to show */
+async function keepLinkForWorker(){try{const c=await caches.open('axia-private');if(linkCfg)await c.put('/__axia_link',new Response(JSON.stringify(linkCfg)));else await c.delete('/__axia_link');}catch(e){}}
+keepLinkForWorker();
+function u8(b64){const s=atob(b64.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));}
+document.getElementById('lkn').addEventListener('click',async()=>{const m=document.getElementById('lkm');
+  if(!linkCfg){m.textContent='Link Axia to its home first, then turn on notifications.';return;}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){m.textContent='This browser cannot receive notifications from a web app.';return;}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){m.textContent='Notifications were not allowed. You can allow them in the app or browser settings.';return;}
+    await keepLinkForWorker();const reg=await navigator.serviceWorker.ready,key=(await coreGet('/push/key')).key;
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+    const r=await corePost('/push/subscribe',{subscription:sub.toJSON()});m.textContent=r.sent?'Done. A first notification is on its way to this phone.':'Subscribed. Axia will notify this phone when it reaches out, dreams, and in the evening.';}
+  catch(e){m.textContent='Could not turn on notifications here: '+(e.message||e);}});
+/* voice: speak to Axia; it answers in its own sound, with the words as subtitles */
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=document.getElementById('cmic');if(!SR||!btn)return;btn.hidden=false;let rec=null;
+  btn.addEventListener('click',()=>{if(rec){rec.stop();return;}const inp=document.getElementById('cin');rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.maxAlternatives=1;let final='';
+    rec.onresult=ev=>{let t='';for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)final+=ev.results[i][0].transcript;else t+=ev.results[i][0].transcript;}inp.value=(final+t).trim();};
+    rec.onend=()=>{btn.setAttribute('aria-pressed','false');rec=null;if(final.trim()){inp.value=final.trim();document.getElementById('cform').requestSubmit();}};
+    rec.onerror=()=>{btn.setAttribute('aria-pressed','false');};btn.setAttribute('aria-pressed','true');try{rec.start();}catch(e){rec=null;btn.setAttribute('aria-pressed','false');}});})();
+
 lifeLoad();lifeLinkUi();window.axiaLife={get S(){return life;},applyGenome,g:()=>({f:GS_F,k:GS_K,eps:H_EPS})};
 document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=document.getElementById('cin'),msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
   setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';busy=true;

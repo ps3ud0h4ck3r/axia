@@ -8,7 +8,11 @@ const require = createRequire(import.meta.url);
 const here = new URL('.', import.meta.url).pathname;
 const D = require('./discoveries.js'), I = require('./intellect.js');
 
-const url = process.argv[2], key = process.env.AXIA_KEY, BUDGET = +(process.env.BUDGET_S || 80) * 1000;
+const url = process.argv[2], key = process.env.AXIA_KEY;
+I.upTo(D.level || 1);
+const LANG = D.lang || I.LANG0;
+/* about fifteen minutes in all, however many puzzles are open */
+const BUDGET = Math.min(+(process.env.BUDGET_S || 80), 900 / I.open(D.level || 1).length) * 1000;
 const today = new Date().toISOString().slice(0, 10);
 let s0 = (Date.now() ^ 0x9e3779b9) >>> 0;
 const rng = () => { s0 = (s0 + 0x6D2B79F5) >>> 0; let t = s0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -19,18 +23,18 @@ if (url && key) {
   try {
     const r = await fetch(url.replace(/\/$/, '') + '/api/state', { headers: { 'X-Axia-Key': key } });
     live = (await r.json()).S;
-    const minds = [live.genome.mind, ...(live.buds || []).map(b => b.genome.mind)].filter(m => Array.isArray(m) && m.length === I.TASKS.length);
+    const minds = [live.genome.mind, ...(live.buds || []).map(b => b.genome.mind)].filter(m => Array.isArray(m) && m.length <= 3000);
     const ok = (e, d = 0) => Array.isArray(e) && d < 30 && (['x', 'c', 'k'].includes(e[0]) ? (e[0] !== 'k' || Number.isFinite(e[1])) : I.OPS[e[0]] && e.length === I.OPS[e[0]] + 1 && e.slice(1).every(c => ok(c, d + 1)));
-    for (const m of minds) m.forEach((e, k) => { if (ok(e) && I.size(e) <= I.MAX_SIZE) seeds[k].push(e); });
+    for (const m of minds) m.forEach((e, k) => { if (k < seeds.length && ok(e) && I.size(e) <= I.MAX_SIZE) seeds[k].push(e); });
   } catch (e) { console.log('could not read the living line'); }
 }
 I.TASKS.forEach((t, k) => { if (D.tasks[t.id]) seeds[k].push(D.tasks[t.id].expr); });
 
 const fit = (e, k) => I.skill(e, k) - 0.0015 * I.size(e);
-function search(k) {
-  const P = 300, end = Date.now() + BUDGET, pop = [];
+function search(k, lang, budget) {
+  lang = lang || LANG; const P = 300, end = Date.now() + (budget || BUDGET), pop = [];
   for (const e of seeds[k]) pop.push(I.clone(e));
-  while (pop.length < P) pop.push(I.grow(rng, 2 + Math.floor(rng() * 4)));
+  while (pop.length < P) pop.push(I.grow(rng, 2 + Math.floor(rng() * 4), lang));
   let scored = pop.map(e => ({ e, f: fit(e, k) })), gens = 0;
   const pick = () => { let b = null; for (let i = 0; i < 4; i++) { const c = scored[Math.floor(rng() * scored.length)]; if (!b || c.f > b.f) b = c; } return b.e; };
   while (Date.now() < end) {
@@ -38,11 +42,11 @@ function search(k) {
     const next = scored.slice(0, 6).map(x => x.e);
     while (next.length < P) {
       let c = rng() < 0.6 ? I.crossover(pick(), pick(), rng) : I.clone(pick());
-      if (rng() < 0.45) c = I.mutateExpr(c, rng);
+      if (rng() < 0.45) c = I.mutateExpr(c, rng, lang);
       next.push(c);
     }
     scored = next.map(e => ({ e, f: fit(e, k) })); gens++;
-    if (gens % 50 === 0) for (let i = P - 30; i < P; i++) { const e = I.grow(rng, 4); scored[i] = { e, f: fit(e, k) }; }   /* fresh blood */
+    if (gens % 50 === 0) for (let i = P - 30; i < P; i++) { const e = I.grow(rng, 4, lang); scored[i] = { e, f: fit(e, k) }; }   /* fresh blood */
   }
   scored.sort((a, b) => b.f - a.f);
   /* among the best few, keep the one that understands unseen cases best */
@@ -69,8 +73,28 @@ for (const k of ks) {
   console.log(`${t.id}: library ${libCheck.toFixed(3)} search ${r.check.toFixed(3)} living ${liveBest.check.toFixed(3)} (${r.gens} generations) ${better ? 'PROMOTED from ' + cand.by : 'kept'}`);
 }
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+/* a growing language: on the puzzles it still cannot do, try one more step of memory, or one new word.
+   If one of them helps a lot, ask for it (one request a day); it is granted only if this pull request is merged. */
+let ask = null;
+{
+  const hard = ks.map(k => ({ k, c: D.tasks[I.TASKS[k].id] ? I.skill(D.tasks[I.TASKS[k].id].expr, k, true) : I.skill(['x', 0], k, true) })).filter(x => x.c < I.MASTER).sort((a, b) => b.c - a.c).slice(0, 2);   /* the nearest to mastery first */
+  const options = [];
+  if ((LANG.inputs || 3) < I.MAX_INPUTS) options.push({ what: 'memory', lang: { inputs: (LANG.inputs || 3) + 1, ops: (LANG.ops || []).slice() }, say: `one more step of memory (${(LANG.inputs || 3) + 1} past values)` });
+  for (const w of Object.keys(I.EXTRA)) if (!(LANG.ops || []).includes(w)) options.push({ what: w, lang: { inputs: LANG.inputs || 3, ops: (LANG.ops || []).concat([w]) }, say: `the word \`${w}\`` });
+  for (const h of hard) for (const o of options.slice(0, 4)) {
+    const r = search(h.k, o.lang, 20000), gain = r.check - h.c;
+    console.log(`try ${o.what} on ${I.TASKS[h.k].id}: ${h.c.toFixed(3)} -> ${r.check.toFixed(3)}`);
+    if (gain >= 0.05 && r.check >= 0.5 && (!ask || gain > ask.gain)) ask = { ...o, k: h.k, gain, r };
+  }
+  if (ask) {
+    const t = I.TASKS[ask.k]; changed = true; D.lang = ask.lang;
+    D.tasks[t.id] = { expr: ask.r.expr, show: I.show(ask.r.expr), learn: +ask.r.learn.toFixed(4), check: +ask.r.check.toFixed(4), found: today };
+    const i = ks.indexOf(ask.k); if (i >= 0) after[i] = Math.max(after[i], ask.r.check);
+  }
+}
 /* does the line now master enough to open the next level? */
 const best = I.TASKS.map((t, k) => D.tasks[t.id] ? D.tasks[t.id].expr : ['x', 0]);
+I.upTo(level + 1);
 let levelUp = false;
 if (I.ready(best, level)) { D.level = level + 1; levelUp = changed = true; }
 const report = [
@@ -79,8 +103,9 @@ const report = [
   live ? `The living line is at **generation ${live.gen}**, its own intellect score **${(live.iq || 0).toFixed(3)}** (on cases it learns from).` : 'The living line could not be read today; the search started from the discovery library alone.',
   '',
   `Today's search bred formulas for each of the ${ks.length} open puzzles of Axia's universe, starting from the formulas the line already carries.`,
-  `Level **${level}** of ${I.LEVELS}. Understanding of unseen cases: **${mean(before).toFixed(3)} → ${mean(after).toFixed(3)}**.`,
-  ...(levelUp ? ['', `**Level ${level + 1} opens with this merge:** the line has mastered all but one puzzle of level ${level}. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
+  `Level **${level}** (levels never end). Understanding of unseen cases: **${mean(before).toFixed(3)} → ${mean(after).toFixed(3)}**.`,
+  ...(ask ? ['', `**Axia asks for ${ask.say}.** With it, ${I.TASKS[ask.k].name} goes from ${(ask.r.check - ask.gain).toFixed(3)} to **${ask.r.check.toFixed(3)}** on unseen cases: \`${I.show(ask.r.expr)}\`. Merging grants it to the whole line.`] : []),
+  ...(levelUp ? ['', `**Level ${level + 1} opens with this merge:** the line has mastered at least ${Math.round(I.OPEN_SHARE * 100)}% of its open puzzles. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
   '',
   '| Puzzle | What it is | Before (unseen cases) | After | Formula | Generations searched |',
   '|---|---|---|---|---|---|',

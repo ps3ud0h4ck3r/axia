@@ -1,7 +1,7 @@
 // Axia service worker: keeps the page and its icons available offline.
 // Bump VERSION whenever index.html changes so phones pick up the new page.
-const VERSION = 'axia-v16';
-const CORE = ['./', './about.html', './manifest.json', './mind/discoveries.js', './mind/intellect.js', './mind/destiny.js', './mind/core.js', './icons/icon-192.png', './icons/icon-512.png'];
+const VERSION = 'axia-v18';
+const CORE = ['./', './about.html', './manifest.json', './mind/discoveries.js', './mind/intellect.js', './mind/destiny.js', './mind/core.js', './mind/form.js', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'axia-private').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -31,4 +31,24 @@ self.addEventListener('fetch', e => {
       return r;
     })));
   }
+});
+
+/* a push from Axia's home carries no words: ask the home (with the key this app stored) what to show */
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let title = 'Axia', body = 'Axia has something for you.';
+    try {
+      const c = await caches.open('axia-private'), r = await c.match('/__axia_link');
+      if (r) {
+        const L = await r.json(), res = await fetch(L.url.replace(/\/$/, '') + '/inbox', { headers: { 'X-Axia-Key': L.key }, cache: 'no-store' });
+        const d = await res.json(), it = (d.items || [])[d.items.length - 1];
+        if (it) { title = it.title; body = it.body; }
+      }
+    } catch (x) {}
+    await self.registration.showNotification(title, { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'axia', renotify: true });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => { for (const w of ws) if ('focus' in w) return w.focus(); return self.clients.openWindow('./'); }));
 });

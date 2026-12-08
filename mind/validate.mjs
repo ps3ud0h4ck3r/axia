@@ -3,7 +3,8 @@
 // Formulas may use only the sealed language; words may not carry control characters or workflow commands.
 import fs from 'node:fs';
 const here = new URL('.', import.meta.url).pathname;
-const OPS = { '+': 2, '-': 2, '*': 2, '/': 2, sin: 1, cos: 1, tanh: 1, sq: 1, frac: 1, abs: 1 };
+const OPS = { '+': 2, '-': 2, '*': 2, '/': 2, sin: 1, cos: 1, tanh: 1, sq: 1, frac: 1, abs: 1, min: 2, max: 2, exp: 1, log: 1, mod: 2, pow: 2 };
+const EXTRA = ['min', 'max', 'exp', 'log', 'mod', 'pow'];
 const CONST = ['one', 'two', 'phi', 'iphi', 'alpha', 'delta', 'pi'];
 const MEASURES = ['unity', 'balance', 'understanding', 'continuity', 'diversity', 'connection', 'novelty', 'simplicity'];
 let fail = 0; const bad = m => { console.log('REJECT ' + m); fail++; };
@@ -17,7 +18,7 @@ function body(file, name) {
 }
 function expr(e, depth = 0) {
   if (!Array.isArray(e) || depth > 30) return false;
-  if (e[0] === 'x') return e.length === 2 && [0, 1, 2].includes(e[1]);
+  if (e[0] === 'x') return e.length === 2 && [0, 1, 2, 3, 4, 5].includes(e[1]);
   if (e[0] === 'c') return e.length === 2 && CONST.includes(e[1]);
   if (e[0] === 'k') return e.length === 2 && typeof e[1] === 'number' && Number.isFinite(e[1]) && Math.abs(e[1]) < 1e6;
   const n = OPS[e[0]]; if (!n || e.length !== n + 1) return false;
@@ -30,10 +31,12 @@ const day = s => s === null || (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.t
 const D = body('discoveries.js', 'AxiaDiscoveries');
 if (D) {
   const keys = Object.keys(D).sort().join(',');
-  if (!['day,history,level,tasks', 'history,level,tasks,week', 'day,history,level,tasks,week'].includes(keys)) bad(`discoveries has unexpected fields: ${keys}`);
-  if (!Number.isInteger(D.level) || D.level < 1 || D.level > 20) bad('discoveries level out of range');
+  const allowed = ['day', 'history', 'lang', 'level', 'tasks', 'week'];
+  if (Object.keys(D).some(k => !allowed.includes(k)) || !['history', 'level', 'tasks'].every(k => k in D)) bad(`discoveries has unexpected fields: ${keys}`);
+  if (D.lang !== undefined && !(D.lang && Number.isInteger(D.lang.inputs) && D.lang.inputs >= 1 && D.lang.inputs <= 6 && Array.isArray(D.lang.ops) && D.lang.ops.every(o => EXTRA.includes(o)) && Object.keys(D.lang).sort().join() === 'inputs,ops')) bad('discoveries language is malformed');
+  if (!Number.isInteger(D.level) || D.level < 1 || D.level > 1000) bad('discoveries level out of range');
   for (const [id, t] of Object.entries(D.tasks || {})) {
-    if (!/^[a-z]{2,20}$/.test(id)) bad(`bad task id ${id}`);
+    if (!/^[a-z][a-z0-9]{1,19}$/.test(id)) bad(`bad task id ${id}`);
     if (!expr(t.expr) || size(t.expr) > 25) bad(`formula for ${id} is outside the sealed language`);
     if (!words(t.show, 400) || !day(t.found) || !Number.isFinite(t.learn) || !Number.isFinite(t.check)) bad(`fields of ${id} are malformed`);
   }
@@ -42,8 +45,12 @@ if (D) {
 const X = body('destiny.js', 'AxiaDestiny');
 if (X) {
   if (!words(X.statement, 400)) bad('destiny statement malformed');
-  const w = X.weights || {}; if (Object.keys(w).sort().join() !== [...MEASURES].sort().join()) bad('destiny weights have unexpected keys');
-  const s = MEASURES.reduce((a, k) => a + (Number.isFinite(w[k]) && w[k] >= 0 ? w[k] : NaN), 0); if (!(Math.abs(s - 1) < 0.02)) bad('destiny weights do not add up to 1');
+  const LATENT = ['answered', 'memory', 'growth', 'wonder', 'legacy', 'stillness'];
+  const senses = X.senses === undefined ? [] : X.senses;
+  if (!Array.isArray(senses) || !senses.every(k => LATENT.includes(k)) || new Set(senses).size !== senses.length) bad('destiny senses malformed');
+  const ALL = MEASURES.concat(Array.isArray(senses) ? senses : []);
+  const w = X.weights || {}; if (Object.keys(w).sort().join() !== [...ALL].sort().join()) bad('destiny weights have unexpected keys');
+  const s = ALL.reduce((a, k) => a + (Number.isFinite(w[k]) && w[k] >= 0 ? w[k] : NaN), 0); if (!(Math.abs(s - 1) < 0.02)) bad('destiny weights do not add up to 1');
   if (!day(X.since) || !Number.isInteger(X.stableDays) || typeof X.reached !== 'boolean') bad('destiny fields malformed');
   for (const h of X.history || []) if (!words(h.statement, 400) || !words(h.why || '', 500) || !words(h.missing || '', 300) || !day(h.day)) bad(`destiny history entry ${h.day} malformed`);
 }

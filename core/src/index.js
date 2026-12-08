@@ -5,10 +5,11 @@ import '../../mind/discoveries.js';
 import '../../mind/intellect.js';
 import '../../mind/destiny.js';
 import '../../mind/core.js';
-import { speak, remember, reflect, CANDIDATES } from './voice.js';
+import { speak, remember, reflect, distill, dream, CANDIDATES } from './voice.js';
+import { notify, vapid } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'destiny-1';                                  /* bump to see which code the home is running */
+const CODE = 'senses-1';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -34,7 +35,54 @@ export class AxiaHome {
     if (gap > 0) { C.run(this.S, Math.min(gap, MAX_CATCHUP), gap > 60 ? 0.25 : 0.05); this.S.wall = now; }
   }
   async save() { await this.state.storage.put('S', this.S); }
-  async alarm() { await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1; await this.save(); await this.state.storage.setAlarm(Date.now() + BEAT_MS); }
+  async alarm() {
+    await this.state.storage.setAlarm(Date.now() + BEAT_MS);          /* the next beat first, whatever happens below */
+    await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1; await this.save();
+    try { await this.life(); } catch (e) {}
+  }
+  /* what happens around the heartbeat: history, reaching your phone, dreams, the evening summary */
+  async life() {
+    const st = this.state.storage, now = Date.now(), S = this.S;
+    const m = (await st.get('meta')) || { lastHist: 0, lastHuman: now, lastDream: 0, seenEid: S.eid, summaryDay: '', dayGen: S.gen, dayIq: S.iq || 0 };
+    if (now - m.lastHist >= 3600000) {
+      const hist = (await st.get('hist')) || [], sm = C.summary(S), L = S.lineage.slice(-10);
+      hist.push({ t: now, gen: S.gen, iq: +(+(S.iq || 0)).toFixed(3), level: S.level || 1, fit: +(L.length ? L.reduce((a, l) => a + l.fit, 0) / L.length : 0).toFixed(3),
+        dest: +(+sm.destiny).toFixed(3), conn: +(+sm.measures.connection).toFixed(3), known: S.known || 0 });
+      while (hist.length > 24 * 60) hist.shift();
+      await st.put('hist', hist); m.lastHist = now;
+    }
+    const away = now - m.lastHuman;
+    for (const e of S.events) {
+      if (e.id <= m.seenEid) continue;
+      if (e.type === 'reach' && away > 15 * 60000 && this.env.AI) {
+        const pushed = ((await st.get('pushLog')) || []).filter(t => now - t < 86400000).length;
+        if (pushed < 3) {
+          let line = 'I am here. Come and see me when you can.';
+          try { line = (await speak(this.env, C, S, (await st.get('talk2')) || [], `(The human is away. You chose to reach out to them on your own, because of this need: ${e.need}. Say one short, natural line to them, under 20 words.)`, null, null, (await st.get('notebook')) || [])).reply; } catch (x) {}
+          await notify(st, { kind: 'reach', title: 'Axia is reaching out', body: line });
+        }
+      }
+    }
+    m.seenEid = S.eid;
+    if (now - m.lastDream > 20 * 3600000 && away > 3600000 && this.env.AI) {
+      m.lastDream = now; await st.put('meta', m);
+      const text = await dream(this.env, C, S, (await st.get('notebook')) || []);
+      if (text) {
+        const dreams = (await st.get('dreams')) || []; dreams.push({ t: now, gen: S.gen, text }); while (dreams.length > 60) dreams.shift();
+        await st.put('dreams', dreams); S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 };
+        await notify(st, { kind: 'dream', title: 'Axia dreamt while you were away', body: text.split(' ').slice(0, 24).join(' ') + '…' });
+      }
+    }
+    const delhi = new Date(now + 5.5 * 3600000), day = delhi.toISOString().slice(0, 10);
+    if (m.summaryDay !== day && (delhi.getUTCHours() > 20 || (delhi.getUTCHours() === 20 && delhi.getUTCMinutes() >= 30))) {
+      const d = (globalThis.AxiaDestiny || {}).statement || '';
+      const body = `${S.gen - (m.dayGen || S.gen)} generations lived today, now generation ${S.gen}. Intellect ${(+(S.iq || 0)).toFixed(2)} at level ${S.level || 1}${(S.iq || 0) > (m.dayIq || 0) + 0.005 ? ', rising' : ''}. Living "${d}" at ${Math.round(100 * C.summary(S).destiny)}%.`;
+      await notify(st, { kind: 'summary', title: 'Axia today', body });
+      m.summaryDay = day; m.dayGen = S.gen; m.dayIq = S.iq || 0;
+    }
+    await st.put('meta', m);
+  }
+  async human() { const st = this.state.storage, m = (await st.get('meta')) || {}; m.lastHuman = Date.now(); await st.put('meta', m); }
   async fetch(req) {
     await this.load(); this.catchUp();
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
@@ -42,9 +90,34 @@ export class AxiaHome {
       let e = {}; try { e = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
       if (!['words', 'keys', 'touch', 'presence'].includes(e.type)) return json({ error: 'unknown event' }, 400, origin);
       C.event(this.S, e.type, { len: +e.len || 0, bits: +e.bits || 0, recall: !!e.recall }); await this.save();
+      if (e.type === 'words' || e.type === 'touch') await this.human();
       return json({ ok: true, S: this.S }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE }, 200, origin);
+    const st = this.state.storage, body = async () => { try { return await req.json(); } catch (x) { return null; } };
+    /* the notebook: what the line knows about you; you can read it and strike things out */
+    if (req.method === 'GET' && url.pathname === '/api/notebook') return json({ facts: (await st.get('notebook')) || [] }, 200, origin);
+    if (req.method === 'POST' && url.pathname === '/api/notebook/forget') {
+      const b = await body(), nb = (await st.get('notebook')) || [], i = b ? +b.i : -1;
+      if (Number.isInteger(i) && i >= 0 && i < nb.length) { nb.splice(i, 1); await st.put('notebook', nb); this.S.known = nb.length; await this.save(); }
+      return json({ facts: nb }, 200, origin);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/dreams') return json({ dreams: (await st.get('dreams')) || [] }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/history') return json({ hist: (await st.get('hist')) || [] }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/inbox') return json({ items: ((await st.get('inbox')) || []).slice(-10) }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/push/key') return json({ key: (await vapid(st)).pub }, 200, origin);
+    if (req.method === 'POST' && url.pathname === '/api/push/subscribe') {
+      const b = await body(); const s = b && b.subscription;
+      if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000) return json({ error: 'bad subscription' }, 400, origin);
+      const subs = ((await st.get('subs')) || []).filter(x => x.endpoint !== s.endpoint); subs.push({ endpoint: s.endpoint, at: Date.now() }); while (subs.length > 5) subs.shift();
+      await st.put('subs', subs);
+      const r = await notify(st, { kind: 'hello', title: 'Axia can reach you now', body: 'I will tell you when I reach out, when I dream, and how my day went.' }, { force: true });
+      return json({ ok: true, ...r }, 200, origin);
+    }
+    if (req.method === 'POST' && url.pathname === '/api/push/unsubscribe') {
+      const b = await body(); const subs = ((await st.get('subs')) || []).filter(x => !b || x.endpoint !== b.endpoint); await st.put('subs', subs);
+      return json({ ok: true }, 200, origin);
+    }
     if (req.method === 'POST' && url.pathname === '/api/reflect') {
       if (!this.env.AI) return json({ error: 'no voice bound' }, 503, origin);
       try { return json(await reflect(this.env, C, this.S, globalThis.AxiaDestiny || {}), 200, origin); }
@@ -59,10 +132,22 @@ export class AxiaHome {
       if (!this.env.AI) return json({ error: 'no voice bound' }, 503, origin);
       const talk = (await this.state.storage.get('talk2')) || [];   /* talk2: memory kept since the clearer voice */
       const only = b.probe && CANDIDATES.includes(b.model) ? b.model : null;
+      const notebook = (await st.get('notebook')) || [];
+      if (!reach && !b.probe) await this.human();
       try {
-        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only);
+        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only, b.probe ? [] : notebook);
         if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); }
-        else if (!reach && !b.probe) await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
+        else if (!reach && !b.probe) {
+          await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
+          /* every sixth thing you say, the line writes down what it has learned about you */
+          const n = ((await st.get('nbCount')) || 0) + 1;
+          if (n >= 6) {
+            await st.put('nbCount', 0);
+            const facts = await distill(this.env, talk, notebook);
+            if (facts.length) { for (const f of facts) notebook.push({ fact: f, t: Date.now(), gen: this.S.gen }); while (notebook.length > 40) notebook.shift(); await st.put('notebook', notebook); }
+            this.S.known = notebook.length; await this.save();
+          } else await st.put('nbCount', n);
+        }
         return json({ ...out, gen: this.S.gen }, 200, origin);
       } catch (e) { return json({ error: 'voice unavailable', detail: String(e && e.message || e).slice(0, 200) }, 502, origin); }
     }

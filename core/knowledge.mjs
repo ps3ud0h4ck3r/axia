@@ -7,6 +7,7 @@ const { S } = await (await fetch(url + '/api/state', { headers: { 'X-Axia-Key': 
 const G1 = C.create(0), g1 = G1.genome, g = S.genome, out = s => console.log('KNOW ' + s);
 out(`generation ${S.gen}, level ${S.level}, intellect ${(+S.iq).toFixed(3)}, ${(S.t / 3600).toFixed(1)} h lived in all`);
 out(`zeros: gen 1 [${g1.z.map(i => i + 1).join(' ')}] now [${g.z.map(i => i + 1).join(' ')}]`);
+I.upTo(S.level || 1);
 I.TASKS.forEach((t, k) => {
   if (t.level > (S.level || 1)) return;
   const e = (g.mind || [])[k] || ['x', 0], b = g1.mind[k];

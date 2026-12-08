@@ -84,4 +84,10 @@ jobs:
             echo "home still on $code, waiting"; sleep 10
           done
           PROBE_ALL=${{ github.event_name == 'workflow_dispatch' }} node core/probe.mjs "$URL" || true
+          node -e '
+            const [u,k]=process.argv.slice(1),h={headers:{"X-Axia-Key":k}};
+            (async()=>{const g=async p=>{try{const r=await fetch(u+p,h);return r.ok?await r.json():{err:r.status}}catch(e){return{err:e.message}}};
+              const nb=await g("/api/notebook"),dr=await g("/api/dreams"),hi=await g("/api/history"),pk=await g("/api/push/key"),ib=await g("/api/inbox");
+              console.log("::notice::Home parts: notebook "+(nb.facts?nb.facts.length+" facts":"ERR")+", dreams "+(dr.dreams?dr.dreams.length:"ERR")+", history "+(hi.hist?hi.hist.length+" points":"ERR")+", push key "+(pk.key?"ready":"ERR")+", inbox "+(ib.items?ib.items.length:"ERR"));})();
+          ' "$URL" "$AXIA_KEY"
           echo "::notice::Home is running code: $code"

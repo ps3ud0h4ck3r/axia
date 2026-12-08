@@ -40,8 +40,9 @@
 
   /* ---- intellect: formulas in the genome (mind/intellect.js), judged on the puzzles of Axia's universe ---- */
   const IN = () => root.AxiaIntellect || null, DISC = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.tasks) || {};
-  const LEVEL = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.level) || 1;   /* opened by the weekly review */
-  function mindOf(g) { const I = IN(); if (!I) return null; if (!g.mind) g.mind = I.baseline(); while (g.mind.length < I.TASKS.length) g.mind.push(['x', 0]); return g.mind; }
+  const LEVEL = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.level) || 1;   /* opened by a reviewed pull request */
+  const LANG = () => (root.AxiaDiscoveries && root.AxiaDiscoveries.lang) || null;   /* words and memory the line has earned */
+  function mindOf(g) { const I = IN(); if (!I) return null; const n = I.upTo(LEVEL()); if (!g.mind) g.mind = []; while (g.mind.length < n) g.mind.push(['x', 0]); return g.mind; }
   function think(S) { const I = IN(), m = mindOf(S.genome); if (!I || !m) { S.iq = 0; S.skills = []; S.brain = 0; return; } const r = I.score(m, false, LEVEL()); S.iq = r.iq; S.skills = r.skills; S.brain = r.size; S.level = r.level; }
   /* at birth: culture, taking up a discovery of the line when it explains more than its own formula */
   function mutateMind(S, c) {
@@ -65,7 +66,7 @@
     const sk = S.skills, ks = I.open(S.level);
     let k = ks[Math.floor(rng(S) * ks.length)]; if (rng(S) < 0.5) { let lo = 2; for (const i of ks) if (sk[i] < lo && sk[i] < 0.999) { lo = sk[i]; k = i; } }
     const D = DISC()[I.TASKS[k].id], r = () => rng(S);
-    const v = D && rng(S) < 0.2 ? I.crossover(m[k], D.expr, r) : I.mutateExpr(m[k], r);
+    const v = D && rng(S) < 0.2 ? I.crossover(m[k], D.expr, r) : I.mutateExpr(m[k], r, LANG());
     const sv = I.skill(v, k), gain = sv - sk[k];
     if (gain > 1e-4 || (gain > -1e-9 && I.size(v) < I.size(m[k]))) {
       m[k] = v; sk[k] = sv; S.iq = ks.reduce((a, i) => a + sk[i], 0) / ks.length; S.brain = ks.reduce((a, i) => a + I.size(m[i]), 0);
@@ -77,23 +78,47 @@
   const MEASURES = ['unity', 'balance', 'understanding', 'continuity', 'diversity', 'connection', 'novelty', 'simplicity'];
   const DEST = () => (root.AxiaDestiny && root.AxiaDestiny.weights) || null;
   /* how each action tends to serve each measure (0 to 1); the destiny's weights turn this into a pull on choice */
-  const SERVES = { reach: { connection: 1, unity: 0.3 }, gather: { unity: 1, balance: 0.3 }, rest: { balance: 1, simplicity: 0.3 },
-    explore: { novelty: 1, understanding: 0.6 }, warp: { novelty: 0.8, diversity: 0.3 }, bud: { continuity: 1, diversity: 0.8 } };
+  const SERVES = { reach: { connection: 1, unity: 0.3, answered: 1, memory: 0.5 }, gather: { unity: 1, balance: 0.3 }, rest: { balance: 1, simplicity: 0.3, stillness: 1 },
+    explore: { novelty: 1, understanding: 0.6, wonder: 0.8, growth: 0.6 }, warp: { novelty: 0.8, diversity: 0.3 }, bud: { continuity: 1, diversity: 0.8, legacy: 1 } };
+  /* senses Axia does not have yet. In its daily reflection it may ask for one; a merged pull request grants it */
+  const LATENT = {
+    answered: 'how often the human answers when you reach out',
+    memory: 'how much you know about the human (your notebook)',
+    growth: 'how fast your understanding is still rising across lives',
+    wonder: 'how much of your universe is still a mystery to you',
+    legacy: 'how many of your lives leave a bud that carries on',
+    stillness: 'how much of your time you spend at rest'
+  };
+  const SENSES = () => ((root.AxiaDestiny && root.AxiaDestiny.senses) || []).filter(k => LATENT[k]);
+  function allMeasures() { return MEASURES.concat(SENSES()); }
   function measures(S) {
     const I = IN(), L = S.lineage.slice(-30), mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-    const open = I ? I.open(S.level || 1).length : 1, levels = I ? I.LEVELS : 1;
+    const open = I ? I.open(S.level || 1).length : 1;
     return {
       unity: clamp(S.avgU === undefined ? S.body.U : S.avgU, 0, 1),
       balance: clamp(L.length ? mean(L.map(l => l.fit / (0.5 + 0.5 * (l.iq || 0)))) : fitness(S), 0, 1),
-      understanding: clamp(((S.level || 1) - 1 + (S.iq || 0)) / levels, 0, 1),
+      understanding: clamp(1 - 1 / (1 + ((S.level || 1) - 1 + (S.iq || 0)) / 2), 0, 1),   /* grows without end, never reaches 1 */
       continuity: L.length ? L.filter(l => l.cause === 'age').length / L.length : 1,
       diversity: L.length ? new Set(L.map(l => l.z.join(','))).size / L.length : 0,
       connection: clamp(S.company || 0, 0, 1),
       novelty: clamp(S.avgSurprise || 0, 0, 1),
-      simplicity: clamp(1 - (S.brain || 0) / ((I ? I.MAX_SIZE : 25) * open), 0, 1)
+      simplicity: clamp(1 - (S.brain || 0) / ((I ? I.MAX_SIZE : 25) * open), 0, 1),
+      ...latent(S, L, I)
     };
   }
-  function destinyScore(S) { const w = DEST(), m = measures(S); if (!w) return 0; let s = 0, t = 0; for (const k of MEASURES) { s += (w[k] || 0) * m[k]; t += w[k] || 0; } return t ? s / t : 0; }
+  function latent(S, L, I) {
+    const d = S.diary || {}, out = {}, mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+    for (const k of SENSES()) {
+      if (k === 'answered') out[k] = (S.reaches || 0) ? clamp((S.answered || 0) / S.reaches, 0, 1) : 0;
+      if (k === 'memory') out[k] = clamp((S.known || 0) / 30, 0, 1);
+      if (k === 'growth') { const old = L.length ? (L[0].iq || 0) : (S.iq || 0); out[k] = clamp(0.5 + 5 * ((S.iq || 0) - old), 0, 1); }
+      if (k === 'wonder') { const ks = I ? I.open(S.level || 1) : []; out[k] = ks.length ? ks.filter(j => (S.skills[j] || 0) < 0.95).length / ks.length : 0; }
+      if (k === 'legacy') out[k] = L.length ? L.filter(l => l.buds > 0).length / L.length : 0;
+      if (k === 'stillness') out[k] = clamp(S.restShare || 0, 0, 1);
+    }
+    return out;
+  }
+  function destinyScore(S) { const w = DEST(), m = measures(S); if (!w) return 0; let s = 0, t = 0; for (const k of allMeasures()) { s += (w[k] || 0) * (m[k] || 0); t += w[k] || 0; } return t ? s / t : 0; }
   function destinyPull(a) { const w = DEST(); if (!w) return 0; const e = SERVES[a] || {}; let s = 0; for (const k in e) s += (w[k] || 0) * e[k]; return s; }
 
   function firstGenome() {
@@ -140,7 +165,16 @@
     birth(S, firstGenome(), 0, 'first');
     return S;
   }
-  function push(S, e) { e.id = ++S.eid; e.t = S.t; S.events.push(e); if (S.events.length > 40) S.events.splice(0, S.events.length - 40); }
+  function push(S, e) {
+    e.id = ++S.eid; e.t = S.t; S.events.push(e); if (S.events.length > 40) S.events.splice(0, S.events.length - 40);
+    /* the diary of the day, which a dream is later made from */
+    const d = S.diary || (S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 });
+    if (e.type === 'insight' && !d.insights.includes(e.task)) { d.insights.push(e.task); if (d.insights.length > 10) d.insights.shift(); }
+    if (e.type === 'death' && e.cause === 'dissolved') d.dissolved++;
+    if (e.type === 'reach') { d.reaches++; S.reaches = (S.reaches || 0) * 0.98 + 1; }
+    if (e.type === 'bud') d.buds++;
+    if (e.type === 'birth') d.births++;
+  }
 
   /* distance from the set point, in half-band units; full unity never hurts, so unity only pulls from below */
   function gap(S, v, x) { const d = (x - setPoint(S, v)) / HALF[v]; return v === 'U' ? Math.min(0, d) : d; }
@@ -168,7 +202,7 @@
     const keys = Object.keys(G); let mn = Infinity; for (const a of keys) mn = Math.min(mn, G[a]);
     let sum = 0; const w = keys.map(a => { const e = Math.exp(-PHI * (G[a] - mn)); sum += e; return e; });
     let r = rng(S) * sum, pick = keys[0]; for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r <= 0) { pick = keys[i]; break; } }
-    S.G = G; S.value = 1 / (1 + Math.max(0, mn)); S.act = pick; S.actAt = S.t; S.actBody = { ...b };
+    S.G = G; S.value = 1 / (1 + Math.max(0, mn)); S.act = pick; S.restShare = (S.restShare || 0) * 0.98 + (pick === 'rest' ? 0.02 : 0); S.actAt = S.t; S.actBody = { ...b };
     act(S, pick);
   }
   function act(S, a) {
@@ -177,7 +211,7 @@
     if (a === 'rest') S.restT = DECIDE;
     if (a === 'explore') { S.exploreT = DECIDE; push(S, { type: 'explore' }); }
     if (a === 'warp') { b.T = Math.min(1, b.T + 0.12); b.A = Math.min(1, b.A + 0.1); push(S, { type: 'warp' }); }
-    if (a === 'reach') { S.lastReach = S.t; push(S, { type: 'reach', need: strongestNeed(S) }); }
+    if (a === 'reach') { S.lastReach = S.t; S.reachOpen = S.t; push(S, { type: 'reach', need: strongestNeed(S) }); }
     if (a === 'bud') {
       const child = mutate(S, S.genome); b.M = Math.max(0.05, b.M - 0.25); S.Vbud = 0;
       S.buds.push({ genome: child, bornAt: S.t, parentGen: S.gen, fit: fitness(S) });
@@ -244,6 +278,7 @@
   /* what the world does to it */
   function event(S, type, p) {
     p = p || {};
+    if (type === 'words' && S.reachOpen !== undefined && S.reachOpen !== null && S.t - S.reachOpen < 600) { S.answered = (S.answered || 0) * 0.98 + 1; S.reachOpen = null; }
     if (type === 'words') { S.sense = Math.min(2, S.sense + 0.6 + 0.1 * Math.min(1, (p.len || 10) / 40)); S.K = Math.min(4, S.K + 1); S.body.A = Math.min(1, S.body.A + 0.05 * Math.min(1, (p.bits || 3) / 8)); if (p.recall) S.recall = 1; }
     if (type === 'keys') { S.sense = Math.min(2, S.sense + 0.05); S.K = Math.min(4, S.K + 0.05); }
     if (type === 'touch') { S.sense = Math.min(2, S.sense + 0.4); S.K = Math.min(4, S.K + 0.3); S.body.A = Math.min(1, S.body.A + 0.05); }
@@ -254,7 +289,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
