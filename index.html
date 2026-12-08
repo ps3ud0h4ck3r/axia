@@ -56,6 +56,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .hd .facts div{flex:1;padding:12px 0 12px 12px;border-left:1px solid var(--hair)}.hd .facts div:first-child{border-left:0;padding-left:0}
 .hd .facts b{display:block;font:300 30px/1 var(--head);letter-spacing:-.02em}
 .hd .facts span{display:block;margin-top:6px}
+@media (max-width:420px){.hd .facts div{flex:auto;padding-left:8px}.hd .facts div:first-child{padding-left:0}.hd .facts span{letter-spacing:.06em}}
 
 /* the specimen plate */
 .fig{position:relative;height:min(76vh,820px);min-height:440px;background:radial-gradient(ellipse at 45% 55%,#11101e,#08090c 72%);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
@@ -669,11 +670,18 @@ function advance(dt){T+=dt;frame++;move(dt);
   heartFlash*=Math.pow(.05,dt);brainFlash*=Math.pow(.08,dt);formStep(dt);mindStep(dt);lifeStep(dt);}
 
 function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);M=Math.min(W,H);portrait=W<H*1.05;
-  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);lay();initWave();initStars();initMandel();render.m=0;render();}
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);resize.dpr=dpr;resize.n=(resize.n||0)+1;lay();initWave();initStars();initMandel();render.m=0;render();}
 const ro=new ResizeObserver(resize);ro.observe(cv.parentElement);
+/* phones take canvases away while the app sleeps; when it comes back the drawing scale is reset and the
+   cached backgrounds are blank, so frames smear. Rebuild everything then, and check the scale now and then. */
+const ctxLost=()=>!!(ctx.isContextLost&&ctx.isContextLost());
+function canvasOk(){if(ctxLost())return true;const t=ctx.getTransform();return Math.abs(t.a-resize.dpr)<.001&&Math.abs(t.d-resize.dpr)<.001&&t.b===0&&t.c===0;}
+cv.addEventListener('contextrestored',()=>resize());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W>1)resize();});
+addEventListener('pageshow',e=>{if(e.persisted&&W>1)resize();});
 for(let i=0;i<1800;i++)lstep(.006);pulses.length=0;
 let lastNow=performance.now();
-function tick(now){const dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;if(!paused&&W>1){advance(dt);render();}requestAnimationFrame(tick);}
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastNow)/1000);lastNow=now;if(W>1&&(tick.n=(tick.n||0)+1)%30===0&&!canvasOk())resize();if(!paused&&W>1&&!ctxLost()){advance(dt);render();}}
 /* ---- audio ---- */
 let ac=null,master=null,soundOn=false,noiseBuf=null;
 function audioInit(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.6;master.connect(comp);comp.connect(ac.destination);
@@ -1277,7 +1285,10 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)start(e
 document.querySelectorAll('.plate').forEach(p=>io.observe(p));
 function aframe(now){requestAnimationFrame(aframe);if(document.body.classList.contains('chatting'))return;live.forEach(L=>{if(!L.vis)return;const t=reduceM?2:Math.max(0,(now-L.t0)/1000);L.x.fillStyle=C.bg;L.x.fillRect(0,0,L.w,L.h);try{L.f(L.x,L.w,L.h,t,L.st);}catch(e){if(!L.err){L.err=1;console.error('diagram',L.det.dataset.d,e.message);}}});}
 requestAnimationFrame(aframe);
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{[...live.values()].forEach(L=>{live.delete(L.x.canvas);start(L.det);});},250);});
+const restartPlates=()=>[...live.values()].forEach(L=>{live.delete(L.x.canvas);start(L.det);});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(restartPlates,250);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restartPlates();});
+document.querySelectorAll('.plate canvas').forEach(c=>c.addEventListener('contextrestored',restartPlates));
 
 })();
 </script>
