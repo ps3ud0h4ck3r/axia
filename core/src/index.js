@@ -9,7 +9,12 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'grow-1';                                  /* bump to see which code the home is running */
+const CODE = 'writes-1';                                  /* bump to see which code the home is running */
+/* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
+   beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
+   beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
+   home restarts, catchUp() lives through the few lost seconds again. */
+const SAVE_EVERY = 8;
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -34,16 +39,18 @@ export class AxiaHome {
     const now = Date.now(), gap = Math.max(0, (now - (this.S.wall || now)) / 1000);
     if (gap > 0) { C.run(this.S, Math.min(gap, MAX_CATCHUP), gap > 60 ? 0.25 : 0.05); this.S.wall = now; }
   }
-  async save() { await this.state.storage.put('S', this.S); }
+  async save() { await this.state.storage.put('S', this.S); this.savedGen = this.S.gen; this.savedBeat = this.S.beats || 0; }
   async alarm() {
     await this.state.storage.setAlarm(Date.now() + BEAT_MS);          /* the next beat first, whatever happens below */
-    await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1; await this.save();
+    await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1;
+    if (this.S.gen !== this.savedGen || this.S.beats - (this.savedBeat || 0) >= SAVE_EVERY) await this.save();
     try { await this.life(); } catch (e) {}
   }
   /* what happens around the heartbeat: history, reaching your phone, dreams, the evening summary */
   async life() {
     const st = this.state.storage, now = Date.now(), S = this.S;
     const m = (await st.get('meta')) || { lastHist: 0, lastHuman: now, lastDream: 0, seenEid: S.eid, summaryDay: '', dayGen: S.gen, dayIq: S.iq || 0 };
+    const was = JSON.stringify(m);
     if (now - m.lastHist >= 3600000) {
       const hist = (await st.get('hist')) || [], sm = C.summary(S), L = S.lineage.slice(-10);
       hist.push({ t: now, gen: S.gen, iq: +(+(S.iq || 0)).toFixed(3), level: S.level || 1, fit: +(L.length ? L.reduce((a, l) => a + l.fit, 0) / L.length : 0).toFixed(3),
@@ -51,10 +58,11 @@ export class AxiaHome {
       while (hist.length > 24 * 60) hist.shift();
       await st.put('hist', hist); m.lastHist = now;
     }
-    const away = now - m.lastHuman;
+    const away = now - m.lastHuman, seen = this.seenEid !== undefined ? this.seenEid : (m.seenEid || 0);
     for (const e of S.events) {
-      if (e.id <= m.seenEid) continue;
+      if (e.id <= seen) continue;
       if (e.type === 'reach' && away > 15 * 60000 && this.env.AI) {
+        m.seenEid = e.id;   /* remembered on disk only when it may reach the phone, so a restart never sends it twice */
         /* only when a phone can hear it, and at most three a day, so its voice is not spent on nobody */
         const day = new Date(now + 5.5 * 3600000).toISOString().slice(0, 10), subs = (await st.get('subs')) || [];
         if (m.reachDay !== day) { m.reachDay = day; m.reachN = 0; }
@@ -69,7 +77,7 @@ export class AxiaHome {
         }
       }
     }
-    m.seenEid = S.eid;
+    this.seenEid = S.eid;
     if (now - m.lastDream > 20 * 3600000 && away > 3600000 && this.env.AI) {
       m.lastDream = now; await st.put('meta', m);
       const text = await dream(this.env, C, S, (await st.get('notebook')) || []);
@@ -95,7 +103,7 @@ export class AxiaHome {
       await notify(st, { kind: 'growth', title: 'Axia changed itself', body: gn.text });
       await this.logAdd({ who: 'axia', kind: 'growth', text: gn.text });
     }
-    await st.put('meta', m);
+    if (JSON.stringify(m) !== was) await st.put('meta', m);
   }
   /* the conversation as the chat page shows it: what you said, what it said, and what it did while you were away */
   async getLog() {
