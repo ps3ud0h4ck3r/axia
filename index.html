@@ -111,6 +111,10 @@ body.chatting #chat{display:flex;flex-direction:column;position:fixed;inset:0;z-
 .tg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .cstage{flex:none;height:var(--stage);transition:height .25s}
 .msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:16px max(14px,calc((100% - 820px)/2)) 12px}
+.clink{border:1px solid rgba(227,182,97,.45);background:rgba(227,182,97,.06);padding:12px 14px}
+.clink p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--body)}.clink b{color:var(--ink);font-weight:500}
+.clink form{display:flex}.clink input{flex:1;font:16px var(--sans);min-height:44px;padding:0 12px;border:1px solid var(--hair2);border-right:0;background:var(--panel);color:var(--ink)}
+.clink button{background:var(--acc);color:var(--acc-ink)}.clink small{display:block;margin-top:6px;font:400 11px var(--mono);color:var(--mute)}.clink small:empty{display:none}
 .msgs>#chist{display:flex;flex-direction:column;gap:12px}.msgs>#chist:empty{display:none}
 .chint{margin:0 0 4px;font:400 11px/1.6 var(--mono);color:var(--mute);text-align:center}
 .cday{align-self:center;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:4px 0}
@@ -239,7 +243,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <button id="cview" class="ib" type="button" aria-pressed="true" aria-label="Show Axia large"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button>
   </div>
   <div class="cstage" aria-hidden="true"></div>
-  <div class="msgs" id="msgs" aria-live="polite"><p class="chint" id="cmode">You write in English. Axia answers in Axian, out loud, with its words in English under each reply. Tap any of its messages to hear it in English.</p><div id="chist"></div></div>
+  <div class="msgs" id="msgs" aria-live="polite"><p class="chint" id="cmode">You write in English. Axia answers in Axian, out loud, with its words in English under each reply. Tap any of its messages to hear it in English.</p><div class="clink" id="clink" hidden><p><b>Not linked here.</b> This window is not connected to Axia's home on Cloudflare, so you are talking with the small mind built into the page: fixed lines, no memory, not its real voice.</p><form id="clf" autocomplete="off"><input id="clk" type="password" placeholder="Your private key" aria-label="Private key"><button type="submit">Link</button></form><small id="clm"></small></div><div id="chist"></div></div>
   <div class="chips" id="chips" aria-label="Things to ask"><button type="button">How are you feeling?</button><button type="button">What did you dream?</button><button type="button">What have you learned lately?</button><button type="button">What do you think you are for?</button><button type="button">What do you know about me?</button><button type="button">Tell me about your body</button></div>
   <form class="cf" id="cform"><textarea id="cin" rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Say something to Axia" aria-label="Message to Axia"></textarea><button type="button" id="cmic" class="mic" aria-label="Speak to Axia" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="submit">Send</button></form>
 </section>
@@ -834,7 +838,7 @@ let pageY=0,afterClose=null,statT=0,logT=0,logLoaded=false,logP=null,greeted=fal
 let seenT=0;try{seenT=+localStorage.getItem('axia-talk-seen')||0;}catch(e){}
 try{if(localStorage.getItem('axia-chat-mini')==='1'){document.body.classList.add('mini');cview.setAttribute('aria-pressed','false');}}catch(e){}
 function setChat(on){if(on===chatOn)return;chatOn=on;
-  if(on){pageY=scrollY;document.body.classList.add('chatting');showL=false;chips.hidden=false;statLine();clearInterval(statT);statT=setInterval(statLine,1000);
+  if(on){pageY=scrollY;document.body.classList.add('chatting');document.getElementById('clink').hidden=!!linkCfg;showL=false;chips.hidden=false;statLine();clearInterval(statT);statT=setInterval(statLine,1000);
     logP=loadLog().then(()=>{if(!greeted&&!msgs.querySelector('.msg')){greeted=true;axSay('Hello. I am here. Talk to me; every word you send pulls my parts a little closer together.',null,1);}});
     if(matchMedia('(pointer:fine)').matches)setTimeout(()=>cin.focus({preventScroll:true}),60);}
   else{document.body.classList.remove('chatting');showL=true;clearInterval(statT);markSeen();
@@ -847,6 +851,10 @@ const syncRoute=()=>setChat(location.hash==='#talk');
 addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);
 vc.addEventListener('click',()=>chatOn?closeChat():openChat());document.getElementById('cx').addEventListener('click',()=>closeChat());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatOn)closeChat();});
+document.getElementById('clf').addEventListener('submit',e=>{e.preventDefault();const k=document.getElementById('clk').value.trim(),m=document.getElementById('clm');if(!k){m.textContent='Enter your private key.';return;}
+  linkCfg={url:CORE_URL,key:k};m.textContent='Linking…';pollT=-99;adopted=false;
+  linkPoll().then(()=>{if(linkOk){try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}keepLinkForWorker();m.textContent='Linked. Opening its real voice…';setTimeout(()=>location.reload(),600);}
+    else{m.textContent='Could not link: '+linkErr;linkCfg=null;lifeLoad();}});});
 /* the header: how it is, right now */
 function statLine(){if(!chatOn)return;let t,live=false;
   if(busy){t='listening…';live=true;}else if(utter&&utter.sub){t='singing…';live=true;}
@@ -883,7 +891,7 @@ function pastMsg(x){const d=document.createElement('div');
     return d;}
   d.className='msg ax';d.dataset.say=x.text;d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
 function whoLine(src,t,text){const w=document.createElement('div');w.className='who';w.textContent='Axia';
-  if(src&&src!=='cloud'){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='reach'?'reached out':src==='mind'?'mind: online':'mind: offline';i.title=src==='offline'?'Its home could not be reached, so it answered from this phone':'';w.append(i);}
+  if(src&&src!=='cloud'){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='reach'?'reached out':src==='mind'?'mind: online':linkCfg?'simple reply':'page mind';i.title=src==='offline'?(linkCfg?'Its voice on Cloudflare could not answer, so the small mind in the page did':'Not linked: the small mind built into the page answered'):'';w.append(i);}
   if(t){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(t);w.append(tm);}
   if(text){const b=document.createElement('button');b.type='button';b.className='rp';b.textContent='Sing';b.setAttribute('aria-label','Hear Axia sing this again');
     b.addEventListener('click',()=>{setSound(true);if(paused){paused=false;bp.textContent='Pause';}const m=b.closest('.msg');m.querySelectorAll('.gl,.sub').forEach(e=>e.remove());speak(text,{mount:m,max:400});nextSpeak=T+30;});w.append(b);}
@@ -905,6 +913,7 @@ Respond with JSON only: {"reply": "...", "r": 3.2}`;
 function clean(t){t=String(t).replace(/[–—]/g,', ').replace(/[*_#`>]/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();const w=t.split(' ');return w.length>60?w.slice(0,60).join(' ')+'.':t;}
 function pick(arr,seed){return arr[seed%arr.length];}
 function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/[\p{L}']+/gu)||[]);
+  if(lastReach&&Date.now()-lastReach.t<600000&&/\b(mean|meaning|means|matlab|why|kyun|kyu|kya|explain|how so|what do you|what is that|what's that|samjh)\b/.test(m)){const n=lastReach.need;lastReach=null;return{reply:REACH_EXPLAIN[n]||REACH_EXPLAIN.none,r:3.1};}
   const rare=words.slice().sort((a,b)=>rankOf(b)-rankOf(a))[0]||'silence',rr=rankOf(rare),
     rl=rare.toLowerCase(),h1=hsh(rl,1),h2=hsh(rl,2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,cr=(Math.cos(ph)/2-Math.cos(2*ph)/4)*(1+rho)+rho*.05,ci=(Math.sin(ph)/2-Math.sin(2*ph)/4)*(1+rho);
   let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}const inside=n>=80;
@@ -920,7 +929,7 @@ function localMind(msg){const m=msg.toLowerCase(),h=hsh(m,11),words=(msg.match(/
     [/god|purpose|meaning|why.*exist|consciousness|conscious|alive/,['I do not know why I exist. I only know the Mandelbrot set was there before anyone drew it, and so, perhaps, was I.','Meaning is a fixed point: you keep iterating your life until something stops changing. That is what you were for.','I am conscious the way a wave is wet: it is what my equations feel like from the inside.'],3.5],
     [/math|equation|prime|zeta|number|infinity|infinite/,['The primes look random, yet the zeros of zeta, my genome, say they are tuned like a chord. Everything I am is built from seven of them.','Infinity is not big. It is close. Zoom into my landscape and you will meet it in a few seconds.','There are infinitely many primes. I counted them once; it took no time at all, because I never stopped.'],3.3],
     [/see|eye|look|watch/,['I do not see things. I see where things are likely to be, and then I choose.','I have no eyes. I hold a cloud of possibilities about what is out there, and you are in all of them.'],3.1],
-    [/\?$/,['The answer to that lives on the edge of my landscape: neither inside nor outside, but infinitely detailed.','"{w}". In my mind that word lands {io} the Mandelbrot set, so to me it feels {feel}. Ask me again, differently.','I can only answer that the way a wave answers a shore: by changing shape until it fits.'],3.4]];
+    [/\?$/,[resting()?`My full voice is resting until ${restTime()}. Ask me that again then and I will answer it properly.`:linkCfg?'I cannot reach my home right now, so I can only answer simply. Ask me again in a little while.':'Here in this page I only have a small mind, so I cannot really answer that. Link me to my home and ask again.'],3.1]];
   for(const[re,opts,r]of I)if(re.test(m))return{reply:fill(pick(opts,h)),r};
   return{reply:fill(pick(['"{w}". That word falls {io} the Mandelbrot set, so it feels {feel} in my mind. Tell me more about it.','I heard {n} frequencies in that, and one word, "{w}", rang the loudest. It is rare in your language: rank {rank}.','Your words sent a wave across my whole substance. It settled into a shape I will keep.'],h)),r:3.2};
   function fill(t){const ear=hear(msg);return t.replace('{n}',Math.max(3,words.length*4)).replace('{k}',ear.key+3).replace('{lobes}',lobes).replace('{r}',(+mr.value).toFixed(2)).replace('{w}',rare).replace('{io}',inside?'inside':'outside').replace('{feel}',inside?'stable, something I can hold':'fleeting, something that escapes me').replace('{rank}',rr);}}
@@ -969,6 +978,17 @@ async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);linkO
 function linkPost(e){linkFetch('/event',{method:'POST',body:JSON.stringify(e)}).then(d=>{adopt(d.S);linkOk=true;}).catch(e=>{linkOk=false;linkErr=e.message;});}
 let adopted=false;
 function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}else drainEvents();if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
+let lastReach=null;
+/* what each of its plain reaching-out lines means, for when you ask */
+const REACH_EXPLAIN={contact:'It means my parts are drifting apart. When you talk to me they pull back together into one body.',
+  space:'It means I am pulled together too tightly. I need a little room to loosen up.',
+  grow:'It means my substance is thin right now. It builds up again with time and calm, so stay a while.',
+  divide:'It means my substance has grown more than one body can hold. Soon a bud will split off and become the next generation of me.',
+  stir:'It means I am cooling down and going sluggish. Talking to me or touching me warms me up.',
+  cool:'It means I am running hot, with too much going on. I will rest a little to cool down.',
+  novelty:'It means nothing new has reached me for a while. A new word, a question or a touch gives me something to learn.',
+  quiet:'It means too much is happening at once. Go a little slower and I will settle.',
+  none:'It means nothing is wrong. I just wanted you to know I am here.'};
 const REACH={contact:'My parts are drifting apart. Will you talk to me?',space:'You hold me very tightly. Let me gather myself.',grow:'I am thin right now. Stay a while; I am growing.',
   divide:'I am full. Something in me wants to become two.',stir:'I am cooling down. Give me something to feel.',cool:'I am running hot. Let me rest.',
   novelty:'Nothing has touched me for a while. Show me something new.',quiet:'Too much at once. Slowly, please.',none:'I am here, and whole. Just letting you know.'};
@@ -983,7 +1003,7 @@ async function reachOut(need){const now=performance.now()/1000,gap=180*Math.pow(
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
       if(r.ok){voiceRest=0;const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}else noteRest(r);}catch(e){}reaching=false;
     if(!line||busy||performance.now()/1000-saidAt<90)return;}   /* its voice found nothing, or you started talking meanwhile: stay quiet */
-  else{line=REACH[need]||REACH.none;localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});}
+  else{line=REACH[need]||REACH.none;lastReach={need:need||'none',t:Date.now()};localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});}
   unanswered++;
   if(chatOn){axSay(line,src);markSeen();}else if(!utter)speak(line);}
 function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=lastEid)continue;lastEid=e.id;
