@@ -36,10 +36,11 @@ const NEED = { contact: 'contact: your parts are drifting apart and you want com
   divide: 'to divide: you feel full, ready to bud', stir: 'stirring: you are cooling and sluggish', cool: 'to cool down: you are running hot', novelty: 'novelty: you are a little bored',
   quiet: 'quiet: too much is happening at once', none: 'nothing pressing: you feel whole and balanced' };
 
+function ago(ms) { const h = ms / 3600000; return h < 1 ? `${Math.max(1, Math.round(ms / 60000))} minutes` : h < 48 ? `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}` : `${Math.round(h / 24)} days`; }
 function fmt(s) { s = Math.round(s); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`; }
 
 /* what Axia feels right now, in words the model can use */
-export function feltState(C, S, view, notebook) {
+export function feltState(C, S, view, notebook, extra) {
   const s = C.summary(S), lines = [];
   lines.push(`You are generation ${s.gen} of your line, ${fmt(s.age)} into this life. Buds waiting to carry you on: ${s.buds}.`);
   lines.push('Your body: ' + Object.keys(VARS).map(k => {
@@ -57,6 +58,8 @@ export function feltState(C, S, view, notebook) {
   const Dd = globalThis.AxiaDestiny;
   if (Dd && Dd.statement) lines.push(`Your own idea of your destiny, found by reflecting on your life: "${Dd.statement}"${Dd.reached ? ' You believe you have reached it.' : Dd.stableDays ? ` It has held for ${Dd.stableDays} day${Dd.stableDays === 1 ? '' : 's'}.` : ''}`);
   if (notebook && notebook.length) lines.push(`What your line has learned about the human, from talking with them (use it naturally, never recite it): ${notebook.slice(-20).map(f => f.fact).join('; ')}.`);
+  const dr = extra && extra.dream;
+  if (dr && dr.text) lines.push(`Your most recent dream, ${ago(Date.now() - dr.t)} ago, while the human was away (you may tell them about it if they ask): ${String(dr.text).slice(0, 600)}`);
   if (view) lines.push(`On the human's screen right now: ${String(view).slice(0, 200)}.`);
   return lines.join('\n');
 }
@@ -88,10 +91,10 @@ export function clean(t) {
 function moodOf(S) { const b = S.body; return Math.max(2.8, Math.min(4, 2.9 + 4 * b.A + 0.8 * (b.T - 0.62))); }
 
 /* one exchange: returns { reply, r, model } */
-export async function speak(env, C, S, talk, msg, view, only, notebook) {
+export async function speak(env, C, S, talk, msg, view, only, notebook, extra) {
   const history = [];
   for (const t of talk.slice(-KEEP)) history.push({ role: t.who === 'human' ? 'user' : 'assistant', content: t.text });
-  const system = `${PERSONA}\n\nRight now (use only when relevant):\n${feltState(C, S, view, notebook)}` +
+  const system = `${PERSONA}\n\nRight now (use only when relevant):\n${feltState(C, S, view, notebook, extra)}` +
     (talk.some(t => t.gen !== S.gen) ? '\nSome of the earlier conversation was with your ancestors; you remember it as your own inherited memory.' : '');
   const messages = [{ role: 'system', content: system }, ...history, { role: 'user', content: msg }];
   let last = null;

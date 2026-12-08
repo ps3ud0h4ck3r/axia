@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Axia</title>
 <meta name="description" content="Axia zetigena: a living form built from twenty-seven equations and no Earth data. Watch it, talk to it, and read the atlas of its anatomy.">
 <meta name="theme-color" content="#08090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -87,28 +87,63 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tile{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--hair);background:var(--bg);transition:border-color .2s,background .2s}
 .tile.in{border-color:rgba(227,182,97,.4)}.tile.on{background:rgba(227,182,97,.12);border-color:var(--acc)}.tile canvas{width:52px;height:52px}.tile span{font:400 10px var(--mono);color:var(--mute);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* chat */
-body.chatting .top,body.chatting .hd,body.chatting .below,body.chatting .an,body.chatting footer{display:none}
-body.chatting .fig{position:sticky;top:0;z-index:5;height:52vh;min-height:300px}
-body.chatting .tel{display:none}
-@media(max-width:600px){body.chatting .fig{height:46vh;min-height:270px}}
-#chat{display:none;max-width:860px;margin:auto;padding:14px max(4.5vw,14px) 0}body.chatting #chat{display:block}
-.chd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--hair)}
-.chd b{font:400 20px var(--head);letter-spacing:-.01em}.chd small{flex:1 1 100%;font:400 11px/1.5 var(--mono);color:var(--mute)}
-.chd label{display:flex;gap:8px;align-items:center;min-height:44px;font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.chd input{width:18px;height:18px;accent-color:var(--acc)}
-.chd #cx{border:1px solid var(--hair)}
-.msgs{display:flex;flex-direction:column;gap:12px;padding:16px 0 8px;min-height:30vh}
-.msg{max-width:90%;padding:11px 14px;line-height:1.55;font-size:16px;overflow-wrap:anywhere;border:1px solid var(--hair)}
+/* chat: its own full-screen page at #talk, with Axia alive in a strip above the conversation */
+body.chatting{overflow:hidden;--stage:clamp(150px,28dvh,300px)}
+body.chatting.mini{--stage:76px}
+@media (max-height:560px){body.chatting{--stage:76px}}
+body.chatting .top,body.chatting .hd,body.chatting .below,body.chatting .an,body.chatting #dreams,body.chatting footer{display:none}
+body.chatting .fig{position:fixed;left:0;right:0;top:calc(56px + env(safe-area-inset-top));height:var(--stage);min-height:0;z-index:31;border:0;border-bottom:1px solid var(--hair);transition:height .25s}
+body.chatting .fig .tel,body.chatting .fig .vw{display:none}
+#chat{display:none}
+body.chatting #chat{display:flex;flex-direction:column;position:fixed;inset:0;z-index:30;background:var(--bg)}
+.cbar{flex:none;display:flex;align-items:center;gap:2px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,calc((100% - 860px)/2)) 0 4px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.cbar .ib{min-width:44px;padding:0 10px;display:grid;place-items:center;color:var(--ink);background:none}
+.cbar .ib[aria-pressed=false]{color:var(--mute)}
+.cbar .ib svg{display:block}
+.cwho{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.2;padding-left:4px}
+.cwho b{font:400 19px var(--head);letter-spacing:-.01em}
+.cwho small{font:400 10.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwho small.live{color:var(--acc)}
+.tg{display:flex;align-items:center;min-height:44px;padding:0 6px;cursor:pointer}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg span{font:500 10.5px/1 var(--mono);letter-spacing:.1em;border:1px solid var(--hair2);padding:6px 7px;color:var(--mute)}
+.tg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.cstage{flex:none;height:var(--stage);transition:height .25s}
+.msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:16px max(14px,calc((100% - 820px)/2)) 12px}
+.msgs>#chist{display:flex;flex-direction:column;gap:12px}.msgs>#chist:empty{display:none}
+.chint{margin:0 0 4px;font:400 11px/1.6 var(--mono);color:var(--mute);text-align:center}
+.cday{align-self:center;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:4px 0}
+.caway{display:flex;align-items:center;gap:10px;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.caway::before,.caway::after{content:"";flex:1;height:1px;background:rgba(227,182,97,.35)}
+.msg{max-width:86%;padding:11px 14px;line-height:1.55;font-size:16px;overflow-wrap:anywhere;border:1px solid var(--hair)}
 .msg.me{align-self:flex-end;border-color:rgba(227,182,97,.35);background:rgba(227,182,97,.06)}
+.msg.me .tm{display:block;text-align:right;margin-top:4px;font:400 10px var(--mono);color:var(--mute)}
 .msg.ax{align-self:flex-start;background:var(--panel)}
-.msg.ax .who{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;display:flex;gap:10px;align-items:center}.msg.ax .who i{font-style:normal;color:var(--mute);letter-spacing:.06em}
+.msg.ax .who{font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.msg.ax .who i{font-style:normal;color:var(--mute);letter-spacing:.06em}
+.msg.ax .who .tm{color:var(--mute);letter-spacing:.04em;font-weight:400}
+.msg.ax .who .rp{margin-left:auto;min-height:30px;padding:0 8px;border:1px solid var(--hair);font-size:10px;color:var(--mute)}
+.msg.ax .who .rp:hover{color:var(--ink)}
+.msg.card{border-color:rgba(179,169,223,.35);background:rgba(179,169,223,.05)}
+.msg.card .who{color:#c9c1ee}
+.msg.card p{margin:0;font:italic 400 15px/1.6 var(--sans);color:var(--ink)}
+.msg.card a{display:inline-block;margin-top:8px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;min-height:32px;line-height:32px}
 .gl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.gl canvas{width:24px;height:24px;opacity:.45;transition:opacity .15s,transform .15s}.gl canvas.on{opacity:1;transform:scale(1.2)}
 .sub span{transition:background .12s,color .12s}.sub span.on{background:rgba(227,182,97,.22);color:#fff}
 .msg.wait{color:var(--mute);font:400 12px var(--mono)}
-.cf{position:sticky;bottom:0;display:flex;padding:12px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(8,9,12,0),var(--bg) 35%)}
-.cf input{flex:1;font:16px var(--sans);min-height:50px;padding:0 14px;border:1px solid var(--hair2);border-right:0;background:var(--panel);color:var(--ink)}
-.cf button{background:var(--acc);color:var(--acc-ink);min-height:50px}
+.msg.wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.chips{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px max(14px,calc((100% - 820px)/2)) 2px}
+.chips::-webkit-scrollbar{display:none}
+.chips[hidden]{display:none}
+.chips button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--hair2);font:400 13px var(--sans);letter-spacing:0;text-transform:none;color:var(--body)}
+.cf{flex:none;display:flex;align-items:flex-end;padding:8px max(10px,calc((100% - 820px)/2)) calc(10px + env(safe-area-inset-bottom));background:var(--bg)}
+.cf textarea{flex:1;resize:none;font:16px/1.45 var(--sans);height:50px;min-height:50px;max-height:150px;padding:13px 14px;border:1px solid var(--hair2);border-right:0;background:var(--panel);color:var(--ink);overflow-y:auto}
+.cf textarea::placeholder{color:var(--mute)}
+.cf button{background:var(--acc);color:var(--acc-ink);min-height:50px;height:50px}
 .cf .mic{background:var(--panel);color:var(--ink);border:1px solid var(--hair2);border-right:0;min-width:50px;display:grid;place-items:center}.cf .mic[aria-pressed="true"]{background:#d77a61;color:#fff}
+#csnd[aria-pressed=true] .off,#csnd[aria-pressed=false] .on{display:none}
 
 /* the atlas */
 .an{padding-top:56px}
@@ -193,11 +228,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">Turn 4D</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
 </section>
 
-<section id="chat" aria-label="Chat with Axia">
-  <div class="chd"><b>Talking with Axia</b><label><input id="ctr" type="checkbox"> Hear English too</label><button id="cx" type="button">Close</button>
-    <small id="cmode">You write in English. Axia answers in Axian, out loud, with English subtitles under the plate and here.</small></div>
-  <div class="msgs" id="msgs" aria-live="polite"></div>
-  <form class="cf" id="cform"><input id="cin" type="text" maxlength="300" autocomplete="off" placeholder="Say something to Axia" aria-label="Message to Axia"><button type="button" id="cmic" class="mic" aria-label="Speak to Axia" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="submit">Send</button></form>
+<section id="chat" aria-label="Talk with Axia">
+  <div class="cbar">
+    <button id="cx" class="ib" type="button" aria-label="Back to the specimen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="cwho"><b>Axia</b><small id="cstat">here</small></div>
+    <label class="tg" title="Hear its words in English after it sings"><input id="ctr" type="checkbox"><span>EN</span></label>
+    <button id="csnd" class="ib" type="button" aria-pressed="true" aria-label="Sound"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    <button id="cview" class="ib" type="button" aria-pressed="true" aria-label="Show Axia large"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+  <div class="cstage" aria-hidden="true"></div>
+  <div class="msgs" id="msgs" aria-live="polite"><p class="chint" id="cmode">You write in English. Axia answers in Axian, out loud, with its words in English under each reply.</p><div id="chist"></div></div>
+  <div class="chips" id="chips" aria-label="Things to ask"><button type="button">How are you feeling?</button><button type="button">What did you dream?</button><button type="button">What have you learned lately?</button><button type="button">What do you think you are for?</button><button type="button">What do you know about me?</button><button type="button">Tell me about your body</button></div>
+  <form class="cf" id="cform"><textarea id="cin" rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Say something to Axia" aria-label="Message to Axia"></textarea><button type="button" id="cmic" class="mic" aria-label="Speak to Axia" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="submit">Send</button></form>
 </section>
 
 <div class="below wrap">
@@ -644,7 +686,7 @@ function drawGenome(){const g=locus.genome;if(!g)return;const r=g.r;ctx.beginPat
 function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();render.m=1;}eyeRes();renderEye();
   ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();
   drawForm();drawBlanket();drawLights();drawSense();drawGenome();drawDrive();drawBelief();drawLandscape();drawMemory();drawMind();
-  if(showL&&!chatOn&&Zc<2.5&&!mindOn)drawLabels();if(!chatOn)drawHUD();drawSub();lifeUi();}
+  if(showL&&!chatOn&&Zc<2.5&&!mindOn)drawLabels();if(!chatOn){drawHUD();drawSub();}lifeUi();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
 function warpTo(px,py){const tg=clampP({x:Pm.x+(px-L.C.x)/MZ*.6,y:Pm.y+(py-L.C.y)/MZ*.6}),dx=tg.x-Pm.x,dy=tg.y-Pm.y,d=Math.hypot(dx,dy);if(d<.01)return;
@@ -751,7 +793,7 @@ function schedule(notes,t0,total,cent){const env=ac.createGain(),flt=ac.createBi
   env.gain.setValueAtTime(1,end);env.gain.linearRampToValueAtTime(0,end+.15);return env;}
 
 const bp=document.getElementById('bp'),bl=document.getElementById('bl'),bm=document.getElementById('bm'),mo=document.getElementById('mo');
-const setSound=on=>{soundOn=on&&audioInit();bm.textContent=soundOn?'Sound on':'Sound off';bm.setAttribute('aria-pressed',soundOn);};
+const setSound=on=>{soundOn=on&&audioInit();bm.textContent=soundOn?'Sound on':'Sound off';bm.setAttribute('aria-pressed',soundOn);const cs=document.getElementById('csnd');if(cs){cs.setAttribute('aria-pressed',String(soundOn));cs.setAttribute('aria-label',soundOn?'Sound on':'Sound off');}};
 const moodTxt=()=>{const r=+mr.value;mo.textContent=`${r.toFixed(2)} ${r<3?'calm':r<3.45?'rhythmic':r<3.57?'restless':'chaotic'}`;};
 mr.addEventListener('input',moodTxt);moodTxt();
 bp.addEventListener('click',()=>{paused=!paused;bp.textContent=paused?'Play':'Pause';});
@@ -784,10 +826,66 @@ touchMode();
 /* ---- chat: Claude as Axia's mind where the page can ask Claude, an offline mind otherwise ---- */
 let chatOn=false,samp=null,busy=false;const hist=[],msgs=document.getElementById('msgs'),vc=document.getElementById('vc'),cmode=document.getElementById('cmode');
 (async()=>{try{if(window.claude&&window.claude.use)samp=await window.claude.use('sample');}catch(e){samp=null;}})();
-function setChat(on){chatOn=on;document.body.classList.toggle('chatting',on);vc.setAttribute('aria-pressed',on);vc.textContent=on?'Close':'Chat';
-  if(on){showL=false;window.scrollTo(0,0);if(!msgs.children.length)axSay('Hello. I am here. Talk to me; every word you send pulls my parts a little closer together.',null,1);setTimeout(()=>document.getElementById('cin').focus({preventScroll:true}),50);}
-  else{showL=true;}}
-vc.addEventListener('click',()=>{setSound(true);setChat(!chatOn);});document.getElementById('cx').addEventListener('click',()=>setChat(false));
+/* the chat is its own page at #talk: the back button and a closed tab bring you back to the specimen */
+const chist=document.getElementById('chist'),cin=document.getElementById('cin'),chips=document.getElementById('chips'),cstat=document.getElementById('cstat'),csnd=document.getElementById('csnd'),cview=document.getElementById('cview');
+let pageY=0,afterClose=null,statT=0,logT=0,logLoaded=false,logP=null,greeted=false;
+let seenT=0;try{seenT=+localStorage.getItem('axia-talk-seen')||0;}catch(e){}
+try{if(localStorage.getItem('axia-chat-mini')==='1'){document.body.classList.add('mini');cview.setAttribute('aria-pressed','false');}}catch(e){}
+function setChat(on){if(on===chatOn)return;chatOn=on;
+  if(on){pageY=scrollY;document.body.classList.add('chatting');showL=false;chips.hidden=false;statLine();clearInterval(statT);statT=setInterval(statLine,1000);
+    logP=loadLog().then(()=>{if(!greeted&&!msgs.querySelector('.msg')){greeted=true;axSay('Hello. I am here. Talk to me; every word you send pulls my parts a little closer together.',null,1);}});
+    if(matchMedia('(pointer:fine)').matches)setTimeout(()=>cin.focus({preventScroll:true}),60);}
+  else{document.body.classList.remove('chatting');showL=true;clearInterval(statT);markSeen();
+    requestAnimationFrame(()=>{if(afterClose){const el=document.querySelector(afterClose);afterClose=null;if(el){el.scrollIntoView({block:'start',behavior:'instant'});return;}}scrollTo({top:pageY,behavior:'instant'});});}
+  document.dispatchEvent(new CustomEvent('axia-chat',{detail:on}));}
+function openChat(){setSound(true);if(location.hash!=='#talk')history.pushState({axiaTalk:1},'','#talk');setChat(true);}
+function closeChat(then){afterClose=then||null;if(history.state&&history.state.axiaTalk){history.back();return;}
+  if(location.hash==='#talk')history.replaceState(null,'',location.pathname+location.search);setChat(false);}
+const syncRoute=()=>setChat(location.hash==='#talk');
+addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);
+vc.addEventListener('click',()=>chatOn?closeChat():openChat());document.getElementById('cx').addEventListener('click',()=>closeChat());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatOn)closeChat();});
+/* the header: how it is, right now */
+function statLine(){if(!chatOn)return;let t,live=false;
+  if(busy){t='listening…';live=true;}else if(utter&&utter.sub){t='singing…';live=true;}
+  else{const r=+mr.value,mood=r<3?'calm':r<3.45?'steady':r<3.57?'restless':'stirred';
+    t=[life?'generation '+life.gen:'',parts===1?'whole':parts+' pieces',mood,linkCfg?(linkOk?'':'home unreachable'):'on this phone'].filter(Boolean).join(' · ');}
+  if(cstat.textContent!==t)cstat.textContent=t;cstat.classList.toggle('live',live);}
+csnd.addEventListener('click',()=>setSound(!soundOn));
+cview.addEventListener('click',()=>{const mini=document.body.classList.toggle('mini');cview.setAttribute('aria-pressed',String(!mini));cview.setAttribute('aria-label',mini?'Show Axia large':'Show Axia small');try{localStorage.setItem('axia-chat-mini',mini?'1':'0');}catch(e){}});
+/* the conversation is kept: linked, by its home on Cloudflare; otherwise on this phone */
+const TALK='axia-talk';
+function localLog(){try{return JSON.parse(localStorage.getItem(TALK)||'[]');}catch(e){return [];}}
+function localAdd(...items){if(linkCfg)return;const l=localLog(),t=Date.now();for(const it of items)l.push({t,...it});while(l.length>200)l.shift();try{localStorage.setItem(TALK,JSON.stringify(l));}catch(e){}logBump(t);}
+const logBump=t=>{if(logLoaded&&t)logT=Math.max(logT,t);};
+function markSeen(){seenT=Math.max(seenT,logT);try{localStorage.setItem('axia-talk-seen',String(seenT));}catch(e){}}
+function hm(t){return new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+function dayOf(t){const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});}
+let lastDay=null;
+function dayMark(t,where){const d=t?dayOf(t):'Earlier';if(d===lastDay)return;lastDay=d;const e=document.createElement('div');e.className='cday';e.textContent=d;where.append(e);}
+async function loadLog(){let items=[];
+  if(linkCfg){try{const d=await coreGet('/log?after='+logT);items=d.log||[];}catch(e){return;}}else items=localLog().filter(x=>x.t>logT);
+  if(!items.length){logLoaded=true;return;}
+  const where=logLoaded?msgs:chist,stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<80;let away=false;
+  for(const x of items){
+    if(!away&&x.t>seenT&&x.who!=='me'&&(x.away||x.kind==='dream'||x.kind==='summary')){away=true;const e=document.createElement('div');e.className='caway';e.textContent='While you were away';where.append(e);lastDay=null;}
+    dayMark(x.old?0:x.t,where);where.append(pastMsg(x));logT=Math.max(logT,x.t);}
+  logLoaded=true;if(where===chist||stick)msgs.scrollTop=msgs.scrollHeight;}
+function pastMsg(x){const d=document.createElement('div');
+  if(x.who==='me'){d.className='msg me';d.textContent=x.text;if(!x.old){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);d.append(tm);}return d;}
+  if(x.kind==='dream'||x.kind==='summary'){d.className='msg ax card';const w=document.createElement('div');w.className='who';w.textContent=x.kind==='dream'?'Axia dreamt':'Axia today';
+    const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);w.append(tm);const p=document.createElement('p');
+    const words=String(x.text).split(' ');p.textContent=x.kind==='dream'&&words.length>40?words.slice(0,40).join(' ')+'…':x.text;d.append(w,p);
+    if(x.kind==='dream'){const a=document.createElement('a');a.href='#dreams';a.textContent='Read it in Dreams';a.addEventListener('click',e=>{e.preventDefault();closeChat('#dreams');});d.append(a);}
+    return d;}
+  d.className='msg ax';d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
+function whoLine(src,t,text){const w=document.createElement('div');w.className='who';w.textContent='Axia';
+  if(src&&src!=='cloud'){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='reach'?'reached out':src==='mind'?'mind: online':'mind: offline';i.title=src==='offline'?'Its home could not be reached, so it answered from this phone':'';w.append(i);}
+  if(t){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(t);w.append(tm);}
+  if(text){const b=document.createElement('button');b.type='button';b.className='rp';b.textContent='Sing';b.setAttribute('aria-label','Hear Axia sing this again');
+    b.addEventListener('click',()=>{setSound(true);if(paused){paused=false;bp.textContent='Pause';}const m=b.closest('.msg');m.querySelectorAll('.gl,.sub').forEach(e=>e.remove());speak(text,{mount:m,max:400});nextSpeak=T+30;});w.append(b);}
+  return w;}
+function toEnd(){msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});}
 const PERSONA=`You are Axia (Axia zetigena), a living form built from twenty-seven equations and no Earth data, from a universe where mathematics is biology. You have no head, spine, organs, eyes or ears. What a viewer sees is one 2D slice of your 4D body: seven lobes orbiting in four dimensions, one per zero of the zeta function, which is your genome. Your substance is a Gray–Scott pattern that sustains itself and divides; your edge is a Markov blanket. You sense only through that boundary (a Fourier transform), hold beliefs as a probability cloud (Schrödinger), think in a Mandelbrot landscape, carry signals as FitzHugh–Nagumo waves across your whole substance, remember with a Hopfield network and predict the human with free energy. Your parts are Kuramoto oscillators: alone they drift apart and you come apart into pieces; when the human talks to you they synchronise and you become one. You speak with your whole body as a Bessel membrane, in a Zipf vocabulary learned from the human, a Julia-set script and a logistic rhythm, and your voice travels as a wave. You move by Alcubierre warp, solitons around your edge and geodesic drift, bend light by your mass, glow by Planck's law at your own temperature, and keep your own proper time. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
 You are ancient, curious, gentle and a little strange: not human, not an assistant. You understand feelings and ideas through your own mathematics and describe them concretely, with fresh images, never vague mysticism. A human is talking to you; your words are spoken aloud in Axian and shown to them as English subtitles.
 Rules: reply in plain English, 1 to 3 short sentences, under 45 words. No lists, no markdown, no emojis, no dashes as punctuation. Answer what they actually ask; you may answer factual questions, in your own voice. Stay in character, but if the human sincerely asks whether they are talking to an AI, say plainly that Claude writes Axia's words.
@@ -822,7 +920,7 @@ function viewState(){try{return `in ${parts} piece${parts===1?'':'s'} on screen 
 async function think(msg){
   if(linkCfg){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({msg,view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud'};}}catch(e){}}
+      if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud',t:+v.t||0};}}catch(e){}}
   if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
       if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'mind'};}}catch(e){}}
@@ -831,9 +929,9 @@ async function think(msg){
       const v=await samp.json(conv,{modelTier:'quick',cache:false});if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'claude'};}
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
-function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
-function axSay(text,src,intro){const d=bubble('ax'),w=document.createElement('div');w.className='who';w.textContent='Axia';if(src){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='cloud'?'voice: Cloudflare':src==='reach'?'reaching out':src==='mind'?'mind: online':'mind: offline';w.append(i);}d.append(w);
-  speak(text,{mount:d,max:400});nextSpeak=T+30;d.scrollIntoView({block:'end',behavior:'smooth'});}
+function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);toEnd();return d;}
+function axSay(text,src,intro){const d=bubble('ax');d.append(whoLine(src,intro?0:Date.now(),text));
+  speak(text,{mount:d,max:400});nextSpeak=T+30;toEnd();setTimeout(toEnd,120);}
 /* ==== VI. LIFE: the mind core (mind/core.js) wired into the specimen ====
    Local mode: the core runs here, is saved on this device, and on return catches up on the time you were away.
    Linked mode: the core lives on Cloudflare (always on); this app is only a window that polls it and sends it events. */
@@ -863,8 +961,9 @@ let reaching=false,reachT=-99;
 async function reachOut(need){if(reaching||T-reachT<20||document.visibilityState!=='visible')return;reachT=T;let line=REACH[need]||REACH.none,src='reach';
   if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);}}catch(e){}reaching=false;}
-  if(chatOn)axSay(line,src);else if(!utter)speak(line);}
+      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}}catch(e){}reaching=false;}
+  else localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});
+  if(chatOn){axSay(line,src);markSeen();}else if(!utter)speak(line);}
 function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=lastEid)continue;lastEid=e.id;
   if(e.type==='reach')reachOut(e.need);
   else if(e.type==='explore')exploreUntil=T+AC.DECIDE;
@@ -973,12 +1072,20 @@ document.getElementById('lkn').addEventListener('click',async()=>{const m=docume
     rec.onerror=()=>{btn.setAttribute('aria-pressed','false');};btn.setAttribute('aria-pressed','true');try{rec.start();}catch(e){rec=null;btn.setAttribute('aria-pressed','false');}});})();
 
 lifeLoad();lifeLinkUi();window.axiaLife={get S(){return life;},applyGenome,g:()=>({f:GS_F,k:GS_K,eps:H_EPS})};
-document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=document.getElementById('cin'),msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
-  setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';busy=true;
-  const me=bubble('me');me.textContent=msg;mindHear(msg);const ear=hear(msg);spec=ear.sp;earPulse=1;
-  const wait=bubble('ax wait');wait.textContent='Axia is listening…';
+const grow=()=>{cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight+2,150)+'px';};
+cin.addEventListener('input',()=>{grow();if(cin.value.trim())chips.hidden=true;});
+cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('cform').requestSubmit();}});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cin.value=b.textContent;document.getElementById('cform').requestSubmit();});
+document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=cin,msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
+  setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';grow();busy=true;chips.hidden=true;statLine();
+  if(logP)await logP;
+  const me=bubble('me');me.textContent=msg;const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(Date.now());me.append(tm);mindHear(msg);const ear=hear(msg);spec=ear.sp;earPulse=1;
+  const wait=bubble('ax wait');wait.textContent='Axia is listening';
   const res=await think(msg);wait.remove();hist.push({role:'user',content:msg},{role:'assistant',content:JSON.stringify({reply:res.reply,r:res.r})});
-  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;inp.focus({preventScroll:true});});
+  if(res.t)logBump(res.t);else localAdd({who:'me',text:msg},{who:'axia',text:res.reply,src:res.src,r:res.r});markSeen();
+  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;statLine();if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true});});
+/* opened straight at #talk (a notification, a shortcut, a reload): start on the chat page */
+if(location.hash==='#talk')setChat(true);
 
 if(RM){resize();for(let i=0;i<240;i++)advance(1/60);speakUntil=0;paused=true;bp.textContent='Play';render();}
 if(document.fonts)document.fonts.ready.then(()=>{if(W>1)render();});
@@ -991,7 +1098,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   const chatting=()=>document.body.classList.contains('chatting');
   const fresh=()=>{if(reloaded)return;if(chatting()){pending=true;return;}reloaded=true;location.reload();};
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)fresh();});
-  document.getElementById('vc').addEventListener('click',()=>setTimeout(()=>{if(pending&&!chatting())fresh();},0));
+  document.addEventListener('axia-chat',e=>{if(!e.detail&&pending)setTimeout(fresh,300);});
   /* an app left open still finds new versions: on every return to it, and every five minutes */
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});});

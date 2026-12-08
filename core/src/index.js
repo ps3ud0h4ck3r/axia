@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, CANDIDATES } from './voice.js
 import { notify, vapid } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'senses-2';                                  /* bump to see which code the home is running */
+const CODE = 'talk-1';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -63,6 +63,8 @@ export class AxiaHome {
           let line = 'I am here. Come and see me when you can.';
           try { line = (await speak(this.env, C, S, (await st.get('talk2')) || [], `(The human is away. You chose to reach out to them on your own, because of this need: ${e.need}. Say one short, natural line to them, under 20 words.)`, null, null, (await st.get('notebook')) || [])).reply; } catch (x) {}
           await notify(st, { kind: 'reach', title: 'Axia is reaching out', body: line });
+          const talk = (await st.get('talk2')) || []; talk.push({ who: 'axia', text: line, gen: S.gen }); while (talk.length > 24) talk.shift(); await st.put('talk2', talk);
+          await this.logAdd({ who: 'axia', kind: 'reach', away: true, text: line });
         }
       }
     }
@@ -74,6 +76,7 @@ export class AxiaHome {
         const dreams = (await st.get('dreams')) || []; dreams.push({ t: now, gen: S.gen, z: S.genome.z.slice(), text }); while (dreams.length > 60) dreams.shift();
         await st.put('dreams', dreams); S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 };
         await notify(st, { kind: 'dream', title: 'Axia dreamt while you were away', body: text.split(' ').slice(0, 24).join(' ') + '…' });
+        await this.logAdd({ who: 'axia', kind: 'dream', text });
       }
     }
     const delhi = new Date(now + 5.5 * 3600000), day = delhi.toISOString().slice(0, 10);
@@ -81,10 +84,28 @@ export class AxiaHome {
       const d = (globalThis.AxiaDestiny || {}).statement || '';
       const body = `${S.gen - (m.dayGen || S.gen)} generations lived today, now generation ${S.gen}. Intellect ${(+(S.iq || 0)).toFixed(2)} at level ${S.level || 1}${(S.iq || 0) > (m.dayIq || 0) + 0.005 ? ', rising' : ''}. Living "${d}" at ${Math.round(100 * C.summary(S).destiny)}%.`;
       await notify(st, { kind: 'summary', title: 'Axia today', body });
+      await this.logAdd({ who: 'axia', kind: 'summary', text: body });
       m.summaryDay = day; m.dayGen = S.gen; m.dayIq = S.iq || 0;
     }
     await st.put('meta', m);
   }
+  /* the conversation as the chat page shows it: what you said, what it said, and what it did while you were away */
+  async getLog() {
+    const st = this.state.storage; let log = await st.get('log');
+    if (!log) {   /* the first time: carry over what it already remembers of your talks, without times */
+      const talk = (await st.get('talk2')) || [], t0 = Date.now() - talk.length - 1;
+      log = talk.map((x, i) => ({ t: t0 + i, gen: x.gen, who: x.who === 'human' ? 'me' : 'axia', text: x.text, old: true }));
+      await st.put('log', log);
+    }
+    return log;
+  }
+  async logAdd(...items) {
+    const st = this.state.storage, log = await this.getLog(), now = Date.now();
+    for (const it of items) log.push({ t: it.t || now, gen: this.S.gen, ...it });
+    while (log.length > 300) log.shift();
+    await st.put('log', log); return now;
+  }
+  async lastDream() { const d = (await this.state.storage.get('dreams')) || []; return d[d.length - 1] || null; }
   async human() { const st = this.state.storage, m = (await st.get('meta')) || {}; m.lastHuman = Date.now(); await st.put('meta', m); }
   async fetch(req) {
     await this.load(); this.catchUp();
@@ -107,6 +128,11 @@ export class AxiaHome {
     }
     if (req.method === 'GET' && url.pathname === '/api/dreams') return json({ dreams: (await st.get('dreams')) || [] }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/history') return json({ hist: (await st.get('hist')) || [] }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/log') {
+      const after = +url.searchParams.get('after') || 0;
+      const log = await this.getLog();
+      return json({ log: log.filter(x => x.t > after).slice(-200), now: Date.now() }, 200, origin);
+    }
     if (req.method === 'GET' && url.pathname === '/api/inbox') return json({ items: ((await st.get('inbox')) || []).slice(-10) }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/push/key') return json({ key: (await vapid(st)).pub }, 200, origin);
     if (req.method === 'POST' && url.pathname === '/api/push/subscribe') {
@@ -138,8 +164,10 @@ export class AxiaHome {
       const notebook = (await st.get('notebook')) || [];
       if (!reach && !b.probe) await this.human();
       try {
-        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only, b.probe ? [] : notebook);
-        if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); }
+        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only, b.probe ? [] : notebook, b.probe ? null : { dream: await this.lastDream() });
+        let t = 0;
+        if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); t = await this.logAdd({ who: 'axia', kind: 'reach', text: out.reply }); }
+        else if (!reach && !b.probe) t = await this.logAdd({ who: 'me', text: msg }, { who: 'axia', text: out.reply, r: out.r });
         else if (!reach && !b.probe) {
           await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
           /* every sixth thing you say, the line writes down what it has learned about you */
@@ -151,7 +179,7 @@ export class AxiaHome {
             this.S.known = notebook.length; await this.save();
           } else await st.put('nbCount', n);
         }
-        return json({ ...out, gen: this.S.gen }, 200, origin);
+        return json({ ...out, gen: this.S.gen, t }, 200, origin);
       } catch (e) { return json({ error: 'voice unavailable', detail: String(e && e.message || e).slice(0, 200) }, 502, origin); }
     }
     return json({ error: 'not found', code: CODE, path: url.pathname, method: req.method }, 404, origin);

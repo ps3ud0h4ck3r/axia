@@ -1,6 +1,6 @@
 // Axia service worker: keeps the page and its icons available offline.
 // Bump VERSION whenever index.html changes so phones pick up the new page.
-const VERSION = 'axia-v20';
+const VERSION = 'axia-v21';
 const CORE = ['./', './about.html', './manifest.json', './mind/discoveries.js', './mind/intellect.js', './mind/destiny.js', './mind/core.js', './mind/form.js', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -42,7 +42,7 @@ self.addEventListener('push', e => {
       if (r) {
         const L = await r.json(), res = await fetch(L.url.replace(/\/$/, '') + '/inbox', { headers: { 'X-Axia-Key': L.key }, cache: 'no-store' });
         const d = await res.json(), it = (d.items || [])[d.items.length - 1];
-        if (it) { title = it.title; body = it.body; if (it.kind === 'dream') link = './#dreams'; }
+        if (it) { title = it.title; body = it.body; if (it.kind === 'dream') link = './#dreams'; else if (it.kind === 'reach' || it.kind === 'summary') link = './#talk'; }
       }
     } catch (x) {}
     await self.registration.showNotification(title, { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'axia', renotify: true, data: { link } });
