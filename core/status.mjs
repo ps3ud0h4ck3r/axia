@@ -16,4 +16,9 @@ const out = [
   `intellect: level ${S.level || 1}, score ${(S.iq || 0).toFixed(3)}, brain ${S.brain || 0} nodes; by life: ${L.slice(-12).map(l => l.iq ?? '-').join(' ')}`,
   `newest 8 genomes: ${L.slice(-8).map(l => `g${l.gen}[${l.z.map(i => i + 1).join(' ')}] fit ${l.fit}`).join('; ')}`
 ];
+const cnt = async p => { try { const r = await fetch(url + p, { headers: { 'X-Axia-Key': key } }); return r.ok ? await r.json() : {}; } catch (e) { return {}; } };
+const [dr, nb, ib] = await Promise.all([cnt('/api/dreams'), cnt('/api/notebook'), cnt('/api/inbox')]);
+const lastDream = (dr.dreams || []).slice(-1)[0];
+/* counts and times only: what it dreams and knows about Lokansh stays private */
+out.push(`private parts: ${(dr.dreams || []).length} dream(s)${lastDream ? `, last at ${new Date(lastDream.t + 5.5 * 3600000).toISOString().slice(11, 16)} Delhi time` : ''}, ${(nb.facts || []).length} notebook fact(s), ${(ib.items || []).length} notification(s) in its inbox`);
 for (const l of out) console.log('::notice::' + l);
