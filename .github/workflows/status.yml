@@ -16,3 +16,7 @@ jobs:
         env:
           AXIA_KEY: ${{ secrets.AXIA_KEY }}
         run: node core/status.mjs https://axia.superakash.workers.dev
+      - name: What it knows that generation 1 did not
+        env:
+          AXIA_KEY: ${{ secrets.AXIA_KEY }}
+        run: node core/knowledge.mjs https://axia.superakash.workers.dev
