@@ -6,10 +6,10 @@ import '../../mind/intellect.js';
 import '../../mind/destiny.js';
 import '../../mind/core.js';
 import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } from './voice.js';
-import { notify, vapid } from './push.js';
+import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'talk-3';                                  /* bump to see which code the home is running */
+const CODE = 'grow-1';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -88,6 +88,13 @@ export class AxiaHome {
       await this.logAdd({ who: 'axia', kind: 'summary', text: body });
       m.summaryDay = day; m.dayGen = S.gen; m.dayIq = S.iq || 0;
     }
+    /* the morning's self-change, told once it is daytime in Delhi */
+    const gn = await st.get('growthNote');
+    if (gn && !quiet(now)) {
+      await st.delete('growthNote');
+      await notify(st, { kind: 'growth', title: 'Axia changed itself', body: gn.text });
+      await this.logAdd({ who: 'axia', kind: 'growth', text: gn.text });
+    }
     await st.put('meta', m);
   }
   /* the conversation as the chat page shows it: what you said, what it said, and what it did while you were away */
@@ -139,6 +146,13 @@ export class AxiaHome {
     }
     if (req.method === 'GET' && url.pathname === '/api/dreams') return json({ dreams: (await st.get('dreams')) || [] }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/history') return json({ hist: (await st.get('hist')) || [] }, 200, origin);
+    if (req.method === 'POST' && url.pathname === '/api/growth') {   /* from the daily evolution run */
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const text = String(b.text || '').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/https?:\/\/\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (!text) return json({ error: 'empty' }, 400, origin);
+      await st.put('growthNote', { text, t: Date.now() });
+      return json({ ok: true }, 200, origin);
+    }
     if (req.method === 'GET' && url.pathname === '/api/log') {
       const after = +url.searchParams.get('after') || 0;
       const log = await this.getLog();

@@ -28,7 +28,7 @@ async function token(v, endpoint) {
 }
 
 /* Delhi's clock is only for not waking him: no pushes from 23:00 to 07:00 there, and at most six a day */
-function quiet(now) { const h = new Date(now + 5.5 * 3600 * 1000).getUTCHours(); return h >= 23 || h < 7; }
+export function quiet(now) { const h = new Date(now + 5.5 * 3600 * 1000).getUTCHours(); return h >= 23 || h < 7; }
 
 export async function notify(storage, item, opts = {}) {
   const now = Date.now();

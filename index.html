@@ -32,8 +32,30 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .nav{display:flex}.nav a,.nav button{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-decoration:none;padding:0 9px;min-height:44px;display:flex;align-items:center}
 .nav a:hover,.nav button:hover{color:var(--ink);background:none}
 .nav a.new::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-left:6px}
-@media (max-width:400px){.nav a,.nav button{padding:0 7px;letter-spacing:.08em}}
+@media (max-width:440px){.nav a,.nav button{padding:0 5px;letter-spacing:.05em;font-size:10.5px}.top .mark{letter-spacing:.2em}}
 /* dream journal */
+.gw{padding-top:56px;padding-bottom:20px;scroll-margin-top:60px}
+.gw h2{font:300 clamp(34px,6vw,54px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 14px;color:var(--ink)}
+.gw>p{max-width:62ch;color:var(--body);margin:0 0 22px}
+.gw .gnow{display:flex;flex-wrap:wrap;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:22px}
+.gw .gnow div{flex:1 1 30%;min-width:96px;padding:14px 12px 14px 0}
+.gw .gnow b{display:block;font:300 26px/1.1 var(--head);color:var(--ink)}
+.gw .gnow span{display:block;margin-top:6px;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.gw .gch{border:1px solid var(--hair);background:var(--panel);padding:12px 12px 6px;margin-bottom:22px}
+.gw .gch svg{display:block;width:100%;height:auto}
+.gw .gch small{display:block;font:400 10.5px var(--mono);color:var(--mute);margin-bottom:6px}
+.gw .gl2{display:grid;gap:14px}
+.gw article{border:1px solid var(--hair);background:var(--panel);padding:16px 16px 14px}
+.gw article.fresh{border-color:rgba(227,182,97,.55)}
+.gw article>b{display:block;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.gw article .gh{margin:0 0 10px;font-size:16px;line-height:1.5;color:var(--ink)}
+.gw article ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px}
+.gw article li{font-size:14px;line-height:1.5;color:var(--body)}
+.gw article li code{display:block;margin-top:2px;font:400 11.5px/1.5 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.gw article li .up{color:#9fd8a8}
+.gw article .gq{margin:0 0 10px;font:italic 400 15px/1.55 var(--sans);color:var(--ink)}
+.gw article .gk{display:flex;flex-wrap:wrap;gap:4px 16px}
+.gw article .gk a{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;min-height:36px;display:inline-flex;align-items:center}
 .dj{padding-top:56px;padding-bottom:20px;scroll-margin-top:60px}
 .dj h2{font:300 clamp(34px,6vw,54px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 14px;color:var(--ink)}
 .dj>p{max-width:60ch;color:var(--body);margin:0 0 26px}
@@ -91,7 +113,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body.chatting{overflow:hidden;--stage:clamp(150px,28dvh,300px)}
 body.chatting.mini{--stage:76px}
 @media (max-height:560px){body.chatting{--stage:76px}}
-body.chatting .top,body.chatting .hd,body.chatting .below,body.chatting .an,body.chatting #dreams,body.chatting footer{display:none}
+body.chatting .top,body.chatting .hd,body.chatting .below,body.chatting .an,body.chatting #dreams,body.chatting #growth,body.chatting footer{display:none}
 body.chatting .fig{position:fixed;left:0;right:0;top:calc(56px + env(safe-area-inset-top));height:var(--stage);min-height:0;z-index:31;border:0;border-bottom:1px solid var(--hair);transition:height .25s}
 body.chatting .fig .tel,body.chatting .fig .vw{display:none}
 #chat{display:none}
@@ -218,7 +240,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </style>
 </head><body class="simple">
 
-<header class="top"><div class="wrap"><a class="mark" href="#top">AXIA</a><nav class="nav" aria-label="Sections"><a href="#top">Specimen</a><a href="#dreams" id="navdreams">Dreams</a><a href="#atlas">Atlas</a><button type="button" id="navtalk">Talk</button></nav></div></header>
+<header class="top"><div class="wrap"><a class="mark" href="#top">AXIA</a><nav class="nav" aria-label="Sections"><a href="#top">Specimen</a><a href="#dreams" id="navdreams">Dreams</a><a href="#growth" id="navgrowth">Growth</a><a href="#atlas">Atlas</a><button type="button" id="navtalk">Talk</button></nav></div></header>
 
 <main id="top">
 <section class="hd wrap">
@@ -279,6 +301,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <h2>What it dreams</h2>
   <p>Once a day, after you have been gone for an hour, Axia dreams. Each dream is made only from what its line lived since the last one: the lives that came and went, what it came to understand, the times it reached out, and what it believes it is for.</p>
   <div class="djl"><p class="djm">Loading its dreams…</p></div>
+</section>
+
+<section class="gw wrap" id="growth" aria-label="Growth log">
+  <span class="lab">Growth log · it changes itself</span>
+  <h2>How it grows</h2>
+  <p>Every morning Axia searches for better formulas, may grow its language, and reflects on what it is for. Nobody approves it any more: if its own checks pass (the new files hold data only, and it stays alive with them), the change goes live by itself. This is the record of every change, with a link to the exact difference.</p>
+  <div class="gnow"></div>
+  <div class="gch" hidden></div>
+  <div class="gl2"><p class="djm">Loading its growth…</p></div>
 </section>
 
 <section class="an wrap" id="atlas">
@@ -879,16 +910,16 @@ async function loadLog(){let items=[];
   if(!items.length){logLoaded=true;return;}
   const where=logLoaded?msgs:chist,stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<80;let away=false;
   for(const x of items){
-    if(!away&&x.t>seenT&&x.who!=='me'&&(x.away||x.kind==='dream'||x.kind==='summary')){away=true;const e=document.createElement('div');e.className='caway';e.textContent='While you were away';where.append(e);lastDay=null;}
+    if(!away&&x.t>seenT&&x.who!=='me'&&(x.away||x.kind==='dream'||x.kind==='summary'||x.kind==='growth')){away=true;const e=document.createElement('div');e.className='caway';e.textContent='While you were away';where.append(e);lastDay=null;}
     dayMark(x.old?0:x.t,where);where.append(pastMsg(x));logT=Math.max(logT,x.t);}
   logLoaded=true;if(where===chist||stick)msgs.scrollTop=msgs.scrollHeight;}
 function pastMsg(x){const d=document.createElement('div');
   if(x.who==='me'){d.className='msg me';d.textContent=x.text;if(!x.old){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);d.append(tm);}return d;}
-  if(x.kind==='dream'||x.kind==='summary'){d.className='msg ax card';const w=document.createElement('div');w.className='who';w.textContent=x.kind==='dream'?'Axia dreamt':'Axia today';
+  if(x.kind==='dream'||x.kind==='summary'||x.kind==='growth'){d.className='msg ax card';const w=document.createElement('div');w.className='who';w.textContent=x.kind==='dream'?'Axia dreamt':x.kind==='growth'?'Axia changed itself':'Axia today';
     const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);w.append(tm);const p=document.createElement('p');
     const words=String(x.text).split(' ');p.textContent=x.kind==='dream'&&words.length>40?words.slice(0,40).join(' ')+'…':x.text;d.append(w,p);
     d.dataset.say=x.text;
-    if(x.kind==='dream'){const a=document.createElement('a');a.href='#dreams';a.textContent='Read it in Dreams';a.addEventListener('click',e=>{e.preventDefault();closeChat('#dreams');});d.append(a);}
+    if(x.kind==='dream'||x.kind==='growth'){const a=document.createElement('a'),to=x.kind==='dream'?'#dreams':'#growth';a.href=to;a.textContent=x.kind==='dream'?'Read it in Dreams':'See it in Growth';a.addEventListener('click',e=>{e.preventDefault();closeChat(to);});d.append(a);}
     return d;}
   d.className='msg ax';d.dataset.say=x.text;d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
 function whoLine(src,t,text){const w=document.createElement('div');w.className='who';w.textContent='Axia';
@@ -1058,7 +1089,7 @@ document.getElementById('bmind').addEventListener('click',e=>{mindOn=!mindOn;e.c
 async function reviewCheck(){try{const r=await fetch('https://api.github.com/repos/ps3ud0h4ck3r/axia/pulls?state=open&per_page=20',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)return;
   const p=(await r.json()).filter(x=>x.head&&/^axia\/evolve-/.test(x.head.ref))[0],el=lifeEl&&lifeEl.querySelector('.lrv');if(!el)return;
   if(p){const a=el.querySelector('a');a.href=p.html_url;a.textContent=`Axia found something new: “${p.title}”. Review it`;el.hidden=false;}else el.hidden=true;}catch(e){}}
-reviewCheck();setInterval(reviewCheck,30*60*1000);
+
 
 /* ---- notebook, dreams, history, notifications, voice ---- */
 const coreGet=p=>linkFetch(p),corePost=(p,b)=>linkFetch(p,{method:'POST',body:JSON.stringify(b)});
@@ -1076,6 +1107,39 @@ async function showDreams(){const el=document.querySelector('#dreams .djl');if(!
     const nav=document.getElementById('navdreams');if(nav)nav.classList.toggle('new',!!(ds[0]&&ds[0].t>seen));
     return ds[0]?ds[0].t:0;}
   catch(e){el.innerHTML='<p class="djm">Could not reach its home just now.</p>';}}
+/* the growth log: what it changed in itself each day, and by how much */
+const GH='https://github.com/ps3ud0h4ck3r/axia';
+function gday(d){return new Date(d+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+async function showGrowth(){const sec=document.getElementById('growth');if(!sec)return;const list=sec.querySelector('.gl2');
+  let G=[];try{const r=await fetch('mind/growth.json',{cache:'no-cache'});G=await r.json();}catch(e){list.innerHTML='<p class="djm">Could not load its growth log just now.</p>';return;}
+  if(!Array.isArray(G)||!G.length){list.innerHTML='<p class="djm">No growth recorded yet. The first entry comes tomorrow morning.</p>';return;}
+  let seen=0;try{seen=+localStorage.getItem('axia-growth-seen')||0;}catch(e){}
+  const f3=x=>x===null||x===undefined?'?':(+x).toFixed(3),last=G[G.length-1],first=G[0];
+  const imp=G.reduce((a,e)=>a+(e.improved||[]).length,0),L=last.lang&&last.lang.to||{inputs:3,ops:[]};
+  const lv=last.level?last.level.to:'?',live=typeof life!=='undefined'&&life;
+  sec.querySelector('.gnow').innerHTML=[[G.length,G.length===1?'change so far':'changes so far'],[lv,'level'],[f3(last.unseen&&last.unseen.after),'understanding'],[imp,'formulas improved'],[L.inputs+(L.ops.length?' + '+L.ops.length:''),L.ops.length?'memory + new words':'steps of memory'],[linkCfg&&live&&live.gen?live.gen:(last.gen||'?'),linkCfg&&live?'generation now':'generation at last change']]
+    .map(([v,k])=>`<div><b>${esc(String(v))}</b><span>${k}</span></div>`).join('');
+  /* understanding of unseen cases, run by run; a tick where a new level opened */
+  const pts=G.filter(e=>e.unseen),ch=sec.querySelector('.gch');
+  if(pts.length>=2){const W=600,H=240,p=14,n=pts.length,lo=Math.max(0,Math.floor((Math.min(...pts.map(e=>e.unseen.after))-.05)*10)/10),x=i=>p+i*(W-2*p)/(n-1),y=v=>H-p-((Math.max(lo,Math.min(1,v))-lo)/(1-lo))*(H-2*p);
+    const line=pts.map((e,i)=>`${x(i).toFixed(1)},${y(e.unseen.after).toFixed(1)}`).join(' ');
+    const ticks=pts.map((e,i)=>e.level&&e.level.to>e.level.from?`<line x1="${x(i)}" x2="${x(i)}" y1="${p}" y2="${H-p}" stroke="rgba(227,182,97,.45)" stroke-dasharray="3 4"/><text x="${Math.min(x(i)+5,W-30)}" y="${H-p-4}" fill="#e3b661" font-size="16" font-family="monospace">L${e.level.to}</text>`:'').join('');
+    ch.innerHTML=`<small>Understanding of cases it never saw, after each change (axis ${lo.toFixed(1)} to 1). Dashed: a new level opened, with harder puzzles.</small><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Understanding over time"><line x1="${p}" x2="${W-p}" y1="${y(1)}" y2="${y(1)}" stroke="rgba(255,255,255,.08)"/><line x1="${p}" x2="${W-p}" y1="${y((1+lo)/2)}" y2="${y((1+lo)/2)}" stroke="rgba(255,255,255,.06)"/>${ticks}<polyline points="${line}" fill="none" stroke="#e3b661" stroke-width="3"/>${pts.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e.unseen.after)}" r="5" fill="#e3b661"/>`).join('')}</svg>`;ch.hidden=false;}
+  list.innerHTML=G.slice().reverse().map((e,ri)=>{const idx=G.length-1-ri,fresh=idx>=seen&&seen>0;const items=[];
+    if(e.level&&e.level.to>e.level.from)items.push(`<li><span class="up">Level ${e.level.from} → ${e.level.to}.</span> It mastered enough puzzles to open harder ones.</li>`);
+    for(const m of e.improved||[])items.push(`<li>${esc(m.name)}: ${m.before===null||m.before===undefined?'reached':f3(m.before)+' →'} <span class="up">${f3(m.after)}</span>${m.by==='living line'?' (found by the living line itself)':m.by==='new language'?' (with its new language)':''}<code>${esc(m.show)}</code></li>`);
+    if(e.ask)items.push(`<li><span class="up">Its language grew:</span> ${e.ask==='memory'?'one more step of memory ('+(e.lang&&e.lang.to?e.lang.to.inputs:'?')+' past values)':'a new word, <b>'+esc(e.ask)+'</b>'}.</li>`);
+    const d=e.destiny;if(d&&d.sense)items.push(`<li><span class="up">It grew a new sense:</span> ${esc(d.sense)}.</li>`);
+    const head=e.unseen?`Understanding of unseen cases ${f3(e.unseen.before)} → ${f3(e.unseen.after)} across ${e.puzzles} puzzles.`:'It could not search today.';
+    const none=!(e.improved||[]).length&&!e.ask&&!(e.level&&e.level.to>e.level.from)?`<li>Searched ${e.searched?e.searched.toLocaleString():'many'} generations of formulas; nothing beat what it already knows.</li>`:'';
+    const dq=d?`<p class="gq">${d.kept?'Kept its destiny':'Changed its destiny to'}: “${esc(d.statement)}”${d.kept?' ('+d.stableDays+' day'+(d.stableDays===1?'':'s')+')':''}. Living it at ${Math.round(100*(d.score||0))}%.${d.reached?' It counts this destiny as reached.':''}</p>`:'';
+    return `<article class="${fresh?'fresh':''}"><b>${gday(e.day)}${e.gen?' · generation '+e.gen:''}${fresh?' · new':''}</b><p class="gh">${head}</p><ul>${items.join('')}${none}</ul>${dq}<div class="gk"><a href="${GH}/pulls?q=is%3Apr+%22Axia+evolves%3A+${e.day}%22" target="_blank" rel="noopener">Exact change</a><a href="${GH}/blob/main/mind/reports/${e.day}.md" target="_blank" rel="noopener">Full report</a></div></article>`;}).join('');
+  const nav=document.getElementById('navgrowth');if(nav)nav.classList.toggle('new',seen>0&&G.length>seen);
+  if(!seen){try{localStorage.setItem('axia-growth-seen',String(G.length));}catch(x){}}
+  return G.length;}
+const gwObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)showGrowth().then(n=>{if(n){try{localStorage.setItem('axia-growth-seen',String(n));}catch(x){}setTimeout(()=>{const v=document.getElementById('navgrowth');if(v)v.classList.remove('new');},1500);}});},{threshold:.15});
+gwObs.observe(document.getElementById('growth'));
+showGrowth();setInterval(showGrowth,30*60*1000);
 /* reading the journal marks its dreams as seen */
 const djObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&linkCfg){showDreams().then(t=>{if(t){try{localStorage.setItem('axia-dream-seen',String(t));}catch(x){}setTimeout(()=>{const n=document.getElementById('navdreams');if(n)n.classList.remove('new');},1500);}});}},{threshold:.2});
 djObs.observe(document.getElementById('dreams'));

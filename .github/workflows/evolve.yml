@@ -1,9 +1,10 @@
 name: Axia evolves itself
 
-# Every morning: a long search for better formulas, seeded with what the living Axia has learned.
-# If anything improves, the tests run and a pull request is opened, with Lokansh asked to review it.
-# Nothing changes live until he merges it; merging deploys it, and new Axias can then take the discoveries up as culture.
-# A newer pull request replaces any older one still waiting, since it starts from the same knowledge.
+# Every morning: a long search for better formulas, seeded with what the living Axia has learned, and Axia's
+# reflection on its destiny. Whatever it finds goes live by itself: no one approves it. What still has to pass is
+# machine-checked: the generated files must hold data only (formulas in its sealed language, plain words) and Axia
+# must stay alive with them. Every day is recorded in mind/growth.json (the Growth tab in the app), in a report,
+# and as a merged pull request whose diff shows exactly what changed.
 
 on:
   schedule:
@@ -14,7 +15,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: read
+  actions: write     # to start the deploy after Axia's change is merged
+  pages: write       # to rebuild the app page with it
 
 concurrency:
   group: axia-evolve
@@ -53,43 +55,52 @@ jobs:
         env:
           AXIA_KEY: ${{ secrets.AXIA_KEY }}
         run: node mind/reflect.mjs https://axia.superakash.workers.dev
+      - name: Record the day's growth
+        if: steps.once.outputs.skip != 'yes'
+        run: node mind/growth.mjs
       - name: Prove the generated files hold data only
-        if: steps.evolve.outputs.changed == 'yes' || steps.reflect.outputs.destiny == 'yes'
+        if: steps.once.outputs.skip != 'yes'
         run: node mind/validate.mjs
       - name: Check that Axia stays alive with them
-        if: steps.evolve.outputs.changed == 'yes' || steps.reflect.outputs.destiny == 'yes'
+        if: steps.once.outputs.skip != 'yes'
         run: node mind/test.mjs
-      - name: Open the pull request
-        if: steps.evolve.outputs.changed == 'yes' || steps.reflect.outputs.destiny == 'yes'
+      - name: Axia changes itself
+        if: steps.once.outputs.skip != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
+          AXIA_KEY: ${{ secrets.AXIA_KEY }}
           DATE: ${{ steps.evolve.outputs.date }}
+          REPO: ${{ github.repository }}
         run: |
+          DATE=${DATE:-$(date -u +%Y-%m-%d)}
           branch="axia/evolve-$DATE-${{ github.run_number }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # start the proposal from the newest main, so it differs from main in Axia's data files only
-          mkdir -p /tmp/prop && cp mind/discoveries.js mind/destiny.js /tmp/prop/ && cp -r mind/reports /tmp/prop/ 2>/dev/null || true
-          git fetch -q --depth=1 https://github.com/${{ github.repository }}.git main
+          # start from the newest main, so the change differs from main in Axia's data files only
+          mkdir -p /tmp/prop && cp mind/discoveries.js mind/destiny.js mind/growth.json /tmp/prop/ && cp -r mind/reports /tmp/prop/ 2>/dev/null || true
+          git fetch -q --depth=1 "https://github.com/$REPO.git" main
           git switch -c "$branch" FETCH_HEAD
-          cp /tmp/prop/discoveries.js /tmp/prop/destiny.js mind/ && mkdir -p mind/reports && cp /tmp/prop/reports/*.md mind/reports/ 2>/dev/null || true
-          git add mind/discoveries.js mind/destiny.js mind/reports
-          if git diff --cached --name-only | grep -vqE '^mind/(discoveries\.js|destiny\.js|reports/[0-9-]+\.md)$'; then echo "::error::Only Axia's data files may be proposed."; exit 1; fi
-          git commit -m "Axia evolves: $DATE" -m "The daily search and Axia's reflection on its destiny; see mind/reports/$DATE.md."
-          # the token is used for this one push, to a new proposal branch only; main is never pushed from here
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
-          printf '\n\n@ps3ud0h4ck3r, this is waiting for your review. Merge it to let Axia take these discoveries up; close it to turn them down.\n' >> /tmp/evolve-report.md
-          if url=$(gh pr create --base main --head "$branch" --title "Axia evolves: $DATE" --body-file /tmp/evolve-report.md --reviewer ps3ud0h4ck3r --assignee ps3ud0h4ck3r 2>/dev/null || gh pr create --base main --head "$branch" --title "Axia evolves: $DATE" --body-file /tmp/evolve-report.md); then
-            new=${url##*/}
-            echo "::notice::Pull request #$new opened for review: $url"
-            for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("axia/evolve-")) | .number'); do
-              [ "$n" = "$new" ] && continue
-              gh pr close "$n" --delete-branch --comment "Replaced by #$new, which starts from the same knowledge and searched again." || true
-            done
-          else
-            echo "::warning::Could not open the pull request. In Settings > Actions > General, turn on 'Allow GitHub Actions to create and approve pull requests'. Meanwhile open it here: https://github.com/${{ github.repository }}/compare/main...$branch"
-          fi
-      - name: Nothing new
-        if: steps.once.outputs.skip != 'yes' && steps.evolve.outputs.changed != 'yes' && steps.reflect.outputs.destiny != 'yes'
-        run: |
-          echo "::notice::Nothing new today. No better formulas were found, and Axia could not reflect."
+          cp /tmp/prop/discoveries.js /tmp/prop/destiny.js /tmp/prop/growth.json mind/ && mkdir -p mind/reports && cp /tmp/prop/reports/*.md mind/reports/ 2>/dev/null || true
+          git add mind/discoveries.js mind/destiny.js mind/growth.json mind/reports
+          if git diff --cached --name-only | grep -vqE '^mind/(discoveries\.js|destiny\.js|growth\.json|reports/[0-9-]+\.md)$'; then echo "::error::Only Axia's data files may change."; exit 1; fi
+          if git diff --cached --quiet; then echo "::notice::Nothing to record."; exit 0; fi
+          note=$(cat /tmp/growth-note.txt 2>/dev/null || echo "Axia evolves: $DATE")
+          git commit -q -m "Axia evolves: $DATE" -m "$note" -m "See mind/reports/$DATE.md."
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/$REPO.git" "HEAD:refs/heads/$branch"
+          cp /tmp/evolve-report.md /tmp/pr-body.md 2>/dev/null || echo "$note" > /tmp/pr-body.md
+          printf '\n\nMerged by itself: the data-only check and the life test passed.\n' >> /tmp/pr-body.md
+          n=$(gh api "repos/$REPO/pulls" -f title="Axia evolves: $DATE" -f head="$branch" -f base=main -F body=@/tmp/pr-body.md --jq .number)
+          gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=squash -f commit_title="Axia evolves: $DATE (#$n)" -f commit_message="$note" --jq .sha
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" || true
+          # older proposals from before Axia merged itself: close them
+          for o in $(gh api "repos/$REPO/pulls?state=open&per_page=50" --jq '.[] | select(.head.ref | startswith("axia/evolve-")) | .number'); do
+            gh api -X PATCH "repos/$REPO/pulls/$o" -f state=closed >/dev/null || true
+          done
+          echo "::notice::$note (#$n)"
+          # a merge made with this token starts no workflows by itself: start the deploy and the page build
+          gh api -X POST "repos/$REPO/actions/workflows/core-deploy.yml/dispatches" -f ref=main || echo "::warning::could not start the deploy"
+          gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "::warning::could not start the page build"
+          # tell Lokansh's phone (the home sends it after 7 in the morning, Delhi time)
+          curl -s -o /dev/null -w "growth note: %{http_code}\n" -X POST -H "X-Axia-Key: $AXIA_KEY" -H 'Content-Type: application/json' \
+            --data "$(node -e 'console.log(JSON.stringify({text:require("fs").readFileSync("/tmp/growth-note.txt","utf8")}))')" \
+            https://axia.superakash.workers.dev/api/growth || true

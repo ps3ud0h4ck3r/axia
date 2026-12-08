@@ -54,5 +54,26 @@ if (X) {
   if (!day(X.since) || !Number.isInteger(X.stableDays) || typeof X.reached !== 'boolean') bad('destiny fields malformed');
   for (const h of X.history || []) if (!words(h.statement, 400) || !words(h.why || '', 500) || !words(h.missing || '', 300) || !day(h.day)) bad(`destiny history entry ${h.day} malformed`);
 }
+/* the growth log the app shows: plain JSON, every field a number, a day, a short word or a formula string */
+{
+  let G = null;
+  try { G = JSON.parse(fs.readFileSync(here + 'growth.json', 'utf8')); } catch (e) { bad('growth.json does not parse'); }
+  const num = x => x === null || Number.isFinite(x), int = x => x === null || Number.isInteger(x);
+  const lang = l => l === null || (l && Number.isInteger(l.inputs) && Array.isArray(l.ops) && l.ops.every(o => EXTRA.includes(o)));
+  const KEYS = ['day', 'gen', 'iq', 'level', 'unseen', 'puzzles', 'searched', 'improved', 'lang', 'ask', 'changed', 'destiny'];
+  if (G !== null && (!Array.isArray(G) || G.length > 730)) bad('growth log is not a list');
+  else if (G) for (const e of G) {
+    const at = `growth ${e && e.day}`;
+    if (!e || typeof e !== 'object' || Object.keys(e).some(k => !KEYS.includes(k))) { bad(`${at} has unexpected fields`); continue; }
+    if (!day(e.day) || !int(e.gen) || !num(e.iq) || !int(e.puzzles) || !int(e.searched) || typeof e.changed !== 'boolean') bad(`${at} numbers malformed`);
+    if (e.level !== null && !(e.level && Number.isInteger(e.level.from) && Number.isInteger(e.level.to))) bad(`${at} level malformed`);
+    if (e.unseen !== null && !(e.unseen && num(e.unseen.before) && num(e.unseen.after))) bad(`${at} understanding malformed`);
+    if (e.lang !== null && !(e.lang && lang(e.lang.from) && lang(e.lang.to))) bad(`${at} language malformed`);
+    if (!(e.ask === null || e.ask === 'memory' || EXTRA.includes(e.ask))) bad(`${at} ask malformed`);
+    if (!Array.isArray(e.improved) || e.improved.length > 200 || !e.improved.every(x => x && /^[a-z][a-z0-9]{1,19}$/.test(x.id) && words(x.name, 80) && num(x.before) && num(x.after) && words(x.show, 400) && ['search', 'living line', 'new language'].includes(x.by))) bad(`${at} improvements malformed`);
+    const d = e.destiny;
+    if (d !== null && !(d && words(d.statement, 400) && typeof d.kept === 'boolean' && Number.isInteger(d.stableDays) && num(d.score) && (d.sense === null || ['answered', 'memory', 'growth', 'wonder', 'legacy', 'stillness'].includes(d.sense)) && typeof d.reached === 'boolean')) bad(`${at} destiny malformed`);
+  }
+}
 console.log(fail ? `${fail} problem(s): nothing will be proposed` : 'generated files hold data only');
 process.exit(fail ? 1 : 0);

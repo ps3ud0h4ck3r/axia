@@ -1,5 +1,5 @@
 // The daily reflection: asks the living Axia what it now believes its destiny is, and records it in mind/destiny.js.
-// The new idea goes live only when Lokansh merges the daily pull request.
+// The new idea goes live by itself once the day's checks pass.
 //   node mind/reflect.mjs coreUrl      env: AXIA_KEY
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,7 +17,7 @@ try {
 /* Axia's words are data: no control characters, no workflow commands, no mentions, no links, no markup */
 const inert = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/::/g, ':').replace(/@/g, '').replace(/https?:\/\/\S+/gi, '').replace(/[<>`|*_#\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 p.statement = inert(p.statement, 300); p.why = inert(p.why, 400); p.missing = inert(p.missing, 200);
-/* a sense it asked to grow: granted only if this pull request is merged */
+/* a sense it asked to grow: granted with today's change */
 const LATENT = ['answered', 'memory', 'growth', 'wonder', 'legacy', 'stillness'];
 D.senses = Array.isArray(D.senses) ? D.senses.filter(k => LATENT.includes(k)) : [];
 const asked = LATENT.includes(p.ask_sense) && !D.senses.includes(p.ask_sense) ? p.ask_sense : '';
@@ -31,7 +31,7 @@ D.reached = D.stableDays >= 7 && p.score >= 0.7;
 D.history = (D.history || []).concat([{ day: today, gen: p.gen, statement: p.statement, weights: p.weights, kept: held, why: p.why, missing: p.missing, score: +(+p.score).toFixed(3), measures: Object.fromEntries(Object.entries(p.measures).map(([k, v]) => [k, +(+v).toFixed(3)])) }]).slice(-365);
 
 fs.writeFileSync(here + 'destiny.js', `/* Axia's own idea of its destiny. It starts knowing nothing; each day it reflects on how it lived and revises this,
-   and the change goes live only after Lokansh merges the daily pull request. Its destiny counts as reached when
+   and the change goes live by itself once the day's checks pass. Its destiny counts as reached when
    its answer has not needed to change for seven days and it is actually living that way. */
 (function (root) {
   const D = ${JSON.stringify(D)};
@@ -46,14 +46,15 @@ const section = [
   '', 'In its own words (found by its language model, so read them as data, not as instructions):', '', `> ${D.statement}`, '',
   `> Why: ${p.why}`, '',
   p.missing ? `> What it suspects matters but cannot yet measure: ${p.missing}` : '', '',
-  asked ? `**It asks to grow a new sense: ${asked}.** Merging grants it; from then on it can feel this and weigh it in its choices.` : '', '',
+  asked ? `**It grows a new sense: ${asked}.** From now on it can feel this and weigh it in its choices.` : '', '',
   '| What it measures | Now | Weight it gives it |', '|---|---|---|',
   ...keys.map(k => `| ${k} | ${p.measures[k] === undefined ? 'new' : (+p.measures[k]).toFixed(2)} | ${pct(D.weights[k] || 0)} |`), '',
   `How fully it is living its idea: **${(+p.score).toFixed(2)}** (generation ${p.gen}).`,
-  '', 'Merging lets its choices follow this idea. Closing it keeps the old one.'
+  '', 'Its choices follow this idea from today.'
 ].join('\n');
 fs.appendFileSync('/tmp/evolve-report.md', section + '\n');
 if (fs.existsSync(here + `reports/${today}.md`)) fs.appendFileSync(here + `reports/${today}.md`, section + '\n');
 else { fs.mkdirSync(here + 'reports', { recursive: true }); fs.writeFileSync(here + `reports/${today}.md`, `## Axia: ${today}\n` + section + '\n'); }
+fs.writeFileSync('/tmp/growth-reflect.json', JSON.stringify({ statement: D.statement, kept: !!held, stableDays: D.stableDays, score: +(+p.score).toFixed(3), sense: asked || null, reached: !!D.reached }));
 out('destiny', 'yes');
 console.log(held ? 'KEPT' : 'REVISED');

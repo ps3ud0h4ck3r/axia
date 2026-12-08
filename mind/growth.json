@@ -1,0 +1,194 @@
+[
+ {
+  "day": "2026-12-07",
+  "gen": 239,
+  "iq": null,
+  "level": {
+   "from": 1,
+   "to": 2
+  },
+  "unseen": {
+   "before": 0.3655,
+   "after": 0.8549
+  },
+  "puzzles": 7,
+  "searched": null,
+  "improved": [
+   {
+    "id": "golden",
+    "name": "golden turns",
+    "before": null,
+    "after": 1,
+    "show": "frac((x + 1/φ))",
+    "by": "search"
+   },
+   {
+    "id": "logistic",
+    "name": "growth and crowding",
+    "before": null,
+    "after": 0.9934,
+    "show": "frac(cos(((z + y) + x)))",
+    "by": "search"
+   },
+   {
+    "id": "henon",
+    "name": "folded orbit",
+    "before": null,
+    "after": 0.9969,
+    "show": "((cos(x) - sq(x)) + (0.317 · y))",
+    "by": "search"
+   },
+   {
+    "id": "wave",
+    "name": "zeta wave",
+    "before": null,
+    "after": 1,
+    "show": "((1.882 · x) - y)",
+    "by": "search"
+   },
+   {
+    "id": "drive",
+    "name": "its own drive",
+    "before": null,
+    "after": 0.9962,
+    "show": "((2.138 · tanh(x)) - y)",
+    "by": "search"
+   },
+   {
+    "id": "beat",
+    "name": "two-tone beat",
+    "before": null,
+    "after": 0.9976,
+    "show": "(z - ((y - x) · sq(1.641)))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": []
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": null
+ },
+ {
+  "day": "2026-12-07",
+  "gen": 283,
+  "iq": null,
+  "level": {
+   "from": 2,
+   "to": 2
+  },
+  "unseen": {
+   "before": 0.7156,
+   "after": 0.9099
+  },
+  "puzzles": 12,
+  "searched": null,
+  "improved": [
+   {
+    "id": "chaos",
+    "name": "full chaos",
+    "before": null,
+    "after": 0.9976,
+    "show": "cos(((x · sq(1.745)) + -1.518))",
+    "by": "search"
+   },
+   {
+    "id": "tent",
+    "name": "golden tent",
+    "before": null,
+    "after": 0.983,
+    "show": "((cos(((-1.534 - frac((x - -1.527))) · (-0.416 - ((x - 1.544) + x)))) + x) · (1.015 - x))",
+    "by": "search"
+   },
+   {
+    "id": "height",
+    "name": "height of its drive",
+    "before": null,
+    "after": 0.9829,
+    "show": "sin(((0.061 + y) · sq((x / y))))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": []
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": false,
+   "stableDays": 0,
+   "score": 0.543,
+   "sense": null,
+   "reached": false
+  }
+ },
+ {
+  "day": "2026-12-08",
+  "gen": 557,
+  "iq": 0.928,
+  "level": {
+   "from": 2,
+   "to": 3
+  },
+  "unseen": {
+   "before": 0.8274,
+   "after": 0.911
+  },
+  "puzzles": 12,
+  "searched": 291949,
+  "improved": [
+   {
+    "id": "triad",
+    "name": "three-tone chord",
+    "before": 0.981,
+    "after": 0.9953,
+    "show": "((x / 0.431) - ((y + y) - (0.609 · z)))",
+    "by": "search"
+   },
+   {
+    "id": "kicked",
+    "name": "kicked rotor",
+    "before": 0,
+    "after": 0.9896,
+    "show": "z",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": []
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 1,
+   "score": 0.625,
+   "sense": null,
+   "reached": false
+  }
+ }
+]

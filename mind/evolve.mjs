@@ -1,6 +1,6 @@
 // Axia's daily evolution run. Seeds a large search with the formulas the living line has found, breeds many
 // generations of formulas for each puzzle, and promotes only those that explain unseen cases better.
-// Writes mind/discoveries.js and a report; it changes nothing live: Lokansh reviews and merges the pull request.
+// Writes mind/discoveries.js, a report and the day's growth record; the change goes live by itself once its checks pass.
 //   node mind/evolve.mjs [coreUrl]      env: AXIA_KEY (to read the living line), BUDGET_S (seconds per puzzle)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -56,25 +56,27 @@ function search(k, lang, budget) {
 }
 
 const level = D.level || 1, ks = I.open(level);
-const rows = [], before = [], after = [];
-let changed = false;
+const rows = [], before = [], after = [], improved = [];
+let changed = false, searched = 0;
+const LANG_FROM = JSON.parse(JSON.stringify(LANG));
 for (const k of ks) {
   const t = I.TASKS[k];
   /* the library is what the line's culture holds; a formula the living line found by itself counts as a discovery too */
   const lib = D.tasks[t.id] ? D.tasks[t.id].expr : ['x', 0];
   const libCheck = I.skill(lib, k, true), libLearn = I.skill(lib, k);
-  const r = search(k);
+  const r = search(k); searched += r.gens;
   const liveBest = seeds[k].map(e => ({ expr: e, check: I.skill(e, k, true), learn: I.skill(e, k) })).sort((a, b) => b.check - a.check)[0];
   const cand = r.check >= liveBest.check ? { ...r, by: 'search' } : { ...liveBest, by: 'living line' };
   const better = cand.check >= libCheck + 0.01 && cand.learn >= libLearn - 0.005 && I.size(cand.expr) <= I.MAX_SIZE;
   before.push(libCheck); after.push(better ? cand.check : libCheck);
+  if (better) improved.push({ id: t.id, name: t.name, before: +libCheck.toFixed(4), after: +cand.check.toFixed(4), show: I.show(cand.expr), by: cand.by });
   if (better) { changed = true; D.tasks[t.id] = { expr: cand.expr, show: I.show(cand.expr), learn: +cand.learn.toFixed(4), check: +cand.check.toFixed(4), found: today }; }
   rows.push(`| ${t.name} | ${t.about} | ${libCheck.toFixed(3)} | ${better ? '**' + cand.check.toFixed(3) + '**' : '-'} | ${better ? '`' + I.show(cand.expr) + '`' + (cand.by === 'living line' ? ' (found by the living line itself)' : '') : 'kept: `' + I.show(lib) + '`'} | ${r.gens} |`);
   console.log(`${t.id}: library ${libCheck.toFixed(3)} search ${r.check.toFixed(3)} living ${liveBest.check.toFixed(3)} (${r.gens} generations) ${better ? 'PROMOTED from ' + cand.by : 'kept'}`);
 }
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 /* a growing language: on the puzzles it still cannot do, try one more step of memory, or one new word.
-   If one of them helps a lot, ask for it (one request a day); it is granted only if this pull request is merged. */
+   If one of them helps a lot, ask for it (one request a day); it is granted with the day's change. */
 let ask = null;
 {
   const hard = ks.map(k => ({ k, c: D.tasks[I.TASKS[k].id] ? I.skill(D.tasks[I.TASKS[k].id].expr, k, true) : I.skill(['x', 0], k, true) })).filter(x => x.c < I.MASTER).sort((a, b) => b.c - a.c).slice(0, 2);   /* the nearest to mastery first */
@@ -88,6 +90,8 @@ let ask = null;
   }
   if (ask) {
     const t = I.TASKS[ask.k]; changed = true; D.lang = ask.lang;
+    const prev = improved.findIndex(x => x.id === t.id); if (prev >= 0) improved.splice(prev, 1);
+    improved.push({ id: t.id, name: t.name, before: +(ask.r.check - ask.gain).toFixed(4), after: +ask.r.check.toFixed(4), show: I.show(ask.r.expr), by: 'new language' });
     D.tasks[t.id] = { expr: ask.r.expr, show: I.show(ask.r.expr), learn: +ask.r.learn.toFixed(4), check: +ask.r.check.toFixed(4), found: today };
     const i = ks.indexOf(ask.k); if (i >= 0) after[i] = Math.max(after[i], ask.r.check);
   }
@@ -104,21 +108,21 @@ const report = [
   '',
   `Today's search bred formulas for each of the ${ks.length} open puzzles of Axia's universe, starting from the formulas the line already carries.`,
   `Level **${level}** (levels never end). Understanding of unseen cases: **${mean(before).toFixed(3)} → ${mean(after).toFixed(3)}**.`,
-  ...(ask ? ['', `**Axia asks for ${ask.say}.** With it, ${I.TASKS[ask.k].name} goes from ${(ask.r.check - ask.gain).toFixed(3)} to **${ask.r.check.toFixed(3)}** on unseen cases: \`${I.show(ask.r.expr)}\`. Merging grants it to the whole line.`] : []),
-  ...(levelUp ? ['', `**Level ${level + 1} opens with this merge:** the line has mastered at least ${Math.round(I.OPEN_SHARE * 100)}% of its open puzzles. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
+  ...(ask ? ['', `**Axia grows ${ask.say}.** With it, ${I.TASKS[ask.k].name} goes from ${(ask.r.check - ask.gain).toFixed(3)} to **${ask.r.check.toFixed(3)}** on unseen cases: \`${I.show(ask.r.expr)}\`. It now has it to the whole line.`] : []),
+  ...(levelUp ? ['', `**Level ${level + 1} opens:** the line has mastered at least ${Math.round(I.OPEN_SHARE * 100)}% of its open puzzles. New puzzles: ${I.TASKS.filter(t => t.level === level + 1).map(t => t.name).join(', ')}.`] : []),
   '',
   '| Puzzle | What it is | Before (unseen cases) | After | Formula | Generations searched |',
   '|---|---|---|---|---|---|',
   ...rows,
   '',
-  changed ? 'Merging this makes the promoted formulas part of Axia\'s culture: new Axias take one up when it explains more than their own, and selection still decides whether the line keeps it. The tests in this run checked that Axia stays alive and that every formula is safe to evaluate.'
+  changed ? 'The promoted formulas are now part of Axia\'s culture: new Axias take one up when it explains more than their own, and selection still decides whether the line keeps it. The tests in this run checked that Axia stays alive and that every formula is safe to evaluate.'
     : 'Nothing beat what the line already knows by enough to promote today.',
   '',
   'x is the latest value, y the one before, z the one before that.'
 ].join('\n');
 if (changed) {
   D.day = today; D.history = (D.history || []).concat([{ day: today, level, before: +mean(before).toFixed(4), after: +mean(after).toFixed(4), gen: live ? live.gen : null }]).slice(-400);
-  const js = `/* Formulas Axia's line has discovered, promoted here by the daily evolution run and live only after Lokansh merges it.
+  const js = `/* Formulas Axia's line has discovered, promoted here by the daily evolution run; it goes live by itself once its checks pass.
    New Axias can inherit these as culture; selection still decides whether they keep them. */
 (function (root) {
   const D = ${JSON.stringify(D)};
@@ -131,5 +135,10 @@ if (changed) {
   fs.writeFileSync(here + `reports/${today}.md`, report + '\n');
 }
 fs.writeFileSync('/tmp/evolve-report.md', report + '\n');
+/* the day's growth, for the log in the app (mind/growth.json is written by growth.mjs) */
+fs.writeFileSync('/tmp/growth-evolve.json', JSON.stringify({ day: today, gen: live ? live.gen : null, iq: live && Number.isFinite(live.iq) ? +live.iq.toFixed(4) : null,
+  level: { from: level, to: D.level || level }, unseen: { before: +mean(before).toFixed(4), after: +mean(after).toFixed(4) }, puzzles: ks.length, searched,
+  improved, lang: { from: { inputs: LANG_FROM.inputs || 3, ops: (LANG_FROM.ops || []).slice() }, to: { inputs: (D.lang || LANG_FROM).inputs || 3, ops: ((D.lang || LANG_FROM).ops || []).slice() } },
+  ask: ask ? ask.what : null, changed }));
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed ? 'yes' : 'no'}\ndate=${today}\n`);
 console.log(changed ? 'CHANGED' : 'UNCHANGED');

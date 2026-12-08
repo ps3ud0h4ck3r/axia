@@ -7,6 +7,11 @@ name: Deploy Axia core
 
 on:
   workflow_dispatch:
+    inputs:
+      probe_all:
+        description: 'Also try every candidate voice model (spends some of the daily allowance)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -83,7 +88,7 @@ jobs:
             [ "$code" = "$(grep -o "CODE = '[^']*'" core/src/index.js | cut -d"'" -f2)" ] && break
             echo "home still on $code, waiting"; sleep 10
           done
-          PROBE_ALL=${{ github.event_name == 'workflow_dispatch' }} node core/probe.mjs "$URL" || true
+          PROBE_ALL=${{ inputs.probe_all == true }} node core/probe.mjs "$URL" || true
           node -e '
             const [u,k]=process.argv.slice(1),h={headers:{"X-Axia-Key":k}};
             (async()=>{const g=async p=>{try{const r=await fetch(u+p,h);return r.ok?await r.json():{err:r.status}}catch(e){return{err:e.message}}};

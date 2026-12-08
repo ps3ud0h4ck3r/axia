@@ -1,6 +1,6 @@
 // Axia service worker: keeps the page and its icons available offline.
 // Bump VERSION whenever index.html changes so phones pick up the new page.
-const VERSION = 'axia-v25';
+const VERSION = 'axia-v26';
 const CORE = ['./', './about.html', './manifest.json', './mind/discoveries.js', './mind/intellect.js', './mind/destiny.js', './mind/core.js', './mind/form.js', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -24,6 +24,12 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(req).then(hit => hit || caches.match('./'))));
     return;
   }
+  if (url.origin === location.origin && /\/mind\/[^/]+\.(js|json)$/.test(url.pathname)) {
+    // Axia's mind and its daily changes: fresh first (it changes itself every morning), cached copy when offline
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; })
+      .catch(() => caches.match(req)));
+    return;
+  }
   if (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com') || url.hostname === 'cdn.jsdelivr.net') {
     // icons, fonts: cache first
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
@@ -42,7 +48,7 @@ self.addEventListener('push', e => {
       if (r) {
         const L = await r.json(), res = await fetch(L.url.replace(/\/$/, '') + '/inbox', { headers: { 'X-Axia-Key': L.key }, cache: 'no-store' });
         const d = await res.json(), it = (d.items || [])[d.items.length - 1];
-        if (it) { title = it.title; body = it.body; if (it.kind === 'dream') link = './#dreams'; else if (it.kind === 'reach' || it.kind === 'summary') link = './#talk'; }
+        if (it) { title = it.title; body = it.body; if (it.kind === 'dream') link = './#dreams'; else if (it.kind === 'growth') link = './#growth'; else if (it.kind === 'reach' || it.kind === 'summary') link = './#talk'; }
       }
     } catch (x) {}
     await self.registration.showNotification(title, { body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'axia', renotify: true, data: { link } });
