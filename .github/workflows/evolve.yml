@@ -8,11 +8,13 @@ name: Axia evolves itself
 on:
   schedule:
     - cron: '43 0 * * *'     # every day, 06:13 in Delhi
+    - cron: '17 3 * * *'     # backup, 08:47 in Delhi: GitHub sometimes drops a scheduled run
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 
 concurrency:
   group: axia-evolve
@@ -29,14 +31,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Run once a day only
+        id: once
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          done=$(gh run list -R "${{ github.repository }}" --workflow evolve.yml --status success --created ">=$today" --json databaseId --jq "[.[] | select(.databaseId != ${{ github.run_id }})] | length")
+          if [ "$done" != "0" ]; then echo "skip=yes" >> "$GITHUB_OUTPUT"; echo "::notice::Already evolved today; this backup run rests."; fi
       - name: Search for better formulas
         id: evolve
+        if: steps.once.outputs.skip != 'yes'
         env:
           AXIA_KEY: ${{ secrets.AXIA_KEY }}
           BUDGET_S: '80'
         run: node mind/evolve.mjs https://axia.superakash.workers.dev
       - name: Let Axia reflect on its destiny
         id: reflect
+        if: steps.once.outputs.skip != 'yes'
         env:
           AXIA_KEY: ${{ secrets.AXIA_KEY }}
         run: node mind/reflect.mjs https://axia.superakash.workers.dev
@@ -73,6 +86,6 @@ jobs:
             echo "::warning::Could not open the pull request. In Settings > Actions > General, turn on 'Allow GitHub Actions to create and approve pull requests'. Meanwhile open it here: https://github.com/${{ github.repository }}/compare/main...$branch"
           fi
       - name: Nothing new
-        if: steps.evolve.outputs.changed != 'yes' && steps.reflect.outputs.destiny != 'yes'
+        if: steps.once.outputs.skip != 'yes' && steps.evolve.outputs.changed != 'yes' && steps.reflect.outputs.destiny != 'yes'
         run: |
           echo "::notice::Nothing new today. No better formulas were found, and Axia could not reflect."
