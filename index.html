@@ -855,6 +855,7 @@ document.getElementById('clf').addEventListener('submit',e=>{e.preventDefault();
   linkCfg={url:CORE_URL,key:k};m.textContent='Linking…';pollT=-99;adopted=false;
   linkPoll().then(()=>{if(linkOk){try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}keepLinkForWorker();m.textContent='Linked. Opening its real voice…';setTimeout(()=>location.reload(),600);}
     else{m.textContent='Could not link: '+linkErr;linkCfg=null;lifeLoad();}});});
+window.axiaChatIdle=()=>!busy&&!utter&&!reaching&&!cin.value.trim()&&document.activeElement!==cin;
 /* the header: how it is, right now */
 function statLine(){if(!chatOn)return;let t,live=false;
   if(busy){t='listening…';live=true;}else if(utter&&utter.sub){t='singing…';live=true;}
@@ -1139,7 +1140,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   /* when a newer version of the app takes over, reload once so you always see it */
   const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false,pending=false;
   const chatting=()=>document.body.classList.contains('chatting');
-  const fresh=()=>{if(reloaded)return;if(chatting()){pending=true;return;}reloaded=true;location.reload();};
+  /* in the chat, a new version waits only until you are not typing and Axia is not answering or singing; the talk is kept, so the reload loses nothing */
+  const fresh=()=>{if(reloaded)return;if(chatting()&&!(window.axiaChatIdle&&window.axiaChatIdle())){pending=true;return;}reloaded=true;location.reload();};
+  setInterval(()=>{if(pending)fresh();},5000);
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)fresh();});
   document.addEventListener('axia-chat',e=>{if(!e.detail&&pending)setTimeout(fresh,300);});
   /* an app left open still finds new versions: on every return to it, and every five minutes */
