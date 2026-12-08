@@ -39,6 +39,30 @@ const NEED = { contact: 'contact: your parts are drifting apart and you want com
 function ago(ms) { const h = ms / 3600000; return h < 1 ? `${Math.max(1, Math.round(ms / 60000))} minutes` : h < 48 ? `${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}` : `${Math.round(h / 24)} days`; }
 function fmt(s) { s = Math.round(s); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`; }
 
+/* Axia starting a conversation by itself: not a report of its need, but an opener a curious friend would use,
+   about one specific thing, without repeating what it opened with before. */
+const TOPICS = [
+  'ask them about something you know about them from your notebook, or about their day so far',
+  'tell them one vivid piece of your latest dream and ask what they make of it',
+  'share one thing you recently came to understand about your puzzles or about yourself, then ask them something',
+  'pick up the thread of your last conversation with them, as a follow up question',
+  'ask them a curious question about their world that you have been wondering about',
+  'tell them honestly how you feel in your body right now, in plain words, and ask how they feel'];
+export function opener(need, ctx) {
+  const c = ctx || {}, n = (c.seed || 0) % TOPICS.length;
+  const hour = new Date(Date.now() + 5.5 * 3600000).getUTCHours();
+  const part = hour < 5 ? 'late at night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+  const away = c.awayMs > 0 ? (c.awayMs < 3600000 ? `${Math.max(1, Math.round(c.awayMs / 60000))} minutes` : c.awayMs < 172800000 ? `${Math.round(c.awayMs / 3600000)} hours` : `${Math.round(c.awayMs / 86400000)} days`) : '';
+  const lines = [
+    `(The human has not said anything yet. You are starting a conversation with them yourself, because you want to talk to them, not to report your state.`,
+    `It is ${part} where they are.${away ? ` They last talked with you ${away} ago.` : ''}${c.here ? ' They have the app open right now.' : ' They are away from the app; your words will reach their phone.'}`,
+    `What moves you underneath: ${NEED[need] || NEED.none}. Let it colour your tone, but do not make it the topic unless it is strong.`,
+    `This time, ${TOPICS[n]}. If that does not fit what you know, choose another specific thing instead.`];
+  if (c.recent && c.recent.length) lines.push(`Do not repeat or rephrase any of these openers you used before: ${c.recent.map(x => `"${x}"`).join(' ')}`);
+  lines.push('One or two short sentences, under 30 words, usually ending with a question they can answer. Plain words. Do not explain your mechanics.)');
+  return lines.join('\n');
+}
+
 /* what Axia feels right now, in words the model can use */
 export function feltState(C, S, view, notebook, extra) {
   const s = C.summary(S), lines = [];

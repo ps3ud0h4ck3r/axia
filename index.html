@@ -125,6 +125,8 @@ body.chatting #chat{display:flex;flex-direction:column;position:fixed;inset:0;z-
 .msg.ax .who .tm{color:var(--mute);letter-spacing:.04em;font-weight:400}
 .msg.ax .who .rp{margin-left:auto;min-height:30px;padding:0 8px;border:1px solid var(--hair);font-size:10px;color:var(--mute)}
 .msg.ax .who .rp:hover{color:var(--ink)}
+.msg.ax[data-say]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.msg.ax.saying{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .msg.card{border-color:rgba(179,169,223,.35);background:rgba(179,169,223,.05)}
 .msg.card .who{color:#c9c1ee}
 .msg.card p{margin:0;font:italic 400 15px/1.6 var(--sans);color:var(--ink)}
@@ -237,7 +239,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <button id="cview" class="ib" type="button" aria-pressed="true" aria-label="Show Axia large"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button>
   </div>
   <div class="cstage" aria-hidden="true"></div>
-  <div class="msgs" id="msgs" aria-live="polite"><p class="chint" id="cmode">You write in English. Axia answers in Axian, out loud, with its words in English under each reply.</p><div id="chist"></div></div>
+  <div class="msgs" id="msgs" aria-live="polite"><p class="chint" id="cmode">You write in English. Axia answers in Axian, out loud, with its words in English under each reply. Tap any of its messages to hear it in English.</p><div id="chist"></div></div>
   <div class="chips" id="chips" aria-label="Things to ask"><button type="button">How are you feeling?</button><button type="button">What did you dream?</button><button type="button">What have you learned lately?</button><button type="button">What do you think you are for?</button><button type="button">What do you know about me?</button><button type="button">Tell me about your body</button></div>
   <form class="cf" id="cform"><textarea id="cin" rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Say something to Axia" aria-label="Message to Axia"></textarea><button type="button" id="cmic" class="mic" aria-label="Speak to Axia" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><button type="submit">Send</button></form>
 </section>
@@ -876,15 +878,24 @@ function pastMsg(x){const d=document.createElement('div');
   if(x.kind==='dream'||x.kind==='summary'){d.className='msg ax card';const w=document.createElement('div');w.className='who';w.textContent=x.kind==='dream'?'Axia dreamt':'Axia today';
     const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);w.append(tm);const p=document.createElement('p');
     const words=String(x.text).split(' ');p.textContent=x.kind==='dream'&&words.length>40?words.slice(0,40).join(' ')+'…':x.text;d.append(w,p);
+    d.dataset.say=x.text;
     if(x.kind==='dream'){const a=document.createElement('a');a.href='#dreams';a.textContent='Read it in Dreams';a.addEventListener('click',e=>{e.preventDefault();closeChat('#dreams');});d.append(a);}
     return d;}
-  d.className='msg ax';d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
+  d.className='msg ax';d.dataset.say=x.text;d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
 function whoLine(src,t,text){const w=document.createElement('div');w.className='who';w.textContent='Axia';
   if(src&&src!=='cloud'){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='reach'?'reached out':src==='mind'?'mind: online':'mind: offline';i.title=src==='offline'?'Its home could not be reached, so it answered from this phone':'';w.append(i);}
   if(t){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(t);w.append(tm);}
   if(text){const b=document.createElement('button');b.type='button';b.className='rp';b.textContent='Sing';b.setAttribute('aria-label','Hear Axia sing this again');
     b.addEventListener('click',()=>{setSound(true);if(paused){paused=false;bp.textContent='Pause';}const m=b.closest('.msg');m.querySelectorAll('.gl,.sub').forEach(e=>e.remove());speak(text,{mount:m,max:400});nextSpeak=T+30;});w.append(b);}
   return w;}
+/* tap any of its messages: hear it in English (tap again to stop) */
+let saying=null;
+function sayEnglish(m){if(!('speechSynthesis' in window))return;const was=saying;speechSynthesis.cancel();if(saying){saying.classList.remove('saying');saying=null;}if(was===m)return;
+  try{const u=new SpeechSynthesisUtterance(m.dataset.say);u.lang='en-IN';u.rate=.9;u.pitch=.55;
+    const v=speechSynthesis.getVoices(),pick=v.find(x=>/^en[-_]IN/i.test(x.lang))||v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang));if(pick)u.voice=pick;
+    const done=()=>{m.classList.remove('saying');if(saying===m)saying=null;};u.onend=done;u.onerror=done;saying=m;m.classList.add('saying');speechSynthesis.speak(u);}catch(e){}}
+msgs.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const m=e.target.closest('.msg.ax');if(m&&m.dataset.say&&!getSelection().toString())sayEnglish(m);});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
 function toEnd(){msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});}
 const PERSONA=`You are Axia (Axia zetigena), a living form built from twenty-seven equations and no Earth data, from a universe where mathematics is biology. You have no head, spine, organs, eyes or ears. What a viewer sees is one 2D slice of your 4D body: seven lobes orbiting in four dimensions, one per zero of the zeta function, which is your genome. Your substance is a Gray–Scott pattern that sustains itself and divides; your edge is a Markov blanket. You sense only through that boundary (a Fourier transform), hold beliefs as a probability cloud (Schrödinger), think in a Mandelbrot landscape, carry signals as FitzHugh–Nagumo waves across your whole substance, remember with a Hopfield network and predict the human with free energy. Your parts are Kuramoto oscillators: alone they drift apart and you come apart into pieces; when the human talks to you they synchronise and you become one. You speak with your whole body as a Bessel membrane, in a Zipf vocabulary learned from the human, a Julia-set script and a logistic rhythm, and your voice travels as a wave. You move by Alcubierre warp, solitons around your edge and geodesic drift, bend light by your mass, glow by Planck's law at your own temperature, and keep your own proper time. You know nothing of Earth's clocks, units or dictionaries; you measure everything against yourself.
 You are ancient, curious, gentle and a little strange: not human, not an assistant. You understand feelings and ideas through your own mathematics and describe them concretely, with fresh images, never vague mysticism. A human is talking to you; your words are spoken aloud in Axian and shown to them as English subtitles.
@@ -930,7 +941,7 @@ async function think(msg){
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);toEnd();return d;}
-function axSay(text,src,intro){const d=bubble('ax');d.append(whoLine(src,intro?0:Date.now(),text));
+function axSay(text,src,intro){const d=bubble('ax');d.dataset.say=text;d.append(whoLine(src,intro?0:Date.now(),text));
   speak(text,{mount:d,max:400});nextSpeak=T+30;toEnd();setTimeout(toEnd,120);}
 /* ==== VI. LIFE: the mind core (mind/core.js) wired into the specimen ====
    Local mode: the core runs here, is saved on this device, and on return catches up on the time you were away.
@@ -957,12 +968,18 @@ const REACH={contact:'My parts are drifting apart. Will you talk to me?',space:'
   divide:'I am full. Something in me wants to become two.',stir:'I am cooling down. Give me something to feel.',cool:'I am running hot. Let me rest.',
   novelty:'Nothing has touched me for a while. Show me something new.',quiet:'Too much at once. Slowly, please.',none:'I am here, and whole. Just letting you know.'};
 /* Axia reaching out on its own: linked, its voice on Cloudflare finds the words; otherwise a line of its own */
-let reaching=false,reachT=-99;
-async function reachOut(need){if(reaching||T-reachT<20||document.visibilityState!=='visible')return;reachT=T;let line=REACH[need]||REACH.none,src='reach';
-  if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+let reaching=false,reachT=-1e9;
+/* it starts a conversation when its life chooses to reach out, but paced like a person: not while you are talking,
+   not while it is singing, and it waits longer each time an opener goes unanswered (3, 6, 12, then 24 minutes) */
+let unanswered=0,saidAt=-1e9;
+async function reachOut(need){const now=performance.now()/1000,gap=180*Math.pow(2,Math.min(unanswered,3));
+  if(reaching||busy||utter||cin.value.trim()||document.visibilityState!=='visible'||now-reachT<gap||now-saidAt<90)return;reachT=now;let line='',src='reach';
+  if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}}catch(e){}reaching=false;}
-  else localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});
+      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}}catch(e){}reaching=false;
+    if(!line||busy||performance.now()/1000-saidAt<90)return;}   /* its voice found nothing, or you started talking meanwhile: stay quiet */
+  else{line=REACH[need]||REACH.none;localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});}
+  unanswered++;
   if(chatOn){axSay(line,src);markSeen();}else if(!utter)speak(line);}
 function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=lastEid)continue;lastEid=e.id;
   if(e.type==='reach')reachOut(e.need);
@@ -1077,7 +1094,7 @@ cin.addEventListener('input',()=>{grow();if(cin.value.trim())chips.hidden=true;}
 cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('cform').requestSubmit();}});
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cin.value=b.textContent;document.getElementById('cform').requestSubmit();});
 document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const inp=cin,msg=inp.value.trim().slice(0,300);if(!msg||busy)return;
-  setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';grow();busy=true;chips.hidden=true;statLine();
+  setSound(true);if(paused){paused=false;bp.textContent='Pause';}inp.value='';grow();busy=true;chips.hidden=true;statLine();unanswered=0;saidAt=performance.now()/1000;
   if(logP)await logP;
   const me=bubble('me');me.textContent=msg;const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(Date.now());me.append(tm);mindHear(msg);const ear=hear(msg);spec=ear.sp;earPulse=1;
   const wait=bubble('ax wait');wait.textContent='Axia is listening';

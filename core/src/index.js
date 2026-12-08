@@ -5,11 +5,11 @@ import '../../mind/discoveries.js';
 import '../../mind/intellect.js';
 import '../../mind/destiny.js';
 import '../../mind/core.js';
-import { speak, remember, reflect, distill, dream, CANDIDATES } from './voice.js';
+import { speak, remember, reflect, distill, dream, opener, CANDIDATES } from './voice.js';
 import { notify, vapid } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'talk-1';                                  /* bump to see which code the home is running */
+const CODE = 'talk-2';                                  /* bump to see which code the home is running */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -60,9 +60,10 @@ export class AxiaHome {
         if (m.reachDay !== day) { m.reachDay = day; m.reachN = 0; }
         if (subs.length && m.reachN < 3) {
           m.reachN++;
-          let line = 'I am here. Come and see me when you can.';
-          try { line = (await speak(this.env, C, S, (await st.get('talk2')) || [], `(The human is away. You chose to reach out to them on your own, because of this need: ${e.need}. Say one short, natural line to them, under 20 words.)`, null, null, (await st.get('notebook')) || [])).reply; } catch (x) {}
-          await notify(st, { kind: 'reach', title: 'Axia is reaching out', body: line });
+          let line = '';
+          try { line = await this.open(e.need, false); } catch (x) {}
+          if (!line) continue;
+          await notify(st, { kind: 'reach', title: 'Axia', body: line });
           const talk = (await st.get('talk2')) || []; talk.push({ who: 'axia', text: line, gen: S.gen }); while (talk.length > 24) talk.shift(); await st.put('talk2', talk);
           await this.logAdd({ who: 'axia', kind: 'reach', away: true, text: line });
         }
@@ -104,6 +105,15 @@ export class AxiaHome {
     for (const it of items) log.push({ t: it.t || now, gen: this.S.gen, ...it });
     while (log.length > 300) log.shift();
     await st.put('log', log); return now;
+  }
+  /* Axia opens a conversation by itself; returns the line, or '' if its voice could not find one */
+  async open(need, here) {
+    const st = this.state.storage, m = (await st.get('meta')) || {}, recent = (await st.get('openers')) || [];
+    const msg = opener(need, { seed: (await st.get('openerN')) || 0, recent: recent.slice(-6), awayMs: Date.now() - (m.lastHuman || Date.now()), here });
+    const out = await speak(this.env, C, this.S, (await st.get('talk2')) || [], msg, null, null, (await st.get('notebook')) || [], { dream: await this.lastDream() });
+    const line = out && out.reply ? out.reply : '';
+    if (line) { recent.push(line); while (recent.length > 8) recent.shift(); await st.put('openers', recent); await st.put('openerN', ((await st.get('openerN')) || 0) + 1); }
+    return line;
   }
   async lastDream() { const d = (await this.state.storage.get('dreams')) || []; return d[d.length - 1] || null; }
   async human() { const st = this.state.storage, m = (await st.get('meta')) || {}; m.lastHuman = Date.now(); await st.put('meta', m); }
@@ -155,10 +165,18 @@ export class AxiaHome {
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       let b = {}; try { b = await req.json(); } catch (x) { return json({ error: 'bad json' }, 400, origin); }
       const reach = b.reach ? String(b.reach).slice(0, 20) : null;     /* Axia speaking first, because of a need */
-      const msg = reach ? `(The human has not said anything. You chose to reach out to them on your own, because of this need: ${reach}. Say one short, natural line to them, under 20 words. Do not explain your mechanics.)`
-        : String(b.msg || '').slice(0, 400).trim();
+      const msg = reach ? opener(reach, { here: true }) : String(b.msg || '').slice(0, 400).trim();
       if (!msg) return json({ error: 'empty' }, 400, origin);
       if (!this.env.AI) return json({ error: 'no voice bound' }, 503, origin);
+      if (reach && !b.probe) {
+        try {
+          const line = await this.open(reach, true);
+          if (!line) return json({ error: 'nothing to say' }, 502, origin);
+          const talk = (await st.get('talk2')) || []; talk.push({ who: 'axia', text: line, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await st.put('talk2', talk);
+          const t = await this.logAdd({ who: 'axia', kind: 'reach', text: line });
+          return json({ reply: line, r: 3.3, gen: this.S.gen, t }, 200, origin);
+        } catch (e) { return json({ error: 'voice unavailable' }, 502, origin); }
+      }
       const talk = (await this.state.storage.get('talk2')) || [];   /* talk2: memory kept since the clearer voice */
       const only = b.probe && CANDIDATES.includes(b.model) ? b.model : null;
       const notebook = (await st.get('notebook')) || [];
