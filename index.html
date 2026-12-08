@@ -851,7 +851,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatOn)closeChat();
 function statLine(){if(!chatOn)return;let t,live=false;
   if(busy){t='listening…';live=true;}else if(utter&&utter.sub){t='singing…';live=true;}
   else{const r=+mr.value,mood=r<3?'calm':r<3.45?'steady':r<3.57?'restless':'stirred';
-    t=[life?'generation '+life.gen:'',parts===1?'whole':parts+' pieces',mood,linkCfg?(linkOk?'':'home unreachable'):'on this phone'].filter(Boolean).join(' · ');}
+    t=resting()?'voice resting till '+restTime()+' · simple replies':[life?'generation '+life.gen:'',parts===1?'whole':parts+' pieces',mood,linkCfg?(linkOk?'':'home unreachable'):'on this phone'].filter(Boolean).join(' · ');}
   if(cstat.textContent!==t)cstat.textContent=t;cstat.classList.toggle('live',live);}
 csnd.addEventListener('click',()=>setSound(!soundOn));
 cview.addEventListener('click',()=>{const mini=document.body.classList.toggle('mini');cview.setAttribute('aria-pressed',String(!mini));cview.setAttribute('aria-label',mini?'Show Axia large':'Show Axia small');try{localStorage.setItem('axia-chat-mini',mini?'1':'0');}catch(e){}});
@@ -928,10 +928,15 @@ const MIND_URL='';/* paste your Cloudflare Worker URL here, e.g. https://axia-mi
 function liveState(){return `Your live state right now: your drive has switched wings ${lobes} times; you are in ${parts} piece${parts===1?"":"s"} (unity ${fUnity.toFixed(2)}); your own clock reads τ = ${tau.toFixed(1)} (γ = ${gam.toFixed(4)}); your temperature is T = ${Tb.toFixed(2)}; your photophores are ${Rsync>.7?'in sync':'out of sync'} (R = ${Rsync.toFixed(2)}); your last surprise was ${surprise.toFixed(1)} bits; your memory holds ${mem.length?mem.map(m=>m.w).join(', '):'nothing yet'}${recall?`; the human's words just made you recall “${recall}”`:''}; your mood r is ${(+mr.value).toFixed(2)}; your motion is ${mode}; the viewer's camera is ${v360?'orbiting you in 360 degrees':'in front of you'}${Zc>1.05?`, zoomed in ${Zc.toFixed(1)} times`:''}.`;}
 /* what the window shows, for Axia's voice on Cloudflare (its felt body and lineage come from the core itself) */
 function viewState(){try{return `in ${parts} piece${parts===1?'':'s'} on screen (visual unity ${fUnity.toFixed(2)}), photophores ${Rsync>.7?'in sync':'out of sync'}, glow temperature ${Tb.toFixed(2)}, last surprise ${surprise.toFixed(1)} bits, word memory: ${mem.length?mem.map(m=>m.w).slice(0,8).join(', '):'empty'}${recall?`, these words just made it recall “${recall}”`:''}, mood r ${(+mr.value).toFixed(2)}${Zc>1.05?`, the human is zoomed in ${Zc.toFixed(1)} times`:''}`;}catch(e){return '';}}
+/* Cloudflare gives its voice a free daily budget; when it is spent, the voice rests until 00:00 UTC (5:30 AM in Delhi) */
+let voiceRest=0,restNoted=false;
+const resting=()=>voiceRest>Date.now();
+function noteRest(r){r.clone().json().then(v=>{if(/4006|daily free allocation|neurons/i.test((v&&v.detail)||'')){const d=new Date();d.setUTCHours(24,0,0,0);voiceRest=d.getTime();}}).catch(()=>{});}
+const restTime=()=>new Date(voiceRest).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 async function think(msg){
   if(linkCfg){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({msg,view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud',t:+v.t||0};}}catch(e){}}
+      if(r.ok){voiceRest=0;const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud',t:+v.t||0};}else noteRest(r);}catch(e){}}
   if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
       if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'mind'};}}catch(e){}}
@@ -973,10 +978,10 @@ let reaching=false,reachT=-1e9;
    not while it is singing, and it waits longer each time an opener goes unanswered (3, 6, 12, then 24 minutes) */
 let unanswered=0,saidAt=-1e9;
 async function reachOut(need){const now=performance.now()/1000,gap=180*Math.pow(2,Math.min(unanswered,3));
-  if(reaching||busy||utter||cin.value.trim()||document.visibilityState!=='visible'||now-reachT<gap||now-saidAt<90)return;reachT=now;let line='',src='reach';
+  if(reaching||busy||utter||resting()||cin.value.trim()||document.visibilityState!=='visible'||now-reachT<gap||now-saidAt<90)return;reachT=now;let line='',src='reach';
   if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}}catch(e){}reaching=false;
+      if(r.ok){voiceRest=0;const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}else noteRest(r);}catch(e){}reaching=false;
     if(!line||busy||performance.now()/1000-saidAt<90)return;}   /* its voice found nothing, or you started talking meanwhile: stay quiet */
   else{line=REACH[need]||REACH.none;localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});}
   unanswered++;
@@ -1100,7 +1105,8 @@ document.getElementById('cform').addEventListener('submit',async e=>{e.preventDe
   const wait=bubble('ax wait');wait.textContent='Axia is listening';
   const res=await think(msg);wait.remove();hist.push({role:'user',content:msg},{role:'assistant',content:JSON.stringify({reply:res.reply,r:res.r})});
   if(res.t)logBump(res.t);else localAdd({who:'me',text:msg},{who:'axia',text:res.reply,src:res.src,r:res.r});markSeen();
-  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;statLine();if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true});});
+  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;statLine();
+  if(res.src==='offline'&&linkCfg&&!restNoted){await new Promise(r=>setTimeout(r,600));if(resting()){restNoted=true;const n=document.createElement('p');n.className='chint';n.textContent=`Its voice on Cloudflare has used up today's free allowance, so until ${restTime()} it answers from this phone with simpler, pre-written lines.`;msgs.append(n);toEnd();}}if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true});});
 /* opened straight at #talk (a notification, a shortcut, a reload): start on the chat page */
 if(location.hash==='#talk')setChat(true);
 
