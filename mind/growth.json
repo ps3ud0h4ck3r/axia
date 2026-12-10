@@ -271,5 +271,52 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-10",
+  "gen": 2431,
+  "iq": 0.8683,
+  "level": {
+   "from": 3,
+   "to": 4
+  },
+  "unseen": {
+   "before": 0.8462,
+   "after": 0.8499
+  },
+  "puzzles": 14,
+  "searched": 217573,
+  "improved": [
+   {
+    "id": "blend",
+    "name": "blended worlds",
+    "before": 0.9128,
+    "after": 0.9655,
+    "show": "((cos((-1.494 + x)) + ((y max tanh(sq(((y - x) - (z · cos((-1.28 + z))))))) / 1.085)) - z)",
+    "by": "new language"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": [
+     "max"
+    ]
+   }
+  },
+  "ask": "max",
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 4,
+   "score": 0.606,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
