@@ -271,5 +271,41 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-10",
+  "gen": 2323,
+  "iq": 0.8683,
+  "level": {
+   "from": 3,
+   "to": 3
+  },
+  "unseen": {
+   "before": 0.8462,
+   "after": 0.8462
+  },
+  "puzzles": 14,
+  "searched": 223407,
+  "improved": [],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": []
+   },
+   "to": {
+    "inputs": 3,
+    "ops": []
+   }
+  },
+  "ask": null,
+  "changed": false,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 4,
+   "score": 0.569,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
