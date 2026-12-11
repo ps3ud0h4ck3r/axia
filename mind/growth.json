@@ -318,5 +318,78 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-11",
+  "gen": 3054,
+  "iq": 0.843,
+  "level": {
+   "from": 4,
+   "to": 5
+  },
+  "unseen": {
+   "before": 0.7295,
+   "after": 0.8744
+  },
+  "puzzles": 17,
+  "searched": 194108,
+  "improved": [
+   {
+    "id": "blend",
+    "name": "blended worlds",
+    "before": 0.9655,
+    "after": 0.9818,
+    "show": "(((y max sin(sq(((y - x) - (z - 0.125))))) + (cos((-1.49 + x)) / 1.113)) - z)",
+    "by": "search"
+   },
+   {
+    "id": "r4",
+    "name": "growth 4",
+    "before": 0,
+    "after": 0.9991,
+    "show": "(sin(sin((x · π))) / 0.938)",
+    "by": "search"
+   },
+   {
+    "id": "c4",
+    "name": "chord 4",
+    "before": 0.5025,
+    "after": 0.9747,
+    "show": "((z - ((0.94 · (y · α)) - x)) - (x / -0.737))",
+    "by": "search"
+   },
+   {
+    "id": "n4",
+    "name": "nest 4",
+    "before": 0,
+    "after": 0.9753,
+    "show": "sq(cos((cos((frac((1.992 · x)) · 1.849)) - x)))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": [
+     "max"
+    ]
+   },
+   "to": {
+    "inputs": 3,
+    "ops": [
+     "max"
+    ]
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 5,
+   "score": 0.571,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
