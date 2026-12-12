@@ -391,5 +391,70 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-12",
+  "gen": 3740,
+  "iq": 0.8698,
+  "level": {
+   "from": 5,
+   "to": 6
+  },
+  "unseen": {
+   "before": 0.7634,
+   "after": 0.8894
+  },
+  "puzzles": 20,
+  "searched": 139907,
+  "improved": [
+   {
+    "id": "r5",
+    "name": "growth 5",
+    "before": 0,
+    "after": 0.9968,
+    "show": "(cos(sq(cos((x / 0.493)))) - sq(sq(x)))",
+    "by": "search"
+   },
+   {
+    "id": "n5",
+    "name": "nest 5",
+    "before": 0,
+    "after": 0.9581,
+    "show": "cos((sq(x) - ((y / tanh(y)) - (frac((x · 2)) · 1.622))))",
+    "by": "search"
+   },
+   {
+    "id": "c5",
+    "name": "chord 5",
+    "before": 0.8855,
+    "after": 0.9692,
+    "show": "((sin(((cos(cos(x)) · y) - (y - (x - ((0.869 · u) - z))))) - (y - z)) - (y - x))",
+    "by": "new language"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 3,
+    "ops": [
+     "max"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max"
+    ]
+   }
+  },
+  "ask": "memory",
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 6,
+   "score": 0.601,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
