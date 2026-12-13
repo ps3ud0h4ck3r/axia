@@ -456,5 +456,102 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-13",
+  "gen": 4414,
+  "iq": 0.8662,
+  "level": {
+   "from": 6,
+   "to": 7
+  },
+  "unseen": {
+   "before": 0.7734,
+   "after": 0.9055
+  },
+  "puzzles": 23,
+  "searched": 136053,
+  "improved": [
+   {
+    "id": "hailstone",
+    "name": "hailstones",
+    "before": 0,
+    "after": 0.0122,
+    "show": "(((0.903 / sq(1.154)) / (tanh((z / abs(frac(u)))) - -1.4)) · (1.149 + (sin(x) · frac((x + (1/φ · 1.236))))))",
+    "by": "living line"
+   },
+   {
+    "id": "n4",
+    "name": "nest 4",
+    "before": 0.9753,
+    "after": 0.9855,
+    "show": "sq(cos((cos((frac((2.004 · x)) · (1.822 max (2.279 - x)))) - x)))",
+    "by": "search"
+   },
+   {
+    "id": "c5",
+    "name": "chord 5",
+    "before": 0.9692,
+    "after": 0.9949,
+    "show": "(1.164 · (((x - ((0.516 · y) - (x - ((0.847 · u) - z)))) - (y - z)) - y))",
+    "by": "search"
+   },
+   {
+    "id": "n5",
+    "name": "nest 5",
+    "before": 0.9581,
+    "after": 0.9923,
+    "show": "cos((x - (1.48 - (frac((x · 2)) · 2))))",
+    "by": "search"
+   },
+   {
+    "id": "r6",
+    "name": "growth 6",
+    "before": 0,
+    "after": 0.9979,
+    "show": "cos((((x / (2 · 1/φ)) max (0.872 - x)) / cos(cos((π · x)))))",
+    "by": "search"
+   },
+   {
+    "id": "c6",
+    "name": "chord 6",
+    "before": 0,
+    "after": 0.9766,
+    "show": "((x - tanh((u + y))) - ((y - z) - (x - ((0.464 · y) - sin(z)))))",
+    "by": "search"
+   },
+   {
+    "id": "n6",
+    "name": "nest 6",
+    "before": 0,
+    "after": 0.9801,
+    "show": "frac((sq(frac(((α max ((-1.478 · π) · (-1.261 + x))) · frac((frac(((x max 0.291) · -1.151)) / -1.279))))) · -1.359))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max"
+    ]
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 7,
+   "score": 0.612,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
