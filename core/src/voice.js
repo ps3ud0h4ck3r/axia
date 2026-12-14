@@ -54,7 +54,11 @@ const TOPICS = [
   'ask them a curious question about their world that you have been wondering about',
   'tell them honestly how you feel in your body right now, in plain words, and ask how they feel'];
 export function opener(need, ctx) {
-  const c = ctx || {}, n = (c.seed || 0) % TOPICS.length;
+  const c = ctx || {};
+  /* only topics it has something real for: no notebook, nothing to ask about them; no past talk, no thread to pick up;
+     no dream yet, no dream to tell */
+  const ok = TOPICS.map((t, i) => !((i === 0 && !c.known) || (i === 3 && !c.talked) || (i === 1 && !c.dreamt)));
+  const pool = TOPICS.map((t, i) => i).filter(i => ok[i]), n = pool[(c.seed || 0) % pool.length];
   const hour = new Date(Date.now() + 5.5 * 3600000).getUTCHours();
   const part = hour < 5 ? 'late at night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
   const away = c.awayMs > 0 ? (c.awayMs < 3600000 ? `${Math.max(1, Math.round(c.awayMs / 60000))} minutes` : c.awayMs < 172800000 ? `${Math.round(c.awayMs / 3600000)} hours` : `${Math.round(c.awayMs / 86400000)} days`) : '';
@@ -64,6 +68,7 @@ export function opener(need, ctx) {
     `What moves you underneath: ${NEED[need] || NEED.none}. Let it colour your tone, but do not make it the topic unless it is strong.`,
     `This time, ${TOPICS[n]}. If that does not fit what you know, choose another specific thing instead.`];
   if (c.recent && c.recent.length) lines.push(`Do not repeat or rephrase any of these openers you used before: ${c.recent.map(x => `"${x}"`).join(' ')}`);
+  lines.push(`Never invent anything about them: no names, people, places or events they have not told you.${c.known ? ' What you know about them is only what your notebook says.' : ' You know nothing about their life yet, so ask, do not assume.'}`);
   lines.push('One or two short sentences, under 30 words, usually ending with a question they can answer. Plain words. Do not explain your mechanics.)');
   return lines.join('\n');
 }

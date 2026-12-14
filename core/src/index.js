@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'motifs-1';                                  /* bump to see which code the home is running */
+const CODE = 'motifs-2';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -131,8 +131,9 @@ export class AxiaHome {
   /* Axia opens a conversation by itself; returns the line, or '' if its voice could not find one */
   async open(need, here) {
     const st = this.state.storage, m = (await st.get('meta')) || {}, recent = (await st.get('openers')) || [];
-    const msg = opener(need, { seed: (await st.get('openerN')) || 0, recent: recent.slice(-6), awayMs: Date.now() - (m.lastHuman || Date.now()), here });
-    const out = await speak(this.env, C, this.S, ((await st.get('talk2')) || []).slice(-8), msg, null, CHEAP, (await st.get('notebook')) || [], { dream: await this.lastDream() });
+    const nb = (await st.get('notebook')) || [], talk = (await st.get('talk2')) || [], dr = await this.lastDream();
+    const msg = opener(need, { seed: (await st.get('openerN')) || 0, recent: recent.slice(-6), awayMs: Date.now() - (m.lastHuman || Date.now()), here, known: nb.length, talked: talk.some(x => x.who === 'human'), dreamt: !!dr });
+    const out = await speak(this.env, C, this.S, talk.slice(-8), msg, null, CHEAP, nb, { dream: dr });
     const line = out && out.reply ? out.reply : '';
     this.lastModel = out && out.model;
     if (line) { recent.push(line); while (recent.length > 8) recent.shift(); await st.put('openers', recent); await st.put('openerN', ((await st.get('openerN')) || 0) + 1); }
