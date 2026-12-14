@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'motifs-2';                                  /* bump to see which code the home is running */
+const CODE = 'tempo-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -33,11 +33,14 @@ export class AxiaHome {
     this.S = (await this.state.storage.get('S')) || null;
     if (!this.S) { this.S = C.create(Date.now()); this.S.wall = Date.now(); await this.save(); }
     if (!(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + BEAT_MS);
+    /* how fast its life runs: 1 is its own pace; up to 16 times faster, chosen in the app. The first time, it starts
+       fast (16), because Lokansh asked to watch it grow a part */
+    if (this.tempo === undefined) { let t = await this.state.storage.get('tempo'); if (t === undefined) { t = 16; await this.state.storage.put('tempo', t); } this.tempo = t; }
     return this.S;
   }
   catchUp() {
     const now = Date.now(), gap = Math.max(0, (now - (this.S.wall || now)) / 1000);
-    if (gap > 0) { C.run(this.S, Math.min(gap, MAX_CATCHUP), gap > 60 ? 0.25 : 0.05); this.S.wall = now; }
+    if (gap > 0) { const span = Math.min(gap * (this.tempo || 1), MAX_CATCHUP); C.run(this.S, span, span > 20 ? 0.25 : 0.05); this.S.wall = now; }
   }
   async save() { await this.state.storage.put('S', this.S); this.savedGen = this.S.gen; this.savedBeat = this.S.beats || 0; }
   async alarm() {
@@ -151,7 +154,12 @@ export class AxiaHome {
       if (e.type === 'words' || e.type === 'touch') await this.human();
       return json({ ok: true, S: this.S }, 200, origin);
     }
-    if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE }, 200, origin);
+    if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE, tempo: this.tempo || 1 }, 200, origin);
+    if (req.method === 'POST' && url.pathname === '/api/tempo') {
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const x = +b.x; if (![1, 2, 4, 8, 16].includes(x)) return json({ error: 'tempo is 1, 2, 4, 8 or 16' }, 400, origin);
+      this.tempo = x; await this.state.storage.put('tempo', x); return json({ tempo: x }, 200, origin);
+    }
     const st = this.state.storage, body = async () => { try { return await req.json(); } catch (x) { return null; } };
     /* the notebook: what the line knows about you; you can read it and strike things out */
     if (req.method === 'GET' && url.pathname === '/api/notebook') return json({ facts: (await st.get('notebook')) || [] }, 200, origin);

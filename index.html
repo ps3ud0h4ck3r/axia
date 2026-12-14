@@ -64,6 +64,15 @@ html body.chatting main>section.fig{display:block!important}
 .an .part[hidden]{display:none}
 .gw .gmore{margin-top:4px;min-height:44px;padding:0 16px;border:1px solid var(--hair2);font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:none}
 .an-intro p{font-size:16px}
+.spd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.spd .lab{margin-right:6px}
+.spd button{min-height:40px;min-width:52px;padding:0 12px;border:1px solid var(--hair2);font:500 11px var(--mono);letter-spacing:.08em;color:var(--mute);background:none}
+.spd button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.spd small{flex-basis:100%;font:400 11px/1.6 var(--mono);color:var(--mute)}
+.mtoast{position:absolute;left:50%;top:84px;transform:translate(-50%,-8px);z-index:6;max-width:88%;padding:10px 14px;background:rgba(8,9,12,.88);border:1px solid rgba(227,182,97,.6);color:var(--ink);font:500 12px/1.5 var(--mono);letter-spacing:.04em;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+.mtoast.on{opacity:1;transform:translate(-50%,0)}
+.mtoast b{color:var(--acc);font-weight:500}
+body.chatting .mtoast{top:8px}
 .gw{padding-top:56px;padding-bottom:20px;scroll-margin-top:60px}
 .gw h2{font:300 clamp(34px,6vw,54px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 14px;color:var(--ink)}
 .gw>p{max-width:62ch;color:var(--body);margin:0 0 22px}
@@ -287,6 +296,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </section>
 
 <section class="fig on" data-page="specimen" aria-label="Animated specimen of Axia zetigena: a glowing translucent form, a slice of a four-dimensional shape, with self-dividing spots inside, a thin boundary line, small loci of activity, and lights around its edge that synchronise when you talk to it"><canvas id="cv"></canvas>
+  <div class="mtoast" id="mtoast" role="status" aria-live="polite"></div>
   <div class="tel" id="tel" aria-hidden="true"><span><i>r</i> 3.20</span></div>
   <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">Turn 4D</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
 </section>
@@ -309,6 +319,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="figcap">
     <p>Fig. 1 · Live slice. Tap outside the form and Axia warps toward the point; tap inside to excite it. Turn 4D, then drag, to tilt the slice through four dimensions; pinch or ± to zoom. Leave it alone and it comes apart; talk to it and it becomes one.</p>
     <div class="ctl"><button id="bp" type="button">Pause</button><button id="bm" type="button" aria-pressed="false">Sound off</button><button id="bl" type="button">Hide labels</button><button id="bmind" type="button" aria-pressed="false">Mind</button></div>
+    <div class="spd" role="group" aria-label="Evolution speed"><span class="lab">Evolution speed</span><button type="button" data-x="1">1×</button><button type="button" data-x="4">4×</button><button type="button" data-x="16">16×</button><small id="spdnote"></small></div>
   </div>
   <div class="console">
     <form id="tf"><div class="row"><label class="t lab" for="tx">Console · type anything and Axia sings it in Axian</label><input id="tx" type="text" maxlength="160" autocomplete="off" placeholder="Type anything, in any language" value="Hello Axia, what are you?"><button id="bs" type="submit">Speak</button></div></form>
@@ -975,6 +986,13 @@ document.getElementById('clf').addEventListener('submit',e=>{e.preventDefault();
   linkPoll().then(()=>{if(linkOk){try{localStorage.setItem('axia-link',JSON.stringify(linkCfg));}catch(x){}keepLinkForWorker();m.textContent='Linked. Opening its real voice…';setTimeout(()=>location.reload(),600);}
     else{m.textContent='Could not link: '+linkErr;linkCfg=null;lifeLoad();}});});
 window.axiaChatIdle=()=>!busy&&!utter&&!reaching&&!cin.value.trim()&&document.activeElement!==cin;
+/* evolution speed: on its home when linked, here on the phone otherwise */
+let tempo=1;try{tempo=+localStorage.getItem('axia-tempo')||1;}catch(e){}
+function tempoUi(x){tempo=x;document.querySelectorAll('.spd button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.x===x)));
+  const n=document.getElementById('spdnote');if(n)n.textContent=x===1?'Its own pace: a generation about every two minutes.':`${x} times its pace: a generation about every ${Math.round(123/x)} seconds; a new part tends to appear every ${Math.round(70/x)} minutes or so, and stays only if it helps.`;}
+document.querySelectorAll('.spd button').forEach(b=>b.addEventListener('click',async()=>{const x=+b.dataset.x;tempoUi(x);
+  if(linkCfg){try{await linkFetch('/tempo',{method:'POST',body:JSON.stringify({x})});}catch(e){}}else{try{localStorage.setItem('axia-tempo',String(x));}catch(e){}}}));
+tempoUi(tempo);
 /* the specimen page: one live line under its name */
 function hdLive(){const el=document.getElementById('hdlive');if(!el||!life)return;const mo=(life.genome&&life.genome.motifs||[]).length;
   el.innerHTML=`generation <b>${life.gen}</b> · <b>${mo}</b> grown part${mo===1?'':'s'} · level <b>${life.level||1}</b> · ${linkCfg?(linkOk?'living on its home':'home unreachable'):'living on this phone'}`;}
@@ -1093,14 +1111,21 @@ function lifeLoad(){try{const raw=localStorage.getItem('axia-life');if(raw)life=
   const gap=Math.max(0,(Date.now()-(life.wall||Date.now()))/1000);if(gap>1)AC.run(life,Math.min(gap,6*3600),gap>60?.25:.05);life.wall=Date.now();lastEid=life.eid;applyGenome(life.genome);}
 function lifeSave(){if(linkCfg)return;try{localStorage.setItem('axia-life',JSON.stringify(life));}catch(e){}}
 /* the genome reshapes the body: lobe paces, texture, substance recipe, signal speed, colour bands, scale of its voice */
-let MOT=[],ROS=[];
+let MOT=[],ROS=[],motGen=0,toastT=0;
+function motifToast(html){const el=document.getElementById('mtoast');if(!el)return;el.innerHTML=html;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),6000);}
 function applyGenome(g){const zv=g.z.map(i=>AC.Z[i]);GZV=zv;const r=zv.map(v=>v/zv[0]);setForm(g.z);
-  MOT=window.AxiaForm&&AxiaForm.motifs?AxiaForm.motifs(g.motifs):[];ROS=MOT.filter(m=>m.k===2).slice(0,4).map(m=>[3+2*m.n,.055*m.s,m.ph,m.sp]);
+  const before=MOT.map(m=>m.kind),gen=life&&life.gen||0;
+  MOT=window.AxiaForm&&AxiaForm.motifs?AxiaForm.motifs(g.motifs):[];
+  if(motGen&&gen-motGen>0&&gen-motGen<=4){const cnt=a=>a.reduce((c,k)=>(c[k]=(c[k]||0)+1,c),{}),b=cnt(before),a=cnt(MOT.map(m=>m.kind)),grew=[],lost=[];
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=(a[k]||0)-(b[k]||0);for(let i=0;i<d;i++)grew.push(k);for(let i=0;i<-d;i++)lost.push(k);}
+    if(grew.length){motifToast(`Generation ${gen}: it grew a new part, <b>${grew.join(', ')}</b>. Now ${MOT.length} in all.`);budFlash=T;}
+    else if(lost.length)motifToast(`Generation ${gen}: it lost a part (${lost.join(', ')}). ${MOT.length} left.`);}
+  motGen=gen;ROS=MOT.filter(m=>m.k===2).slice(0,4).map(m=>[3+2*m.n,.055*m.s,m.ph,m.sp]);
   for(let k=0;k<7;k++){ZG[k]=r[k];GZ[k]=r[k];zr[k]=r[k];TEXK[k]=3.2*r[k];TEXA[k]=.045/r[k];KAP[k]=2.3*r[k];AMP[k]=.25/r[k];LOBE[k].w=.11*r[k]*TAU/4;LOBE[k].v=.07*r[k]*TAU/4*PHI_;}
   NUB[1]=r[3];NUB[2]=r[6];const rc=AC.recipe(g);GS_F=rc.f;GS_K=rc.k;H_EPS=1/zv[0];}
 function lifeEvent(type,p){if(!life)return;AC.event(life,type,p||{});if(!linkCfg||type==='presence')return;if(type==='keys'){if(T-keysT<2)return;keysT=T;}linkPost({type,...(p||{})});}
 async function linkFetch(path,opt){const r=await fetch(linkCfg.url.replace(/\/$/,'')+path,{...opt,headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'wrong key':'core answered '+r.status);return r.json();}
-async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);linkOk=true;linkErr='';}catch(e){linkOk=false;linkErr=e.message;}}
+async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);if(d.tempo)tempoUi(d.tempo);linkOk=true;linkErr='';}catch(e){linkOk=false;linkErr=e.message;}}
 function linkPost(e){linkFetch('/event',{method:'POST',body:JSON.stringify(e)}).then(d=>{adopt(d.S);linkOk=true;}).catch(e=>{linkOk=false;linkErr=e.message;});}
 let adopted=false;
 const gKey=g=>g?g.z.join()+'|'+JSON.stringify(g.motifs||[]):'';
@@ -1141,7 +1166,7 @@ function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=last
   else if(e.type==='birth'){applyGenome(life.genome);budFlash=T;}}
   if(lastEid>life.eid)lastEid=life.eid;}
 let lifeAcc=0;
-function lifeStep(dt){if(!life)return;lifeAcc+=dt;while(lifeAcc>=.05){AC.step(life,.05);lifeAcc-=.05;}life.wall=Date.now();
+function lifeStep(dt){if(!life)return;const tp=linkCfg?1:tempo;lifeAcc+=dt*tp;const hs=tp>1?.25:.05;while(lifeAcc>=hs){AC.step(life,hs);lifeAcc-=hs;}life.wall=Date.now();
   if(T-presT>5&&document.visibilityState==='visible'){presT=T;AC.event(life,'presence');}
   if(linkCfg&&T-pollT>AC.PHI**3){pollT=T;linkPoll();}
   Kc=life.K;if(!linkCfg)drainEvents();if(T-lifeSaveT>5){lifeSaveT=T;lifeSave();}}
