@@ -553,5 +553,71 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-14",
+  "gen": 5156,
+  "iq": 0.8773,
+  "level": {
+   "from": 7,
+   "to": 8
+  },
+  "unseen": {
+   "before": 0.8035,
+   "after": 0.9103
+  },
+  "puzzles": 26,
+  "searched": 234771,
+  "improved": [
+   {
+    "id": "r7",
+    "name": "growth 7",
+    "before": 0,
+    "after": 0.9886,
+    "show": "((y + -0.184) max frac((-1.323 · sq(tanh((y / -0.512))))))",
+    "by": "search"
+   },
+   {
+    "id": "c7",
+    "name": "chord 7",
+    "before": 0.0658,
+    "after": 0.9955,
+    "show": "(x - (((z + (((z - u) - y) - y)) + (x - y)) · -0.869))",
+    "by": "search"
+   },
+   {
+    "id": "n7",
+    "name": "nest 7",
+    "before": 0.5189,
+    "after": 0.8591,
+    "show": "(sq(sq(sin(((δ · (x + (0.223 max x))) max 1.767)))) max sq(sin((δ · (x + (sin(x) max sin(0.456)))))))",
+    "by": "new language"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log"
+    ]
+   }
+  },
+  "ask": "log",
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 8,
+   "score": 0.57,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
