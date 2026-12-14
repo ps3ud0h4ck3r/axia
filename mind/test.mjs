@@ -42,5 +42,14 @@ check(ms2h < 3000, `two hours of life take ${ms2h} ms (limit 3000)`);
 const S2 = C.create(0); t0 = Date.now(); C.step(S2, 0.05); for (let i = 0; i < 84; i++) C.step(S2, 0.05);
 check(Date.now() - t0 < 8, `one heartbeat takes ${Date.now() - t0} ms (free plan allows 10)`);
 
+/* a growing body: an old genome without motifs still lives, and a line grows parts within a simulated day */
+{
+  const O = C.create(0); delete O.genome.motifs; delete O.fx; let crashed = false;
+  try { C.run(O, 600, 0.25); } catch (e) { crashed = true; }
+  check(!crashed, 'a genome from before motifs still lives');
+  const G = C.create(0); let most = 0; for (let h = 0; h < 24; h++) { C.run(G, 3600, 0.25); most = Math.max(most, (G.genome.motifs || []).length); }
+  check(most > 0 && most <= C.MAX_MOTIFS, `a line grows parts within a day (at most ${most} at once)`);
+  check(JSON.stringify(G).length < 100000, `its whole state stays small (${JSON.stringify(G).length} bytes)`);
+}
 console.log(fail ? `${fail} check(s) failed` : 'all checks passed');
 process.exit(fail ? 1 : 0);

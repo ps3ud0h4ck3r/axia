@@ -36,6 +36,35 @@
   const sig = x => 1 / (1 + Math.exp(-ALPHA * 2 * (x - 1 / PHI)));
 
   function recipe(g) { return { f: Math.SQRT2 / Z[g.z[5]], k: PHI / Z[g.z[2]] }; }
+
+  /* ---- a body that can grow: motifs ----
+     Besides its seven zeros, a genome carries a list of motif genes, [kind, a, b, c] (a, b, c index zeros). A gene can be
+     copied (a new part of the body), changed in kind, nudged, or lost, so the number of parts is not fixed. Each kind is a
+     pure mathematical form with one job in the body's balance, and every part costs mass to keep: parts that help the
+     life it actually lives are kept by selection, parts that do not are a burden. Returns are diminishing, so how many
+     parts a body carries is decided by the life it leads, not by a fixed list. */
+  const MOTIF = ['ring', 'moon', 'rosette', 'shell', 'filament', 'spiral', 'lattice', 'halo'];
+  const MAX_MOTIFS = 48;                       /* only so a phone can still draw it */
+  /* Axia's universe has slow seasons: two incommensurate tides of heat, about two and five days long. What helps a body
+     in a warm season burdens it in a cold one, so the parts that pay keep changing and the body keeps changing with them. */
+  const SEASON = [Z[0] * 3600 * PHI * 2, Z[0] * 3600 * PHI * PHI * PHI * 2];
+  function season(t) { return 0.09 * Math.sin(TAU * t / SEASON[0]) + 0.06 * Math.sin(TAU * t / SEASON[1] + 1); }
+  const sat = (x, cap) => cap * (1 - Math.exp(-x / cap));
+  function motifFx(g) {
+    const sum = [0, 0, 0, 0, 0, 0, 0, 0]; let cost = 0;
+    for (const m of g.motifs || []) { const s = 0.5 + ((Z[m[1]] / PHI) % 1); sum[m[0]] += s; cost += s; }
+    return {
+      U: sat(0.03 * sum[0], 0.06),             /* ring: holds its oscillators, and so its parts, together */
+      A: sat(0.5 * sum[1], 1.2),               /* moon: brings in novelty when nothing happens */
+      cool: sat(0.5 * sum[2], 1.5),            /* rosette: a longer edge sheds heat when it runs hot */
+      keep: sat(0.2 * sum[3], 0.6),            /* shell: an inner membrane keeps mass from wearing away */
+      sense: sat(0.5 * sum[4], 2),             /* filament: what it senses lingers longer */
+      warm: sat(0.5 * sum[5], 1.5),            /* spiral: turning warms it when it runs cold */
+      grow: sat(0.15 * sum[6], 0.5),           /* lattice: seeds that make its mass grow faster */
+      K: sat(0.04 * sum[7], 0.12),             /* halo: a steadier common rhythm */
+      cost: 0.0003 * cost, n: (g.motifs || []).length
+    };
+  }
   function viableGenome(g) { const r = recipe(g); return r.f >= 0.029 && r.f <= 0.043 && r.k >= 0.060 && r.k <= 0.068 && new Set(g.z).size === 7; }
 
   /* ---- intellect: formulas in the genome (mind/intellect.js), judged on the puzzles of Axia's universe ---- */
@@ -123,7 +152,7 @@
 
   function firstGenome() {
     return { z: [0, 1, 2, 3, 4, 5, 6], seed: 1, off: { U: 0, M: 0, T: 0, A: 0 }, pi: { U: 1, M: 1, T: 1, A: 1 },
-      prior: { reach: 0, gather: 0, rest: 0, explore: 0, warp: 0, bud: 0 }, cE: 1.6, cI: 1.2, eta: 1 };
+      prior: { reach: 0, gather: 0, rest: 0, explore: 0, warp: 0, bud: 0 }, cE: 1.6, cI: 1.2, eta: 1, motifs: [] };
   }
   function mutate(S, g) {
     for (let tries = 0; tries < 20; tries++) {
@@ -134,6 +163,14 @@
       for (const a of ACTIONS) c.prior[a] = clamp(c.prior[a] + gauss(S) / Z[0], -0.6, 0.6);
       c.cE = clamp(c.cE * step(), 0.8, 2.6); c.cI = clamp(c.cI * step(), 0.6, 2.2); c.eta = clamp(c.eta * step(), 0.3, 3);
       c.seed = (Math.floor(rng(S) * 2147483647) || 1);
+      /* motifs: nudged, sometimes changed in kind, sometimes lost, sometimes copied (a new part) */
+      const mo = c.motifs || (c.motifs = []);
+      for (const m of mo) { for (let j = 1; j < 4; j++) if (rng(S) < 1 / 21) m[j] = clamp(m[j] + (rng(S) < 0.5 ? -1 : 1), 0, 20); if (rng(S) < 0.005) m[0] = Math.floor(rng(S) * MOTIF.length); }
+      for (let j = mo.length - 1; j >= 0; j--) if (rng(S) < 0.0025) mo.splice(j, 1);   /* each part can be lost */
+      if (mo.length < MAX_MOTIFS && rng(S) < 0.03) {
+        if (mo.length && rng(S) < 0.6) mo.push(mo[Math.floor(rng(S) * mo.length)].slice());   /* a copy of a gene it has */
+        else mo.push([Math.floor(rng(S) * MOTIF.length), c.z[Math.floor(rng(S) * 7)], c.z[Math.floor(rng(S) * 7)], c.z[Math.floor(rng(S) * 7)]]);   /* or a new one, made of its own zeros */
+      }
       mutateMind(S, c);
       if (viableGenome(c)) return c;
     }
@@ -151,12 +188,12 @@
   function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
 
   function birth(S, genome, t, cause) {
-    S.genome = genome; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
+    S.genome = genome; S.fx = motifFx(genome); S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
     S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
     S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
     S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
     think(S);
-    push(S, { type: 'birth', gen: S.gen, z: genome.z.slice(), cause, iq: +S.iq.toFixed(3) });
+    push(S, { type: 'birth', gen: S.gen, z: genome.z.slice(), motifs: (genome.motifs || []).length, cause, iq: +S.iq.toFixed(3) });
   }
   function create(now) {
     const S = { v: 1, rs: 7919, t: 0, wall: now || 0, tau: 0, gen: 1, buds: [], lineage: [], events: [], eid: 0,
@@ -221,11 +258,17 @@
   }
   function fitness(S) { const age = Math.max(1, S.t - S.born); return (S.inBandT / age) * (0.5 + 0.5 * (S.iq || 0)); }   /* staying well, and understanding its world */
   function succeed(S, cause) {
-    S.lineage.push({ gen: S.gen, z: S.genome.z.slice(), born: S.born, died: S.t, age: Math.round(S.t - S.born), fit: +fitness(S).toFixed(3), iq: +(S.iq || 0).toFixed(3), level: S.level || 1, brain: S.brain || 0, cause, buds: S.buds.length });
+    const fNow = fitness(S), bank = S.bank || (S.bank = []), eff = e => e.fit * Math.pow(0.995, S.gen - e.gen);
+    bank.push({ g: JSON.parse(JSON.stringify(S.genome)), fit: +fNow.toFixed(4), gen: S.gen });
+    bank.sort((p, q) => eff(q) - eff(p)); if (bank.length > 4) bank.length = 4;
+    S.lineage.push({ gen: S.gen, z: S.genome.z.slice(), nm: (S.genome.motifs || []).length, born: S.born, died: S.t, age: Math.round(S.t - S.born), fit: +fitness(S).toFixed(3), iq: +(S.iq || 0).toFixed(3), level: S.level || 1, brain: S.brain || 0, cause, buds: S.buds.length });
     if (S.lineage.length > 60) S.lineage.splice(0, S.lineage.length - 60);
     push(S, { type: 'death', gen: S.gen, cause });
     let next;
     if (S.buds.length) { next = S.buds.shift().genome; } else next = mutate(S, S.genome);   /* no bud: a last spore */
+    /* selection: a life that lived much worse than the line's best hands on, sometimes, to a spore of that better body */
+    const best = bank[0];
+    if (best && best.gen !== S.gen && fNow < 0.8 * eff(best) && rng(S) < 0.35) { next = mutate(S, best.g); push(S, { type: 'revive', from: best.gen }); }
     teach(S, next);
     S.gen++; birth(S, next, S.t, cause);
   }
@@ -234,25 +277,25 @@
   function step(S, dt) {
     if (S.iq === undefined) think(S);     /* a home that woke from older code learns its own mind */
     S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
-    S.t += dt; const b = S.body, g = S.genome;
+    S.t += dt; const b = S.body, g = S.genome, fx = S.fx || (S.fx = motifFx(g));
     { const k = Math.min(1, dt / 600); S.avgU = (S.avgU === undefined ? b.U : S.avgU) + (b.U - (S.avgU === undefined ? b.U : S.avgU)) * k;
       S.avgSurprise = (S.avgSurprise || 0) + (Math.min(1, Math.abs(S.sense - S.pred)) - (S.avgSurprise || 0)) * k;
       S.company = (S.company || 0) * Math.exp(-dt / 3600); }
     /* senses fade; the model's prediction trails them */
-    S.sense *= Math.exp(-dt / 1.5); S.recall *= Math.exp(-dt / 3); S.pred += (S.sense - S.pred) * Math.min(1, dt / Math.pow(PHI, 3));
+    S.sense *= Math.exp(-dt / (1.5 * (1 + fx.sense))); S.recall *= Math.exp(-dt / 3); S.pred += (S.sense - S.pred) * Math.min(1, dt / Math.pow(PHI, 3));
     /* unity: 21 Kuramoto oscillators */
-    S.K += (0.1 - S.K) * Math.min(1, dt * 0.05);
+    S.K += (0.1 + fx.K - S.K) * Math.min(1, dt * 0.05);
     let cr = 0, ci = 0; for (let i = 0; i < 21; i++) { cr += Math.cos(S.kth[i]); ci += Math.sin(S.kth[i]); } cr /= 21; ci /= 21;
     S.R = Math.hypot(cr, ci); const psi = Math.atan2(ci, cr);
     for (let i = 0; i < 21; i++) S.kth[i] = (S.kth[i] + dt * TAU * 0.4 * (omega(S, i) + S.K * S.R * Math.sin(psi - S.kth[i]))) % TAU;
-    b.U += (S.R - b.U) * Math.min(1, dt * 0.5);
+    b.U += (S.R - b.U) * Math.min(1, dt * 0.5); b.U = clamp(b.U + fx.U * (1 - b.U) * dt, 0, 1);
     /* arousal and heat */
     const exploring = S.exploreT > 0, resting = S.restT > 0; S.exploreT -= dt; S.restT -= dt;
-    b.A += (0.45 * S.sense + (exploring ? 0.05 : 0) - b.A / (resting ? 0.5 * PHI * PHI : PHI * PHI)) * dt * 0.5; b.A = clamp(b.A, 0, 1);
-    const Tt = SET.T + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0);
+    b.A += (0.45 * S.sense + (exploring ? 0.05 : 0) + fx.A * Math.max(0, SET.A - b.A) - b.A / (resting ? 0.5 * PHI * PHI : PHI * PHI)) * dt * 0.5; b.A = clamp(b.A, 0, 1);
+    const spT = setPoint(S, 'T'), Tt = SET.T + season(S.t) + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0) - fx.cool * Math.max(0, b.T - spT) + fx.warm * Math.max(0, spT - b.T);
     b.T += (Tt - b.T) * Math.min(1, dt / Math.pow(PHI, 3)); b.T = clamp(b.T, 0, 1);
     /* mass: logistic growth, best near the heat set point, worn down by overexcitement */
-    const r = (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - setPoint(S, 'T')) / 0.4), d = 0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]) + 0.00001 * (S.brain || 0);
+    const r = (1 + fx.grow) * (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - spT) / 0.4), d = (0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]) + 0.00001 * (S.brain || 0)) * (1 - fx.keep) + fx.cost;
     b.M = clamp(b.M + (r * b.M * (1 - b.M) - d * b.M) * dt, 0.02, 1);
     /* seven Wilson–Cowan populations */
     const n = needs(S, b); S.needs = n;
@@ -287,9 +330,9 @@
   }
   function summary(S) {
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
-      z: S.genome.z, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
+      z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, motifFx, season, SEASON, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

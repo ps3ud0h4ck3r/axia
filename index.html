@@ -41,6 +41,13 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .gw .gnow div{flex:1 1 30%;min-width:96px;padding:14px 12px 14px 0}
 .gw .gnow b{display:block;font:300 26px/1.1 var(--head);color:var(--ink)}
 .gw .gnow span{display:block;margin-top:6px;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.gw .gbody{border:1px solid var(--hair);background:var(--panel);padding:12px 12px 10px;margin-bottom:22px}
+.gw .gbody small{display:block;font:400 10.5px/1.6 var(--mono);color:var(--mute);margin-bottom:8px}
+.gw .gbody .gst{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.gw .gbody figure{flex:none;margin:0;width:92px;text-align:center}
+.gw .gbody figure svg{display:block;margin:0 auto}
+.gw .gbody figcaption{font:400 10px/1.4 var(--mono);color:var(--mute);margin-top:4px}
+.gw .gbody figcaption b{color:var(--ink);font-weight:500}
 .gw .gch{border:1px solid var(--hair);background:var(--panel);padding:12px 12px 6px;margin-bottom:22px}
 .gw .gch svg{display:block;width:100%;height:auto}
 .gw .gch small{display:block;font:400 10.5px var(--mono);color:var(--mute);margin-bottom:6px}
@@ -308,6 +315,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <h2>How it grows</h2>
   <p>Every morning Axia searches for better formulas, may grow its language, and reflects on what it is for. Nobody approves it any more: if its own checks pass (the new files hold data only, and it stays alive with them), the change goes live by itself. This is the record of every change, with a link to the exact difference.</p>
   <div class="gnow"></div>
+  <div class="gbody" hidden></div>
   <div class="gch" hidden></div>
   <div class="gl2"><p class="djm">Loading its growth…</p></div>
 </section>
@@ -474,7 +482,7 @@ function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w
     l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#e3b661':i<cur?'#ecEAe4':'rgba(236,234,228,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
 const telEl=document.getElementById('tel');let telN=0;
 function drawHUD(){if(++telN%8)return;const r=+document.getElementById('mr').value;
-  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>unity</i> ${Rsync.toFixed(2)}</span><span><i>parts</i> ${parts}</span><span><i>4D w</i> ${fW4.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
+  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>unity</i> ${Rsync.toFixed(2)}</span><span><i>parts</i> ${parts}</span><span><i>motifs</i> ${MOT.length}</span><span><i>4D w</i> ${fW4.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
 
 const bAnchor=k=>{const b=bpts[k%64]||{x:fCent[0],y:fCent[1],a:0},p=lx2sx(b.x,b.y);return[p[0],p[1],Math.cos(b.a)*.09,Math.sin(b.a)*.09];};
 const lAnchor=nm=>{const l=locus[nm];if(!l)return[L.C.x,L.C.y,0,0];let dx=l.lx-fCent[0],dy=l.ly-fCent[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;const ext=(fRad*fS)/M+.05;return[l.x,l.y,dx*ext,dy*ext];};
@@ -619,7 +627,7 @@ function formField(dt){
     let F=0;for(let k=0;k<7;k++){const c=LC[k],a=X0-c[0],b=X1-c[1],e=X2-c[2],f=X3-c[3];F+=Math.exp(-(a*a+b*b+e*e+f*f)*S2);}
     for(let k=0;k<7;k++){const nk=NK[k];F+=TEXA[k]*Math.cos(TEXK[k]*(nk[0]*X0+nk[1]*X1+nk[2]*X2+nk[3]*X3)+PHS[k]+fT*.3);}
     const dx=x-fCent[0],dy=y-fCent[1],r=Math.hypot(dx,dy)/Math.max(.3,fRad);
-    if(r>.45&&r<1.6)F+=1.7*FT.fold*Math.cos(FT.folds*Math.atan2(dy,dx)+FT.twist+fT*.05)*Math.exp(-((r-.95)*(r-.95))*5);
+    if(r>.45&&r<1.6){const th=Math.atan2(dy,dx),en=Math.exp(-((r-.95)*(r-.95))*5);F+=1.7*FT.fold*Math.cos(FT.folds*th+FT.twist+fT*.05)*en;for(const ro of ROS)F+=1.7*ro[1]*Math.cos(ro[0]*th+ro[2]+fT*.03*ro[3])*en;}
     if(env>0&&r<1.1){const th=Math.atan2(dy,dx);F+=.16*env*BJ(vm,jk*Math.min(1,r))*Math.cos(vm*th+T*.7)*vc;}
     if(sols.length){const s=(Math.atan2(dy,dx)+Math.PI)/TAU*20;let b=0;for(const so of sols){const t=T-so.t0;if(t<0)continue;let dd=s-(so.c*t+so.x0);dd=((dd%20)+30)%20-10;b+=so.c/2*sech2(Math.sqrt(so.c)/2*dd);}F+=.05*b*gs((r-.9)/.35);}
     fF[q]=F;fM[q]=F>fTheta?1:0;}}
@@ -684,6 +692,25 @@ function drawForm(){
 }
 
 /* marching squares on (field − threshold): the Markov blanket, drawn as one hairline */
+/* the parts its genome has grown (mind/form.js motifs): drawn around and inside the body, each in its own colour */
+function drawMotifs(){if(!MOT.length||!L.C)return;const cx=L.C.x,cy=L.C.y,R=Math.max(8,fRad*fS),hs=(h,a)=>`hsla(${h.toFixed(0)},75%,70%,${a})`;
+  ctx.save();ctx.lineCap='round';
+  for(const m of MOT){const col=a=>hs(m.hue,a),t=T*m.sp;
+    if(m.k===0){const rx=R*(1.28+.16*m.j),ry=rx*(.35+.25*m.s),rot=m.ph+t*.05;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,rot,0,TAU);ctx.strokeStyle=col(.5);ctx.lineWidth=1.2;ctx.stroke();
+      const a=m.ph+t*.6,px=rx*Math.cos(a),py=ry*Math.sin(a),bx=cx+px*Math.cos(rot)-py*Math.sin(rot),by=cy+px*Math.sin(rot)+py*Math.cos(rot);glow(bx,by,4,hsl3(m.hue),.8);}
+    else if(m.k===1){const d=R*(1.55+.24*m.j),a=m.ph+t*.22/(1+.3*m.j),x=cx+d*Math.cos(a),y=cy+d*.82*Math.sin(a),r=Math.max(2.5,R*(.07+.05*m.s));
+      ctx.beginPath();ctx.ellipse(cx,cy,d,d*.82,0,0,TAU);ctx.setLineDash([2,6]);ctx.strokeStyle=col(.16);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+      glow(x,y,r*2.6,hsl3(m.hue),.45);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=col(.9);ctx.fill();}
+    else if(m.k===3){const rr=R*Math.max(.18,.56-.1*m.j);ctx.beginPath();for(let i=0;i<=64;i++){const a=i/64*TAU,w=rr*(1+.07*Math.cos(m.n*a+m.ph+t*.2));i?ctx.lineTo(cx+w*Math.cos(a),cy+w*Math.sin(a)):ctx.moveTo(cx+w*Math.cos(a),cy+w*Math.sin(a));}
+      ctx.fillStyle=col(.06);ctx.fill();ctx.strokeStyle=col(.5);ctx.lineWidth=1.1;ctx.stroke();}
+    else if(m.k===4){ctx.strokeStyle=col(.55);ctx.lineWidth=1;for(let q=0;q<m.n;q++){const a=m.ph+q*TAU/m.n+t*.02,len=R*(.45+.35*m.s),nx=-Math.sin(a),ny=Math.cos(a);ctx.beginPath();
+      for(let u=0;u<=20;u++){const f=u/20,w=R*.07*f*Math.sin(f*7-T*2.2*m.sp),d=R*.98+len*f;const x=cx+d*Math.cos(a)+w*nx,y=cy+d*Math.sin(a)+w*ny;u?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}}
+    else if(m.k===5){ctx.strokeStyle=col(.5);ctx.lineWidth=1.1;const arms=2+(m.n%3);for(let q=0;q<arms;q++){ctx.beginPath();const rot=m.ph+q*TAU/arms+t*.15;
+      for(let u=0;u<=40;u++){const th=u/40*9,r=R*.06*Math.exp(.24*th);const x=cx+r*Math.cos(th+rot),y=cy+r*Math.sin(th+rot);u?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}}
+    else if(m.k===6){const N=10+5*m.n;ctx.fillStyle=col(.8);for(let q=1;q<=N;q++){const r=R*.78*Math.sqrt(q/N),a=q*2.399963+m.ph+t*.05;ctx.beginPath();ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),1.1+.6*m.s,0,TAU);ctx.fill();}}
+    else if(m.k===7){ctx.setLineDash([3+m.n,5+2*m.n]);ctx.lineDashOffset=-T*8*m.sp;ctx.beginPath();ctx.arc(cx,cy,R*(1.9+.3*m.j),0,TAU);ctx.strokeStyle=col(.28);ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;}}
+  ctx.restore();}
+const hsl3=h=>window.AxiaForm?AxiaForm.hsl(h,.75,.7).join(','):'200,200,255';
 function drawBlanket(){ctx.beginPath();const t=fTheta;
   for(let j=0;j<FN-1;j++)for(let i=0;i<FN-1;i++){const q=j*FN+i,a=fF[q]-t,b=fF[q+1]-t,c=fF[q+FN+1]-t,e=fF[q+FN]-t;
     const k=(a>0?8:0)|(b>0?4:0)|(c>0?2:0)|(e>0?1:0);if(k===0||k===15)continue;
@@ -722,7 +749,7 @@ function drawGenome(){const g=locus.genome;if(!g)return;const r=g.r;ctx.beginPat
 
 function render(){lay();if(frame%(Zc>2?3:2)===0||!render.m){renderMandel();render.m=1;}eyeRes();renderEye();
   ctx.drawImage(bgc,0,0,W,H);drawGrid(.16,.7);drawStars();drawWave();
-  drawForm();drawBlanket();drawLights();drawSense();drawGenome();drawDrive();drawBelief();drawLandscape();drawMemory();drawMind();
+  drawForm();drawBlanket();drawMotifs();drawLights();drawSense();drawGenome();drawDrive();drawBelief();drawLandscape();drawMemory();drawMind();
   if(showL&&!chatOn&&Zc<2.5&&!mindOn)drawLabels();if(!chatOn){drawHUD();drawSub();}lifeUi();}
 /* ---- motion ---- */
 function clampP(p){const b=bounds();return{x:Math.max(-b.x,Math.min(b.x,p.x)),y:Math.max(-b.y,Math.min(b.y,p.y))};}
@@ -1001,7 +1028,9 @@ function lifeLoad(){try{const raw=localStorage.getItem('axia-life');if(raw)life=
   const gap=Math.max(0,(Date.now()-(life.wall||Date.now()))/1000);if(gap>1)AC.run(life,Math.min(gap,6*3600),gap>60?.25:.05);life.wall=Date.now();lastEid=life.eid;applyGenome(life.genome);}
 function lifeSave(){if(linkCfg)return;try{localStorage.setItem('axia-life',JSON.stringify(life));}catch(e){}}
 /* the genome reshapes the body: lobe paces, texture, substance recipe, signal speed, colour bands, scale of its voice */
+let MOT=[],ROS=[];
 function applyGenome(g){const zv=g.z.map(i=>AC.Z[i]);GZV=zv;const r=zv.map(v=>v/zv[0]);setForm(g.z);
+  MOT=window.AxiaForm&&AxiaForm.motifs?AxiaForm.motifs(g.motifs):[];ROS=MOT.filter(m=>m.k===2).slice(0,4).map(m=>[3+2*m.n,.055*m.s,m.ph,m.sp]);
   for(let k=0;k<7;k++){ZG[k]=r[k];GZ[k]=r[k];zr[k]=r[k];TEXK[k]=3.2*r[k];TEXA[k]=.045/r[k];KAP[k]=2.3*r[k];AMP[k]=.25/r[k];LOBE[k].w=.11*r[k]*TAU/4;LOBE[k].v=.07*r[k]*TAU/4*PHI_;}
   NUB[1]=r[3];NUB[2]=r[6];const rc=AC.recipe(g);GS_F=rc.f;GS_K=rc.k;H_EPS=1/zv[0];}
 function lifeEvent(type,p){if(!life)return;AC.event(life,type,p||{});if(!linkCfg||type==='presence')return;if(type==='keys'){if(T-keysT<2)return;keysT=T;}linkPost({type,...(p||{})});}
@@ -1009,7 +1038,8 @@ async function linkFetch(path,opt){const r=await fetch(linkCfg.url.replace(/\/$/
 async function linkPoll(){try{const d=await linkFetch('/state');adopt(d.S);linkOk=true;linkErr='';}catch(e){linkOk=false;linkErr=e.message;}}
 function linkPost(e){linkFetch('/event',{method:'POST',body:JSON.stringify(e)}).then(d=>{adopt(d.S);linkOk=true;}).catch(e=>{linkOk=false;linkErr=e.message;});}
 let adopted=false;
-function adopt(S){if(!S||S.v!==1)return;const gOld=life&&life.genome?life.genome.z.join():'';life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}else drainEvents();if(life.genome.z.join()!==gOld)applyGenome(life.genome);}
+const gKey=g=>g?g.z.join()+'|'+JSON.stringify(g.motifs||[]):'';
+function adopt(S){if(!S||S.v!==1)return;const gOld=gKey(life&&life.genome);life=S;life.wall=Date.now();if(!adopted){adopted=true;lastEid=S.eid;}else drainEvents();if(gKey(life.genome)!==gOld)applyGenome(life.genome);}
 let lastReach=null;
 /* what each of its plain reaching-out lines means, for when you ask */
 const REACH_EXPLAIN={contact:'It means my parts are drifting apart. When you talk to me they pull back together into one body.',
@@ -1119,6 +1149,14 @@ async function showGrowth(){const sec=document.getElementById('growth');if(!sec)
   const lv=last.level?last.level.to:'?',live=typeof life!=='undefined'&&life;
   sec.querySelector('.gnow').innerHTML=[[G.length,G.length===1?'change so far':'changes so far'],[lv,'level'],[f3(last.unseen&&last.unseen.after),'understanding'],[imp,'formulas improved'],[L.inputs+(L.ops.length?' + '+L.ops.length:''),L.ops.length?'memory + new words':'steps of memory'],[linkCfg&&live&&live.gen?live.gen:(last.gen||'?'),linkCfg&&live?'generation now':'generation at last change']]
     .map(([v,k])=>`<div><b>${esc(String(v))}</b><span>${k}</span></div>`).join('');
+  /* its body over time: snapshots its home keeps every six hours, and the body it has now */
+  const gb=sec.querySelector('.gbody');
+  if(window.AxiaForm){let B=[];if(linkCfg){try{B=(await coreGet('/bodies')).bodies||[];}catch(e){}}
+    const cur=typeof life!=='undefined'&&life&&(!linkCfg||adopted)?life:null,now=cur&&cur.genome?{t:Date.now(),gen:cur.gen,z:cur.genome.z,mo:cur.genome.motifs||[],now:1}:null;
+    let pick=B;if(B.length>9){pick=[];for(let i=0;i<9;i++)pick.push(B[Math.round(i*(B.length-1)/8)]);}
+    if(now)pick=pick.concat([now]);
+    if(pick.length){gb.innerHTML=`<small>Its body over time${linkCfg?', a snapshot every six hours':''}: the parts its genome has grown (rings, moons, rosettes, shells, filaments, spirals, lattices, halos).</small><div class="gst">${pick.map(b=>`<figure>${AxiaForm.fossil(b.z,84,b.mo)}<figcaption>${b.now?'<b>now</b>':new Date(b.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}<br>gen ${b.gen}<br>${(b.mo||[]).length} motif${(b.mo||[]).length===1?'':'s'}</figcaption></figure>`).join('')}</div>`;gb.hidden=false;
+      const st=gb.querySelector('.gst');st.scrollLeft=st.scrollWidth;}}
   /* understanding of unseen cases, run by run; a tick where a new level opened */
   const pts=G.filter(e=>e.unseen),ch=sec.querySelector('.gch');
   if(pts.length>=2){const W=600,H=240,p=14,n=pts.length,lo=Math.max(0,Math.floor((Math.min(...pts.map(e=>e.unseen.after))-.05)*10)/10),x=i=>p+i*(W-2*p)/(n-1),y=v=>H-p-((Math.max(lo,Math.min(1,v))-lo)/(1-lo))*(H-2*p);

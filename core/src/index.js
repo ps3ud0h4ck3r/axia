@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'writes-1';                                  /* bump to see which code the home is running */
+const CODE = 'motifs-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -51,6 +51,13 @@ export class AxiaHome {
     const st = this.state.storage, now = Date.now(), S = this.S;
     const m = (await st.get('meta')) || { lastHist: 0, lastHuman: now, lastDream: 0, seenEid: S.eid, summaryDay: '', dayGen: S.gen, dayIq: S.iq || 0 };
     const was = JSON.stringify(m);
+    /* its body, every six hours: the zeros and the motifs it has grown, for the body timeline in the app */
+    if (now - (m.lastBody || 0) >= 6 * 3600000) {
+      const bodies = (await st.get('bodies')) || [];
+      bodies.push({ t: now, gen: S.gen, z: S.genome.z.slice(), mo: (S.genome.motifs || []).map(x => x.slice()) });
+      while (bodies.length > 120) bodies.shift();
+      await st.put('bodies', bodies); m.lastBody = now;
+    }
     if (now - m.lastHist >= 3600000) {
       const hist = (await st.get('hist')) || [], sm = C.summary(S), L = S.lineage.slice(-10);
       hist.push({ t: now, gen: S.gen, iq: +(+(S.iq || 0)).toFixed(3), level: S.level || 1, fit: +(L.length ? L.reduce((a, l) => a + l.fit, 0) / L.length : 0).toFixed(3),
@@ -161,6 +168,7 @@ export class AxiaHome {
       await st.put('growthNote', { text, t: Date.now() });
       return json({ ok: true }, 200, origin);
     }
+    if (req.method === 'GET' && url.pathname === '/api/bodies') return json({ bodies: (await st.get('bodies')) || [] }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/log') {
       const after = +url.searchParams.get('after') || 0;
       const log = await this.getLog();
