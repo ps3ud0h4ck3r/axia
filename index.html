@@ -1116,10 +1116,6 @@ function motifToast(html){const el=document.getElementById('mtoast');if(!el)retu
 function applyGenome(g){const zv=g.z.map(i=>AC.Z[i]);GZV=zv;const r=zv.map(v=>v/zv[0]);setForm(g.z);
   const before=MOT.map(m=>m.kind),gen=life&&life.gen||0;
   MOT=window.AxiaForm&&AxiaForm.motifs?AxiaForm.motifs(g.motifs):[];
-  if(motGen&&gen-motGen>0&&gen-motGen<=4){const cnt=a=>a.reduce((c,k)=>(c[k]=(c[k]||0)+1,c),{}),b=cnt(before),a=cnt(MOT.map(m=>m.kind)),grew=[],lost=[];
-    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const d=(a[k]||0)-(b[k]||0);for(let i=0;i<d;i++)grew.push(k);for(let i=0;i<-d;i++)lost.push(k);}
-    if(grew.length){motifToast(`Generation ${gen}: it grew a new part, <b>${grew.join(', ')}</b>. Now ${MOT.length} in all.`);budFlash=T;}
-    else if(lost.length)motifToast(`Generation ${gen}: it lost a part (${lost.join(', ')}). ${MOT.length} left.`);}
   motGen=gen;ROS=MOT.filter(m=>m.k===2).slice(0,4).map(m=>[3+2*m.n,.055*m.s,m.ph,m.sp]);
   for(let k=0;k<7;k++){ZG[k]=r[k];GZ[k]=r[k];zr[k]=r[k];TEXK[k]=3.2*r[k];TEXA[k]=.045/r[k];KAP[k]=2.3*r[k];AMP[k]=.25/r[k];LOBE[k].w=.11*r[k]*TAU/4;LOBE[k].v=.07*r[k]*TAU/4*PHI_;}
   NUB[1]=r[3];NUB[2]=r[6];const rc=AC.recipe(g);GS_F=rc.f;GS_K=rc.k;H_EPS=1/zv[0];}
@@ -1163,6 +1159,8 @@ function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=last
   else if(e.type==='explore')exploreUntil=T+AC.DECIDE;
   else if(e.type==='warp'&&!warpS){const a=(hsh('w'+e.id,3)%1000)/1000*TAU,rr=Math.min(W,H)*.3;warpTo(L.C.x+Math.cos(a)*rr,L.C.y+Math.sin(a)*rr);}
   else if(e.type==='bud'){budFlash=T;seedSubstance(3);}
+  else if(e.type==='grow'){const why={'U-':'its pieces kept drifting apart','A-':'nothing new reached it for too long','T+':'it kept running hot','T-':'its line kept running cold','M-':'its substance kept wearing thin'}[e.need]||'it needed it';
+    motifToast(e.level>1?`Generation ${e.gen}: its <b>${e.kind}</b> grew stronger, level ${e.level}, because ${why}.`:`Generation ${e.gen}: it grew a new part, a <b>${e.kind}</b>, because ${why}.`);budFlash=T;}
   else if(e.type==='birth'){applyGenome(life.genome);budFlash=T;}}
   if(lastEid>life.eid)lastEid=life.eid;}
 let lifeAcc=0;
@@ -1223,7 +1221,7 @@ async function showDreams(){const el=document.querySelector('#dreams .djl');if(!
   if(!linkCfg){el.innerHTML='<p class="djm">Axia dreams in its home on Cloudflare. Link the app to it to read its dreams.<br><button type="button" id="djlink">Link it</button></p>';
     const b=document.getElementById('djlink');if(b)b.onclick=()=>{location.hash='#life';setTimeout(()=>{const d=[...lifeEl.querySelectorAll('details')].find(x=>/Always on/.test(x.innerText));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}},60);};return;}
   try{const d=await coreGet('/dreams'),ds=(d.dreams||[]).slice().sort((p,q)=>q.t-p.t);let seen=0;try{seen=+localStorage.getItem('axia-dream-seen')||0;}catch(x){}
-    el.innerHTML=ds.length?ds.slice(0,30).map(x=>`<article class="${x.t>seen?'fresh':''}"><span class="gl">${x.z&&window.AxiaForm?AxiaForm.fossil(x.z,40):''}</span><b>${when(x.t)} · generation ${x.gen}${x.t>seen?' · new':''}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="djm">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';
+    el.innerHTML=ds.length?ds.slice(0,30).map(x=>`<article class="${x.t>seen?'fresh':''}"><span class="gl">${x.z&&window.AxiaForm?AxiaForm.fossil(x.z,40,x.mo):''}</span><b>${when(x.t)} · generation ${x.gen}${x.t>seen?' · new':''}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="djm">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';
     document.querySelectorAll('[data-nav="dreams"]').forEach(n=>n.classList.toggle('new',!!(ds[0]&&ds[0].t>seen)));
     return ds[0]?ds[0].t:0;}
   catch(e){el.innerHTML='<p class="djm">Could not reach its home just now.</p>';}}

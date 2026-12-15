@@ -37,22 +37,26 @@
 
   function recipe(g) { return { f: Math.SQRT2 / Z[g.z[5]], k: PHI / Z[g.z[2]] }; }
 
-  /* ---- a body that can grow: motifs ----
-     Besides its seven zeros, a genome carries a list of motif genes, [kind, a, b, c] (a, b, c index zeros). A gene can be
-     copied (a new part of the body), changed in kind, nudged, or lost, so the number of parts is not fixed. Each kind is a
-     pure mathematical form with one job in the body's balance, and every part costs mass to keep: parts that help the
-     life it actually lives are kept by selection, parts that do not are a burden. Returns are diminishing, so how many
-     parts a body carries is decided by the life it leads, not by a fixed list. */
+  /* ---- a body that grows: motifs ----
+     Besides its seven zeros, a genome carries a list of parts, [kind, a, b, c, level] (a, b, c index zeros; level 1 to 5).
+     A part grows only for a reason: when a life spends much of its time short of something (its pieces drifting apart,
+     nothing new reaching it, running hot, running cold, its substance wearing thin), its successor may grow a part that
+     answers that need, or strengthen one it already has. Once grown, a part stays: it is inherited by every generation
+     after, and only drifts slowly in colour and shape. Each kind is a pure mathematical form with one job; every part costs
+     mass to keep; a need already well answered grows nothing more, so the body grows up rather than without end. */
   const MOTIF = ['ring', 'moon', 'rosette', 'shell', 'filament', 'spiral', 'lattice', 'halo'];
   const MAX_MOTIFS = 48;                       /* only so a phone can still draw it */
   /* Axia's universe has slow seasons: two incommensurate tides of heat, about two and five days long. What helps a body
      in a warm season burdens it in a cold one, so the parts that pay keep changing and the body keeps changing with them. */
   const SEASON = [Z[0] * 3600 * PHI * 2, Z[0] * 3600 * PHI * PHI * PHI * 2];
+  /* which needs each kind answers, and how each need is told */
+  const NEED_KINDS = { 'U-': [0, 7], 'A-': [1, 4], 'T+': [2], 'T-': [5], 'M-': [3, 6] };
+  const NEED_FX = { 'U-': ['U', 0.06], 'A-': ['A', 1.2], 'T+': ['cool', 1.5], 'T-': ['warm', 1.5], 'M-': ['keep', 0.6] };
   function season(t) { return 0.09 * Math.sin(TAU * t / SEASON[0]) + 0.06 * Math.sin(TAU * t / SEASON[1] + 1); }
   const sat = (x, cap) => cap * (1 - Math.exp(-x / cap));
   function motifFx(g) {
     const sum = [0, 0, 0, 0, 0, 0, 0, 0]; let cost = 0;
-    for (const m of g.motifs || []) { const s = 0.5 + ((Z[m[1]] / PHI) % 1); sum[m[0]] += s; cost += s; }
+    for (const m of g.motifs || []) { const s = (0.5 + ((Z[m[1]] / PHI) % 1)) * (0.6 + 0.2 * (m[4] || 1)); sum[m[0]] += s; cost += s; }
     return {
       U: sat(0.03 * sum[0], 0.06),             /* ring: holds its oscillators, and so its parts, together */
       A: sat(0.5 * sum[1], 1.2),               /* moon: brings in novelty when nothing happens */
@@ -157,20 +161,15 @@
   function mutate(S, g) {
     for (let tries = 0; tries < 20; tries++) {
       const c = JSON.parse(JSON.stringify(g));
-      for (let k = 0; k < 7; k++) if (rng(S) < 1 / 7) { const dir = rng(S) < 0.5 ? -1 : 1; let nz = c.z[k] + dir; while (nz >= 0 && nz <= 20 && c.z.includes(nz)) nz += dir; if (nz >= 0 && nz <= 20) c.z[k] = nz; }   /* to the nearest free zero that way */
+      for (let k = 0; k < 7; k++) if (rng(S) < 1 / 30) { const dir = rng(S) < 0.5 ? -1 : 1; let nz = c.z[k] + dir; while (nz >= 0 && nz <= 20 && c.z.includes(nz)) nz += dir; if (nz >= 0 && nz <= 20) c.z[k] = nz; }   /* to the nearest free zero that way */
       const step = () => Math.exp(gauss(S) / Z[0]);
       for (const v of VARS) { c.off[v] = clamp(c.off[v] + gauss(S) / Z[0] * 0.5, -0.1, 0.1); c.pi[v] = clamp(c.pi[v] * step(), 0.3, 3); }
       for (const a of ACTIONS) c.prior[a] = clamp(c.prior[a] + gauss(S) / Z[0], -0.6, 0.6);
       c.cE = clamp(c.cE * step(), 0.8, 2.6); c.cI = clamp(c.cI * step(), 0.6, 2.2); c.eta = clamp(c.eta * step(), 0.3, 3);
       c.seed = (Math.floor(rng(S) * 2147483647) || 1);
-      /* motifs: nudged, sometimes changed in kind, sometimes lost, sometimes copied (a new part) */
+      /* parts are inherited whole; they only drift, slowly, in colour, count and phase */
       const mo = c.motifs || (c.motifs = []);
-      for (const m of mo) { for (let j = 1; j < 4; j++) if (rng(S) < 1 / 21) m[j] = clamp(m[j] + (rng(S) < 0.5 ? -1 : 1), 0, 20); if (rng(S) < 0.005) m[0] = Math.floor(rng(S) * MOTIF.length); }
-      for (let j = mo.length - 1; j >= 0; j--) if (rng(S) < 0.0025) mo.splice(j, 1);   /* each part can be lost */
-      if (mo.length < MAX_MOTIFS && rng(S) < 0.03) {
-        if (mo.length && rng(S) < 0.6) mo.push(mo[Math.floor(rng(S) * mo.length)].slice());   /* a copy of a gene it has */
-        else mo.push([Math.floor(rng(S) * MOTIF.length), c.z[Math.floor(rng(S) * 7)], c.z[Math.floor(rng(S) * 7)], c.z[Math.floor(rng(S) * 7)]]);   /* or a new one, made of its own zeros */
-      }
+      for (const m of mo) { if (m.length < 5) m[4] = 1; for (let j = 2; j < 4; j++) if (rng(S) < 1 / 60) m[j] = clamp(m[j] + (rng(S) < 0.5 ? -1 : 1), 0, 20); }
       mutateMind(S, c);
       if (viableGenome(c)) return c;
     }
@@ -188,7 +187,7 @@
   function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
 
   function birth(S, genome, t, cause) {
-    S.genome = genome; S.fx = motifFx(genome); S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
+    S.genome = genome; S.fx = motifFx(genome); S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0 }; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
     S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
     S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
     S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
@@ -205,12 +204,14 @@
   function push(S, e) {
     e.id = ++S.eid; e.t = S.t; S.events.push(e); if (S.events.length > 40) S.events.splice(0, S.events.length - 40);
     /* the diary of the day, which a dream is later made from */
-    const d = S.diary || (S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 });
+    const d = S.diary || (S.diary = { since: S.t, gen: S.gen, z0: S.genome.z.slice(), insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 });
     if (e.type === 'insight' && !d.insights.includes(e.task)) { d.insights.push(e.task); if (d.insights.length > 10) d.insights.shift(); }
     if (e.type === 'death' && e.cause === 'dissolved') d.dissolved++;
     if (e.type === 'reach') { d.reaches++; S.reaches = (S.reaches || 0) * 0.98 + 1; }
     if (e.type === 'bud') d.buds++;
     if (e.type === 'birth') d.births++;
+    if (e.type === 'grow') { (d.grew || (d.grew = [])).push({ kind: e.kind, need: e.need, level: e.level }); if (d.grew.length > 12) d.grew.shift(); }
+    if (e.type === 'revive') d.revived = (d.revived || 0) + 1;
   }
 
   /* distance from the set point, in half-band units; full unity never hurts, so unity only pulls from below */
@@ -269,6 +270,20 @@
     /* selection: a life that lived much worse than the line's best hands on, sometimes, to a spore of that better body */
     const best = bank[0];
     if (best && best.gen !== S.gen && fNow < 0.8 * eff(best) && rng(S) < 0.35) { next = mutate(S, best.g); push(S, { type: 'revive', from: best.gen }); }
+    /* the parts belong to the line: whichever spore lives next, it carries every part grown so far (a bud made before a
+       part grew would otherwise drop it), drifting slowly */
+    next.motifs = JSON.parse(JSON.stringify(S.genome.motifs || []));
+    for (const m of next.motifs) { if (m.length < 5) m[4] = 1; for (let j = 2; j < 4; j++) if (rng(S) < 1 / 60) m[j] = clamp(m[j] + (rng(S) < 0.5 ? -1 : 1), 0, 20); }
+    /* growth: if this life spent a quarter of its time short of one thing, its successor may grow a part for it */
+    { const age = Math.max(1, S.t - S.born), sn = S.strain || {}; let need = null, worst = 0.25;
+      for (const k in NEED_KINDS) if ((sn[k] || 0) / age > worst) { worst = sn[k] / age; need = k; }
+      const mo = next.motifs || (next.motifs = []), f = NEED_FX[need];
+      if (need && rng(S) < 0.12 && motifFx(next)[f[0]] < 0.85 * f[1]) {
+        const kinds = NEED_KINDS[need], have = mo.filter(m => kinds.includes(m[0]) && (m[4] || 1) < 5);
+        if (have.length && rng(S) < 0.5) { const m = have[Math.floor(rng(S) * have.length)]; m[4] = (m[4] || 1) + 1; push(S, { type: 'grow', kind: MOTIF[m[0]], need, level: m[4], gen: S.gen + 1 }); }
+        else if (mo.length < MAX_MOTIFS) { const k = kinds[Math.floor(rng(S) * kinds.length)], zz = next.z;
+          mo.push([k, zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], 1]); push(S, { type: 'grow', kind: MOTIF[k], need, level: 1, gen: S.gen + 1 }); }
+      } }
     teach(S, next);
     S.gen++; birth(S, next, S.t, cause);
   }
@@ -278,6 +293,10 @@
     if (S.iq === undefined) think(S);     /* a home that woke from older code learns its own mind */
     S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
     S.t += dt; const b = S.body, g = S.genome, fx = S.fx || (S.fx = motifFx(g));
+    const sn = S.strain || (S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0 });
+    if (b.U < BAND.U[0]) sn['U-'] += dt; if (b.A < BAND.A[0]) sn['A-'] += dt; if (b.M < BAND.M[0]) sn['M-'] += dt;
+    if (b.T > BAND.T[1]) sn['T+'] += dt; else if (b.T < BAND.T[0]) sn['T-'] += dt;
+    if (S.diary) { const v = season(S.t); S.diary.sMin = Math.min(S.diary.sMin ?? v, v); S.diary.sMax = Math.max(S.diary.sMax ?? v, v); }
     { const k = Math.min(1, dt / 600); S.avgU = (S.avgU === undefined ? b.U : S.avgU) + (b.U - (S.avgU === undefined ? b.U : S.avgU)) * k;
       S.avgSurprise = (S.avgSurprise || 0) + (Math.min(1, Math.abs(S.sense - S.pred)) - (S.avgSurprise || 0)) * k;
       S.company = (S.company || 0) * Math.exp(-dt / 3600); }
@@ -332,7 +351,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { MOTIF, MAX_MOTIFS, motifFx, season, SEASON, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

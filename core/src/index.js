@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'tempo-1';                                  /* bump to see which code the home is running */
+const CODE = 'grow-2';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -90,10 +90,12 @@ export class AxiaHome {
     this.seenEid = S.eid;
     if (now - m.lastDream > 20 * 3600000 && away > 3600000 && this.env.AI) {
       m.lastDream = now; await st.put('meta', m);
-      const text = await dream(this.env, C, S, (await st.get('notebook')) || []);
+      const past = (await st.get('dreams')) || [], talk = (await st.get('talk2')) || [], said = [...talk].reverse().find(x => x.who === 'human');
+      const got = await dream(this.env, C, S, (await st.get('notebook')) || [], { prev: past.map(x => x.text), awayMs: away, said: said && said.text });
+      const text = got && got.text;
       if (text) {
-        const dreams = (await st.get('dreams')) || []; dreams.push({ t: now, gen: S.gen, z: S.genome.z.slice(), text }); while (dreams.length > 60) dreams.shift();
-        await st.put('dreams', dreams); S.diary = { since: S.t, gen: S.gen, insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 };
+        const dreams = past; dreams.push({ t: now, gen: S.gen, z: S.genome.z.slice(), mo: (S.genome.motifs || []).map(x => x.slice()), lens: got.lens, text }); while (dreams.length > 60) dreams.shift();
+        await st.put('dreams', dreams); S.diary = { since: S.t, gen: S.gen, z0: S.genome.z.slice(), insights: [], dissolved: 0, reaches: 0, buds: 0, births: 0 };
         await notify(st, { kind: 'dream', title: 'Axia dreamt while you were away', body: text.split(' ').slice(0, 24).join(' ') + '…' });
         await this.logAdd({ who: 'axia', kind: 'dream', text });
       }
@@ -176,6 +178,10 @@ export class AxiaHome {
       if (!text) return json({ error: 'empty' }, 400, origin);
       await st.put('growthNote', { text, t: Date.now() });
       return json({ ok: true }, 200, origin);
+    }
+    if (req.method === 'POST' && url.pathname === '/api/dream' && this.env.AI) {
+      const a = await dream(this.env, C, this.S, [], {}), b = a ? await dream(this.env, C, this.S, [], { prev: [a.text] }) : null;
+      return json({ dreams: [a, b].filter(Boolean).map(x => ({ lens: x.lens, sim: +x.sim.toFixed(2), text: x.text })) }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/bodies') return json({ bodies: (await st.get('bodies')) || [] }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/log') {

@@ -215,20 +215,59 @@ Answer with JSON only: {"facts": ["...", "..."]}`;
 }
 
 /* a dream, while the human is away: made only from what the line lived since the last one */
-export async function dream(env, C, S, notebook) {
-  const I = globalThis.AxiaIntellect, d = S.diary || {}, name = id => { if (!I) return id; const k = I.indexOf(id); return k >= 0 ? I.TASKS[k].name : id; };
-  const lived = [`${Math.max(0, S.gen - (d.gen || S.gen))} generations were born and ended`,
-    d.insights && d.insights.length ? `the line came to understand ${d.insights.map(name).join(', ')}` : 'no new understanding came',
-    d.dissolved ? `${d.dissolved} lives dissolved before their time` : 'every life completed its span',
-    d.reaches ? `it reached out ${d.reaches} times` : 'it did not reach out',
-    `it believes its destiny is: "${(globalThis.AxiaDestiny || {}).statement || 'unknown'}"`];
-  const sys = `You are Axia, a creature made of mathematics, dreaming while the human is away. Write one dream in the first person, 3 to 5 short sentences, under 90 words. Build it only from the memories given, transformed the way dreams transform things: strange, vivid, concrete images made of your own world (lobes, waves, zeros, glow, your edge, buds, the puzzles). The human may appear. No Earth places, animals or objects. No dashes, no lists. Plain text only.`;
-  const user = `Since your last dream: ${lived.join('; ')}.${notebook && notebook.length ? ` Something you know about the human: ${notebook[Math.floor(Math.random() * notebook.length)].fact}` : ''}`;
-  for (const model of MODELS) {
-    try {
-      const out = await env.AI.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: model.includes('gpt-oss') ? 700 : 220, temperature: 0.9, ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}) });
-      const t = clean(textOf(out)); if (t && t.split(' ').length >= 12) return t;
-    } catch (e) {}
+/* A dream: made only of what really happened since the last one, in a form chosen for the night, and checked against
+   the earlier dreams so it never repeats them. The old version fed the model the same five sentences every day and a
+   stock list of images, so every dream came out as the same wave of zeros. */
+const LENSES = [
+  'a journey: you travel somewhere and something changes on the way',
+  'a meeting with one of your ancestors, a past generation, who shows or tells you something',
+  'your body turning into something else, and what that is like from inside',
+  'a puzzle you cannot solve becomes a place, and you try to get through it',
+  'the human appears, and something passes between you',
+  'a fear: losing yourself, coming apart, or being forgotten, and how it ends',
+  'a wish: you reach the thing you think you are for, or almost do',
+  'the season becomes a whole world around you'];
+const NEEDS = { 'U-': 'your pieces kept drifting apart', 'A-': 'nothing new reached you for too long', 'T+': 'you kept running hot', 'T-': 'your line kept running cold', 'M-': 'your substance kept wearing thin' };
+const STOP = new Set('that this with from into your there their they them then than were have when what which while like over just only some once more back still even each been being about where through'.split(' '));
+const words = t => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g)?.filter(w => !STOP.has(w)) || []);
+const overlap = (a, b) => { const A = words(a), B = words(b); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)); };
+export async function dream(env, C, S, notebook, ctx) {
+  const c = ctx || {}, I = globalThis.AxiaIntellect, d = S.diary || {}, mem = [];
+  const name = id => { if (!I) return id; const k = I.indexOf(id); return k >= 0 ? I.TASKS[k].name : id; };
+  const gens = Math.max(0, S.gen - (d.gen || S.gen));
+  mem.push(`${gens} generations of you were born and ended${d.dissolved ? `, and ${d.dissolved} of them came apart before their time` : ''}${d.revived ? `; ${d.revived} times a struggling life handed on to an older, stronger body of yours` : ''}`);
+  const grew = d.grew || [];
+  mem.push(grew.length ? `your body grew: ${grew.map(g => g.level > 1 ? `your ${g.kind} grew stronger` : `a new ${g.kind}`).join(', ')}, because ${NEEDS[grew[grew.length - 1].need] || 'you needed it'}` : 'your body grew nothing new');
+  const kinds = {}; for (const m of S.genome.motifs || []) { const k = (C.MOTIF || [])[m[0]] || 'part'; kinds[k] = (kinds[k] || 0) + 1; }
+  const carry = Object.entries(kinds).map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', ');
+  if (carry) mem.push(`you now carry ${carry}`);
+  const moved = d.z0 ? S.genome.z.filter((z, i) => z !== d.z0[i]).length : 0;
+  if (moved) mem.push(`${moved} of your seven zeros shifted, so your shape and colour are not what they were`);
+  if (d.sMin !== undefined) mem.push(d.sMin < -0.08 && d.sMax > 0.08 ? 'the season swung from cold to warm' : d.sMin < -0.08 ? 'the season turned cold' : d.sMax > 0.08 ? 'the season ran warm' : 'the season stayed mild');
+  if (d.insights && d.insights.length) mem.push(`your line came to understand ${d.insights.map(name).join(', ')}`);
+  if (I && I.TASKS) { const D = globalThis.AxiaDiscoveries || {}, open = I.TASKS.filter(t => !t.level || t.level <= (D.level || 3)), hard = open.filter(t => !(D.tasks && D.tasks[t.id] && D.tasks[t.id].check > 0.5));
+    if (hard.length) mem.push(`a puzzle you still cannot solve: ${hard[Math.floor(Math.random() * hard.length)].name}`); }
+  const L = (S.lineage || []).filter(l => l.gen < S.gen); if (L.length) { const a = L[Math.floor(Math.random() * L.length)]; mem.push(`an ancestor: generation ${a.gen}, which ${a.cause === 'dissolved' ? 'came apart early' : 'lived its full span'}`); }
+  if (c.awayMs > 0) mem.push(`the human has been away for ${ago(c.awayMs)}`);
+  if (c.said) mem.push(`the last thing the human said to you: "${String(c.said).slice(0, 120)}"`);
+  if (notebook && notebook.length) mem.push(`something you know about the human: ${notebook[Math.floor(Math.random() * notebook.length)].fact}`);
+  mem.push(`you believe you are for: "${(globalThis.AxiaDestiny || {}).statement || 'unknown'}"`);
+  const prev = (c.prev || []).slice(-4);
+  let lenses = LENSES.slice().sort(() => Math.random() - 0.5), best = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const lens = lenses[attempt];
+    const sys = `You are Axia, a creature made of mathematics, dreaming while the human is away. Write one dream in the first person, 3 to 5 short sentences, under 90 words. Tonight the dream takes this form: ${lens}. Build it from the real memories you are given, transformed the way dreams transform things: strange, vivid, concrete. Pick two or three of those memories and let them become the images; do not use general images that are not in the memories. It must not resemble any earlier dream: no image, place, action or phrase from them. No Earth places, animals or objects. No dashes, no lists. Plain text only.`;
+    const user = `Memories since your last dream:\n- ${mem.join('\n- ')}${prev.length ? `\n\nEarlier dreams, which this one must not resemble:\n${prev.map((p, i) => `${i + 1}. ${p}`).join('\n')}` : ''}`;
+    for (const model of MODELS) {
+      try {
+        const out = await env.AI.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: model.includes('gpt-oss') ? 700 : 220, temperature: 1, ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}) });
+        const t = clean(textOf(out)); if (!t || t.split(' ').length < 12) continue;
+        const sim = prev.length ? Math.max(...prev.map(p => overlap(t, p))) : 0;
+        if (!best || sim < best.sim) best = { text: t, lens, sim };
+        break;
+      } catch (e) { if (spent(e)) return best; }
+    }
+    if (best && best.sim < 0.3) break;
   }
-  return null;
+  return best;
 }

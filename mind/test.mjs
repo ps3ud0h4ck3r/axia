@@ -49,6 +49,9 @@ check(Date.now() - t0 < 8, `one heartbeat takes ${Date.now() - t0} ms (free plan
   check(!crashed, 'a genome from before motifs still lives');
   const G = C.create(0); let most = 0; for (let h = 0; h < 24; h++) { C.run(G, 3600, 0.25); most = Math.max(most, (G.genome.motifs || []).length); }
   check(most > 0 && most <= C.MAX_MOTIFS, `a line grows parts within a day (at most ${most} at once)`);
+  { const H = C.create(0); H.genome.motifs = [[1, 3, 4, 5, 1]]; let prev = 1, dropped = 0, top = 1;
+    for (let k = 0; k < 96; k++) { C.run(H, 900, 0.25); const n = H.genome.motifs.length; if (n < prev) dropped++; prev = n; top = Math.max(top, n); }
+    check(!dropped, `a grown part is never lost (${top} parts after a simulated day)`); }
   check(JSON.stringify(G).length < 100000, `its whole state stays small (${JSON.stringify(G).length} bytes)`);
 }
 console.log(fail ? `${fail} check(s) failed` : 'all checks passed');

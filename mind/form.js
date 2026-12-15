@@ -24,8 +24,8 @@
   function motifs(list) {
     const seen = [0, 0, 0, 0, 0, 0, 0, 0];
     return (list || []).map((m, i) => {
-      const [k, a, b, c] = m, j = seen[k]++;
-      return { k, kind: KINDS[k], j, s: 0.5 + frac(Z[a] / PHI), n: 2 + (b % 5), hue: 360 * frac(Z[c] * PHI / 7), ph: frac(Z[a] / Z[b] + i / PHI) * Math.PI * 2,
+      const [k, a, b, c] = m, lv = m[4] || 1, j = seen[k]++;
+      return { k, kind: KINDS[k], j, lv, s: (0.5 + frac(Z[a] / PHI)) * (0.6 + 0.2 * lv), n: 2 + (b % 5), hue: 360 * frac(Z[c] * PHI / 7), ph: frac(Z[a] / Z[b] + i / PHI) * Math.PI * 2,
         sp: (0.6 + frac(Z[b] / PHI)) * (j % 2 ? -1 : 1) };
     });
   }
