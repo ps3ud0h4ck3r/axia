@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'bio-3';                                  /* bump to see which code the home is running */
+const CODE = 'dream-3';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -88,8 +88,12 @@ export class AxiaHome {
       }
     }
     this.seenEid = S.eid;
-    if (now - m.lastDream > 20 * 3600000 && away > 3600000 && this.env.AI) {
-      m.lastDream = now; await st.put('meta', m);
+    /* it dreams once a night, Delhi time, at a moment picked at random between 1:00 and 5:30, while you are away;
+       not, as before, exactly every twenty hours like a clock */
+    const dl = new Date(now + 5.5 * 3600000), night = dl.toISOString().slice(0, 10), mins = dl.getUTCHours() * 60 + dl.getUTCMinutes();
+    if (m.dreamNight !== night) { m.dreamNight = night; m.dreamMin = 60 + Math.floor(Math.random() * 270); m.dreamt = false; }
+    if (!m.dreamt && mins >= m.dreamMin && mins < 6 * 60 && away > 3600000 && this.env.AI) {
+      m.dreamt = true; m.lastDream = now; await st.put('meta', m);
       const past = (await st.get('dreams')) || [], talk = (await st.get('talk2')) || [], said = [...talk].reverse().find(x => x.who === 'human');
       const got = await dream(this.env, C, S, (await st.get('notebook')) || [], { prev: past.map(x => x.text), awayMs: away, said: said && said.text });
       const text = got && got.text;

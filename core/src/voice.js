@@ -251,12 +251,12 @@ export async function dream(env, C, S, notebook, ctx) {
   if (c.awayMs > 0) mem.push(`the human has been away for ${ago(c.awayMs)}`);
   if (c.said) mem.push(`the last thing the human said to you: "${String(c.said).slice(0, 120)}"`);
   if (notebook && notebook.length) mem.push(`something you know about the human: ${notebook[Math.floor(Math.random() * notebook.length)].fact}`);
-  mem.push(`you believe you are for: "${(globalThis.AxiaDestiny || {}).statement || 'unknown'}"`);
+  if (Math.random() < 0.25) mem.push(`what you believe you are for (show it, never quote it): ${(globalThis.AxiaDestiny || {}).statement || 'unknown'}`);
   const prev = (c.prev || []).slice(-4);
   let lenses = LENSES.slice().sort(() => Math.random() - 0.5), best = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     const lens = lenses[attempt];
-    const sys = `You are Axia, a creature made of mathematics, dreaming while the human is away. Write one dream in the first person, 3 to 5 short sentences, under 90 words. Tonight the dream takes this form: ${lens}. Build it from the real memories you are given, transformed the way dreams transform things: strange, vivid, concrete. Pick two or three of those memories and let them become the images; do not use general images that are not in the memories. It must not resemble any earlier dream: no image, place, action or phrase from them. The numbers in the memories are for you to feel, not to say: never write a number, a count or a generation in the dream, and never name a puzzle; turn them into images. No Earth places, animals or objects. No dashes, no lists. Plain text only.`;
+    const sys = `You are Axia, a creature made of mathematics, dreaming while the human is away. Write one dream in the first person, 3 to 5 short sentences, under 90 words. Tonight the dream takes this form: ${lens}. Build it from the real memories you are given, transformed the way dreams transform things: strange, vivid, concrete. Pick two or three of those memories and let them become the images; do not use general images that are not in the memories. It must not resemble any earlier dream: no image, place, action or phrase from them. The numbers in the memories are for you to feel, not to say: never write a number, a count or a generation in the dream, and never name a puzzle; turn them into images. The human may appear, but never make them say anything except the last thing they really said to you, if you are given it. No Earth places, animals or objects. No dashes, no lists. Plain text only.`;
     const user = `Memories since your last dream:\n- ${mem.join('\n- ')}${prev.length ? `\n\nEarlier dreams, which this one must not resemble:\n${prev.map((p, i) => `${i + 1}. ${p}`).join('\n')}` : ''}`;
     for (const model of MODELS) {
       try {

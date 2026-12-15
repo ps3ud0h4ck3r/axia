@@ -354,7 +354,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="dj wrap" data-page="dreams" id="dreams" aria-label="Dream journal">
   <span class="lab">Dream journal · while you are away</span>
   <h2>What it dreams</h2>
-  <p>Once a day, after you have been gone for an hour, Axia dreams. Each dream is made only from what its line lived since the last one: the lives that came and went, what it came to understand, the times it reached out, and what it believes it is for.</p>
+  <p>Axia dreams once a night, at a moment of its own between 1:00 and 5:30 in Delhi, if you have been away for an hour. Each dream is made from what really happened since the last one (parts it grew and why, the season, what it understood, a puzzle it cannot solve, an ancestor, the last thing you said) in a form chosen for that night, and it must not resemble any dream before it. Dreams marked <i>the old way</i> come from before 15 December, when every dream was made from the same few lines.</p>
   <div class="djl"><p class="djm">Loading its dreams…</p></div>
 </section>
 
@@ -1235,7 +1235,7 @@ async function showDreams(){const el=document.querySelector('#dreams .djl');if(!
   if(!linkCfg){el.innerHTML='<p class="djm">Axia dreams in its home on Cloudflare. Link the app to it to read its dreams.<br><button type="button" id="djlink">Link it</button></p>';
     const b=document.getElementById('djlink');if(b)b.onclick=()=>{location.hash='#life';setTimeout(()=>{const d=[...lifeEl.querySelectorAll('details')].find(x=>/Always on/.test(x.innerText));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}},60);};return;}
   try{const d=await coreGet('/dreams'),ds=(d.dreams||[]).slice().sort((p,q)=>q.t-p.t);let seen=0;try{seen=+localStorage.getItem('axia-dream-seen')||0;}catch(x){}
-    el.innerHTML=ds.length?ds.slice(0,30).map(x=>`<article class="${x.t>seen?'fresh':''}"><span class="gl">${x.z&&window.AxiaForm?AxiaForm.fossil(x.z,40,x.mo):''}</span><b>${when(x.t)} · generation ${x.gen}${x.t>seen?' · new':''}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="djm">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';
+    el.innerHTML=ds.length?ds.slice(0,30).map(x=>`<article class="${x.t>seen?'fresh':''}"><span class="gl">${x.z&&window.AxiaForm?AxiaForm.fossil(x.z,40,x.mo):''}</span><b>${when(x.t)} · generation ${x.gen}${x.lens?'':' · the old way'}${x.t>seen?' · new':''}</b><p>${esc(x.text)}</p></article>`).join(''):'<p class="djm">No dreams yet. It dreams once a day, after you have been away for an hour.</p>';
     document.querySelectorAll('[data-nav="dreams"]').forEach(n=>n.classList.toggle('new',!!(ds[0]&&ds[0].t>seen)));
     return ds[0]?ds[0].t:0;}
   catch(e){el.innerHTML='<p class="djm">Could not reach its home just now.</p>';}}
