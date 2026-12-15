@@ -24,3 +24,6 @@ const lastDream = (dr.dreams || []).slice(-1)[0];
 /* counts and times only: what it dreams and knows about Lokansh stays private */
 out.push(`private parts: ${(dr.dreams || []).length} dream(s)${lastDream ? `, last at ${new Date(lastDream.t + 5.5 * 3600000).toISOString().slice(11, 16)} Delhi time` : ''}, ${(nb.facts || []).length} notebook fact(s), ${(ib.items || []).length} notification(s) in its inbox`);
 for (const l of out) console.log('::notice::' + l);
+/* diagnostics: the numbers its body runs on (no notebook, no talk) */
+{ const pick = { body: S.body, en: S.en, mAvg: S.mAvg, fx: S.fx, motifs: S.genome && S.genome.motifs, strain: S.strain, beatsLife: S.beatsLife, budsMade: S.budsMade, hungry: S.hungry, iq: S.iq, brain: S.brain, K: S.K, R: S.R, t: S.t, born: S.born, sense: S.sense, z: S.genome && S.genome.z };
+  console.log('::notice title=diagnostics::' + JSON.stringify(pick)); }
