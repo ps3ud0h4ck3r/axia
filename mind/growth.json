@@ -619,5 +619,81 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-15",
+  "gen": 14571,
+  "iq": 0.9087,
+  "level": {
+   "from": 8,
+   "to": 9
+  },
+  "unseen": {
+   "before": 0.8242,
+   "after": 0.9121
+  },
+  "puzzles": 29,
+  "searched": 184273,
+  "improved": [
+   {
+    "id": "n7",
+    "name": "nest 7",
+    "before": 0.8591,
+    "after": 0.8708,
+    "show": "(sq(sq(sin(((δ · (x + (0.223 max x))) max 1.767)))) max (0.155 max sq(sin((δ · (x + (sin(x) max 0.441)))))))",
+    "by": "search"
+   },
+   {
+    "id": "r8",
+    "name": "growth 8",
+    "before": 0,
+    "after": 0.9982,
+    "show": "cos(sq(((sq(sq(y)) max x) · 1.231)))",
+    "by": "search"
+   },
+   {
+    "id": "c8",
+    "name": "chord 8",
+    "before": 0.2318,
+    "after": 0.9817,
+    "show": "tanh(((x - u) + (sin(tanh((z + tanh(((z + (x - y)) - y))))) + ((z + (x - y)) - y))))",
+    "by": "search"
+   },
+   {
+    "id": "n8",
+    "name": "nest 8",
+    "before": 0.7045,
+    "after": 0.7919,
+    "show": "((x - frac(cos((-0.373 + (x + x))))) max (frac((x / 1/φ)) max frac(cos(((sq((x + -1.384)) max x) + x)))))",
+    "by": "new language"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min"
+    ]
+   }
+  },
+  "ask": "min",
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 9,
+   "score": 0.585,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
