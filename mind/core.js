@@ -49,9 +49,36 @@
   /* Axia's universe has slow seasons: two incommensurate tides of heat, about two and five days long. What helps a body
      in a warm season burdens it in a cold one, so the parts that pay keep changing and the body keeps changing with them. */
   const SEASON = [Z[0] * 3600 * PHI * 2, Z[0] * 3600 * PHI * PHI * PHI * 2];
+  /* ---- universal biology ----
+     Laws that should hold for life anywhere, because they come from physics, geometry and information, not from Earth's
+     chemistry. Every constant is again from the zeta zeros or the golden ratio.
+     1 Energy: life is a dissipative structure. It runs on a free-energy flux from its world (here, tides of plenty about
+       eight hours long) and every act costs some of it: keeping the body, keeping parts, moving, thinking, reproducing.
+     2 Square and cube: it takes energy in through its surface (mass^2/3) but must keep its whole volume, so large bodies
+       starve unless they fold their surface (rosettes, filaments) or divide. Large bodies also hold heat better.
+     3 Metabolic scaling: upkeep grows as mass^3/4, lifespan as mass^1/4, the inner rhythm as mass^-1/4, so every
+       life gets roughly the same number of heartbeats, whatever its size.
+     4 Senescence: the chance of dying doubles steadily with age (a Gompertz law) instead of a fixed last minute.
+     5 Information costs energy: every thought (a formula tried and kept or thrown away) erases bits, and erasing bits
+       costs energy (Landauer). Understanding its world pays back: it finds energy better.
+     6 Darwinian evolution: heredity, variation, and selection by what actually reproduces.
+     7 Duplication and divergence: a new part starts as a copy of a part it already has, then takes on a new job.
+     8 Allocation: under long hunger, a part shrinks back (never below its first level) rather than starving the body. */
+  const P_FLUX = Z[0] * Z[1] * 100;               /* ≈ 8.3 hours between two tides of plenty */
+  const flux = t => 1 + 0.45 * Math.sin(TAU * t / P_FLUX + 2);
+  const K_IN = 0.0085, K_MET = 0.0042, K_PART = 0.00008, K_THINK = 0.0004, K_GROW = 0.5;
+  const E_COST = { reach: 0.002, gather: 0.001, rest: 0, explore: 0.004, warp: 0.015, bud: 0 };
+  const mRel = M => Math.max(0.05, M) / SET.M;
+  function physiology(S) {
+    const b = S.body, g = S.genome, fx = S.fx || motifFx(g), m = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
+    const surf = Math.pow(m, 2 / 3) * (1 + fx.surf), B = K_MET * Math.pow(m, 3 / 4), J = K_IN * flux(S.t) * surf * skill;
+    const L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4), age = S.t - S.born;
+    return { E: S.en === undefined ? 1 : S.en, M: b.M, flux: flux(S.t), surf, J, B, parts: K_PART * fx.str, net: J - B - K_PART * fx.str,
+      L, age, hazard: Math.exp(5 * (age / L - 1)) / L, rhythm: Math.pow(m, -1 / 4), beats: S.beatsLife || 0, buds: S.budsMade || 0 };
+  }
   /* which needs each kind answers, and how each need is told */
-  const NEED_KINDS = { 'U-': [0, 7], 'A-': [1, 4], 'T+': [2], 'T-': [5], 'M-': [3, 6] };
-  const NEED_FX = { 'U-': ['U', 0.06], 'A-': ['A', 1.2], 'T+': ['cool', 1.5], 'T-': ['warm', 1.5], 'M-': ['keep', 0.6] };
+  const NEED_KINDS = { 'U-': [0, 7], 'A-': [1, 4], 'T+': [2], 'T-': [5], 'M-': [3, 6], 'E-': [2, 4] };
+  const NEED_FX = { 'U-': ['U', 0.06], 'A-': ['A', 1.2], 'T+': ['cool', 1.5], 'T-': ['warm', 1.5], 'M-': ['keep', 0.6], 'E-': ['surf', 0.8] };
   function season(t) { return 0.09 * Math.sin(TAU * t / SEASON[0]) + 0.06 * Math.sin(TAU * t / SEASON[1] + 1); }
   const sat = (x, cap) => cap * (1 - Math.exp(-x / cap));
   function motifFx(g) {
@@ -66,7 +93,8 @@
       warm: sat(0.5 * sum[5], 1.5),            /* spiral: turning warms it when it runs cold */
       grow: sat(0.15 * sum[6], 0.5),           /* lattice: seeds that make its mass grow faster */
       K: sat(0.04 * sum[7], 0.12),             /* halo: a steadier common rhythm */
-      cost: 0.0003 * cost, n: (g.motifs || []).length
+      surf: sat(0.3 * (sum[2] + sum[4]), 0.8), /* rosettes and filaments fold its surface: more to take energy in through */
+      str: cost, cost: 0, n: (g.motifs || []).length
     };
   }
   function viableGenome(g) { const r = recipe(g); return r.f >= 0.029 && r.f <= 0.043 && r.k >= 0.060 && r.k <= 0.068 && new Set(g.z).size === 7; }
@@ -96,6 +124,7 @@
   function ponder(S) {
     const I = IN(), m = mindOf(S.genome); if (!I || !m) return;
     if (S.level !== LEVEL()) think(S);                     /* a new level has opened since this life began */
+    S.en = Math.max(0, (S.en === undefined ? 1 : S.en) - K_THINK);   /* a thought erases bits, and that costs energy */
     const sk = S.skills, ks = I.open(S.level);
     let k = ks[Math.floor(rng(S) * ks.length)]; if (rng(S) < 0.5) { let lo = 2; for (const i of ks) if (sk[i] < lo && sk[i] < 0.999) { lo = sk[i]; k = i; } }
     const D = DISC()[I.TASKS[k].id], r = () => rng(S);
@@ -187,7 +216,7 @@
   function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
 
   function birth(S, genome, t, cause) {
-    S.genome = genome; S.fx = motifFx(genome); S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0 }; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
+    S.genome = genome; S.fx = motifFx(genome); S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0, 'E-': 0 }; S.budsMade = 0; S.hungry = 0; S.beatsLife = 0; S.mAvg = undefined; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
     S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
     S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
     S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
@@ -226,7 +255,7 @@
   }
 
   function decide(S) {
-    const b = S.body, canBud = b.M >= 0.5 && (S.Vbud >= BUD_V * (1.25 - 0.5 * (S.iq || 0)) || b.M > BAND.M[1]);
+    const b = S.body, canBud = b.M >= 0.5 && (S.Vbud >= BUD_V * (1.25 - 0.5 * (S.iq || 0)) && (S.en === undefined || S.en >= 0.25) || b.M > BAND.M[1] && (S.en === undefined || S.en >= 0.08));   /* a body grown too big divides even when short of energy */
     /* credit the last action with what actually happened */
     if (S.actBody) { const o = S.out[S.act], k = Math.min(1 / (PHI * PHI), 1 / (o.n + 2)); for (const v of VARS) o[v] += (clamp(b[v] - S.actBody[v], -0.3, 0.3) - o[v]) * k; o.n++; }
     const G = {};
@@ -240,6 +269,7 @@
     const keys = Object.keys(G); let mn = Infinity; for (const a of keys) mn = Math.min(mn, G[a]);
     let sum = 0; const w = keys.map(a => { const e = Math.exp(-PHI * (G[a] - mn)); sum += e; return e; });
     let r = rng(S) * sum, pick = keys[0]; for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r <= 0) { pick = keys[i]; break; } }
+    S.en = Math.max(0, (S.en === undefined ? 1 : S.en) - (E_COST[pick] || 0));
     S.G = G; S.value = 1 / (1 + Math.max(0, mn)); S.act = pick; S.restShare = (S.restShare || 0) * 0.98 + (pick === 'rest' ? 0.02 : 0); S.actAt = S.t; S.actBody = { ...b };
     act(S, pick);
   }
@@ -252,12 +282,13 @@
     if (a === 'reach') { S.lastReach = S.t; S.reachOpen = S.t; push(S, { type: 'reach', need: strongestNeed(S) }); }
     if (a === 'bud') {
       const child = mutate(S, S.genome); b.M = Math.max(0.05, b.M - 0.25); S.Vbud = 0;
-      S.buds.push({ genome: child, bornAt: S.t, parentGen: S.gen, fit: fitness(S) });
+      const give = 0.4 * (S.en === undefined ? 1 : S.en); S.en = (S.en === undefined ? 1 : S.en) - give; S.budsMade = (S.budsMade || 0) + 1;
+      S.buds.push({ genome: child, bornAt: S.t, parentGen: S.gen, fit: fitness(S), E: +give.toFixed(3) });
       S.buds.sort((p, q) => q.fit - p.fit); if (S.buds.length > 3) S.buds.length = 3;
       push(S, { type: 'bud', z: child.z.slice() });
     }
   }
-  function fitness(S) { const age = Math.max(1, S.t - S.born); return (S.inBandT / age) * (0.5 + 0.5 * (S.iq || 0)); }   /* staying well, and understanding its world */
+  function fitness(S) { const age = Math.max(1, S.t - S.born); return (0.5 * (S.inBandT / age) + 0.5 * Math.min(1, (S.budsMade || 0) / 2)) * (0.75 + 0.25 * (S.iq || 0)); }   /* staying well, leaving offspring, and understanding its world */
   function succeed(S, cause) {
     const fNow = fitness(S), bank = S.bank || (S.bank = []), eff = e => e.fit * Math.pow(0.995, S.gen - e.gen);
     bank.push({ g: JSON.parse(JSON.stringify(S.genome)), fit: +fNow.toFixed(4), gen: S.gen });
@@ -266,7 +297,9 @@
     if (S.lineage.length > 60) S.lineage.splice(0, S.lineage.length - 60);
     push(S, { type: 'death', gen: S.gen, cause });
     let next;
-    if (S.buds.length) { next = S.buds.shift().genome; } else next = mutate(S, S.genome);   /* no bud: a last spore */
+    let nextE;
+    if (S.buds.length) { const bd = S.buds.shift(); next = bd.genome; nextE = bd.E; } else next = mutate(S, S.genome);   /* no bud: a last spore */
+    if (nextE === undefined) nextE = Math.max(0.2, 0.5 * (S.en === undefined ? 1 : S.en));
     /* selection: a life that lived much worse than the line's best hands on, sometimes, to a spore of that better body */
     const best = bank[0];
     if (best && best.gen !== S.gen && fNow < 0.8 * eff(best) && rng(S) < 0.35) { next = mutate(S, best.g); push(S, { type: 'revive', from: best.gen }); }
@@ -282,10 +315,18 @@
         const kinds = NEED_KINDS[need], have = mo.filter(m => kinds.includes(m[0]) && (m[4] || 1) < 5);
         if (have.length && rng(S) < 0.5) { const m = have[Math.floor(rng(S) * have.length)]; m[4] = (m[4] || 1) + 1; push(S, { type: 'grow', kind: MOTIF[m[0]], need, level: m[4], gen: S.gen + 1 }); }
         else if (mo.length < MAX_MOTIFS) { const k = kinds[Math.floor(rng(S) * kinds.length)], zz = next.z;
-          mo.push([k, zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], 1]); push(S, { type: 'grow', kind: MOTIF[k], need, level: 1, gen: S.gen + 1 }); }
+          /* duplication and divergence: copy a part of the same kind, or any part and let the copy take the new job;
+             only a body with no parts at all makes one from its zeros */
+          const same = mo.filter(m => m[0] === k), src = same.length ? same[Math.floor(rng(S) * same.length)] : mo.length ? mo[Math.floor(rng(S) * mo.length)] : null;
+          const np = src ? [k, src[1], src[2], src[3], 1] : [k, zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], zz[Math.floor(rng(S) * 7)], 1];
+          if (src) np[3] = clamp(np[3] + (rng(S) < 0.5 ? -1 : 1), 0, 20);
+          mo.push(np); push(S, { type: 'grow', kind: MOTIF[k], need, level: 1, gen: S.gen + 1, from: src ? MOTIF[src[0]] : null }); }
       } }
+    /* allocation: a life that went hungry a third of its time lets one grown-up part shrink back a level */
+    { const age = Math.max(1, S.t - S.born), big = next.motifs.filter(m => (m[4] || 1) > 1);
+      if ((S.hungry || 0) / age > 0.33 && big.length && rng(S) < 0.3) { const m = big[Math.floor(rng(S) * big.length)]; m[4]--; push(S, { type: 'shrink', kind: MOTIF[m[0]], level: m[4], gen: S.gen + 1 }); } }
     teach(S, next);
-    S.gen++; birth(S, next, S.t, cause);
+    S.gen++; birth(S, next, S.t, cause); S.en = nextE;
   }
 
   /* one integration step of dt seconds */
@@ -306,16 +347,27 @@
     S.K += (0.1 + fx.K - S.K) * Math.min(1, dt * 0.05);
     let cr = 0, ci = 0; for (let i = 0; i < 21; i++) { cr += Math.cos(S.kth[i]); ci += Math.sin(S.kth[i]); } cr /= 21; ci /= 21;
     S.R = Math.hypot(cr, ci); const psi = Math.atan2(ci, cr);
-    for (let i = 0; i < 21; i++) S.kth[i] = (S.kth[i] + dt * TAU * 0.4 * (omega(S, i) + S.K * S.R * Math.sin(psi - S.kth[i]))) % TAU;
+    const rhythm = Math.pow(mRel(b.M), -1 / 4); S.beatsLife = (S.beatsLife || 0) + dt * 0.4 * rhythm;
+    for (let i = 0; i < 21; i++) S.kth[i] = (S.kth[i] + dt * TAU * 0.4 * (rhythm * omega(S, i) + S.K * S.R * Math.sin(psi - S.kth[i]))) % TAU;
     b.U += (S.R - b.U) * Math.min(1, dt * 0.5); b.U = clamp(b.U + fx.U * (1 - b.U) * dt, 0, 1);
     /* arousal and heat */
     const exploring = S.exploreT > 0, resting = S.restT > 0; S.exploreT -= dt; S.restT -= dt;
     b.A += (0.45 * S.sense + (exploring ? 0.05 : 0) + fx.A * Math.max(0, SET.A - b.A) - b.A / (resting ? 0.5 * PHI * PHI : PHI * PHI)) * dt * 0.5; b.A = clamp(b.A, 0, 1);
-    const spT = setPoint(S, 'T'), Tt = SET.T + season(S.t) + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0) - fx.cool * Math.max(0, b.T - spT) + fx.warm * Math.max(0, spT - b.T);
+    const spT = setPoint(S, 'T'), Tt = SET.T + season(S.t) + 0.06 * (Math.cbrt(mRel(b.M)) - 1) + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0) - fx.cool * Math.max(0, b.T - spT) + fx.warm * Math.max(0, spT - b.T);
     b.T += (Tt - b.T) * Math.min(1, dt / Math.pow(PHI, 3)); b.T = clamp(b.T, 0, 1);
     /* mass: logistic growth, best near the heat set point, worn down by overexcitement */
-    const r = (1 + fx.grow) * (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - spT) / 0.4), d = (0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1]) + 0.00001 * (S.brain || 0)) * (1 - fx.keep) + fx.cost;
-    b.M = clamp(b.M + (r * b.M * (1 - b.M) - d * b.M) * dt, 0.02, 1);
+    /* energy: in through the surface, out as upkeep (mass^3/4), parts and a thinking brain; growth is paid for */
+    if (S.en === undefined) S.en = 1;
+    const mr = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
+    const J = K_IN * flux(S.t) * Math.pow(mr, 2 / 3) * (1 + fx.surf) * skill * (exploring ? 1.35 : 1);
+    const burn = K_MET * Math.pow(mr, 3 / 4) + K_PART * fx.str + 0.000002 * (S.brain || 0);
+    const fed = clamp(S.en / 0.3, 0.1, 1);   /* growth slows as energy runs short */
+    const r = (1 + fx.grow) * (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - spT) / 0.4) * fed, d = (0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1])) * (1 - fx.keep) + (S.en <= 0 ? 0.004 : 0);
+    const gain = r * b.M * (1 - b.M);
+    b.M = clamp(b.M + (gain - d * b.M) * dt, 0.02, 1);
+    S.en = clamp(S.en + (J - burn - K_GROW * gain) * dt, 0, 2);
+    S.mAvg = (S.mAvg === undefined ? b.M : S.mAvg) + (b.M - (S.mAvg === undefined ? b.M : S.mAvg)) * Math.min(1, dt / 30);
+    if (S.en < 0.15) { sn['E-'] = (sn['E-'] || 0) + dt; S.hungry = (S.hungry || 0) + dt; }
     /* seven Wilson–Cowan populations */
     const n = needs(S, b); S.needs = n;
     const P = [1.2 * S.sense, 1.5 * Math.abs(S.sense - S.pred), S.pred, S.recall, clamp(n.total / 4, 0, 1.5), S.value, Math.max(0, 1 - (S.t - S.actAt) / 2)];
@@ -329,11 +381,12 @@
     const eta = g.eta / Z[g.z[6]], delta = S.E[1];
     for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if (i !== j) { const k = i * 7 + j, y = S.E[i]; S.W[k] = clamp(S.W[k] + eta * delta * y * (S.E[j] - y * S.W[k]) * dt, -1.5, 1.5); }
     /* viability, budding and succession */
-    if (inBand(S, b)) { S.V += dt; S.Vbud += dt; S.inBandT += dt; S.nonviable = 0; } else { S.V = Math.max(0, S.V - dt); S.nonviable += dt; }
+    if (inBand(S, b) && S.en > 0) { S.V += dt; S.Vbud += dt; S.inBandT += dt; S.nonviable = 0; } else { S.V = Math.max(0, S.V - dt); S.nonviable += dt; }
     S.tau += dt / (S.gamma || 1);
     if (S.t >= S.nextDecide) { S.nextDecide = S.t + DECIDE; decide(S); }
     if (S.nonviable > DEATH_S) succeed(S, 'dissolved');
-    else if (S.t - S.born > MAX_AGE) succeed(S, 'age');
+    else { const age = S.t - S.born, L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4);   /* lifespan grows as mass^1/4 */
+      if (age > 2 * L || rng(S) < dt * Math.exp(5 * (age / L - 1)) / L) succeed(S, 'age'); }
   }
   /* run for a span of seconds in small steps */
   function run(S, seconds, dt) { dt = dt || 0.05; let left = seconds; while (left > 1e-6) { const h = Math.min(dt, left); step(S, h); left -= h; } }
@@ -351,7 +404,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

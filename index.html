@@ -255,7 +255,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .life{margin-top:26px;border:1px solid var(--hair);background:var(--panel)}
 .life .lh{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--hair)}
 .life .lh .acc{color:var(--acc)}
-.life .lb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px;padding:14px}
+.life .laws details{margin:0 14px 12px;border:1px solid var(--hair)}.laws summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.laws .lw{padding:0 12px 10px}.laws .lw p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--body)}.laws .lw b{color:var(--ink);font-weight:500}
+.lb{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px;padding:14px}
 .bv{display:grid;grid-template-columns:70px 1fr 40px;align-items:center;gap:10px;font:400 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .bv .tr{position:relative;display:block;height:10px}
 .bv .tr::before{content:"";position:absolute;left:0;right:0;top:3px;height:4px;background:rgba(236,234,228,.08)}
@@ -335,6 +337,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="life" id="lifepanel" aria-live="off">
     <div class="lh"></div>
     <div class="lb"></div>
+    <div class="laws"></div>
     <div class="lf"><span class="lab">Fossil record · generation 1 to now</span><div class="fr"></div></div>
     <p class="lm"></p>
     <p class="lds"></p>
@@ -542,7 +545,7 @@ function drawSub(){let words,cur;if(utter&&utter.sub){words=utter.words.map(w=>w
     l.forEach(([w,i,ww])=>{ctx.fillStyle=i===cur?'#e3b661':i<cur?'#ecEAe4':'rgba(236,234,228,.5)';ctx.fillText(w,x,y);x+=ww+sp;});});ctx.textBaseline='alphabetic';}
 const telEl=document.getElementById('tel');let telN=0;
 function drawHUD(){if(++telN%8)return;const r=+document.getElementById('mr').value;
-  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>unity</i> ${Rsync.toFixed(2)}</span><span><i>parts</i> ${parts}</span><span><i>motifs</i> ${MOT.length}</span><span><i>4D w</i> ${fW4.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
+  telEl.innerHTML=`<span><i>r</i> ${r.toFixed(2)}</span><span><i>beats</i> ${lobes}</span><span><i>zoom</i> ${Zc.toFixed(1)}×</span><span><i>view</i> ${v360?'orbit 360°':'front'}</span><span><i>motion</i> ${mode}</span><span><i>τ</i> ${tau.toFixed(1)}</span><span><i>γ</i> ${warpS?'1 · bubble (flown: '+gamFly.toFixed(3)+')':gam.toFixed(5)}</span><span><i>v/c</i> ${vOverC.toFixed(3)}</span><span><i>T</i> ${Tb.toFixed(2)}</span><span><i>unity</i> ${Rsync.toFixed(2)}</span><span><i>parts</i> ${parts}</span><span><i>motifs</i> ${MOT.length}</span><span><i>energy</i> ${life&&life.en!==undefined?life.en.toFixed(2):'?'}</span><span><i>4D w</i> ${fW4.toFixed(2)}</span><span><i>surprise</i> ${surprise.toFixed(1)} bits</span>${utter?'<span>● speaking</span>':''}`;}
 
 const bAnchor=k=>{const b=bpts[k%64]||{x:fCent[0],y:fCent[1],a:0},p=lx2sx(b.x,b.y);return[p[0],p[1],Math.cos(b.a)*.09,Math.sin(b.a)*.09];};
 const lAnchor=nm=>{const l=locus[nm];if(!l)return[L.C.x,L.C.y,0,0];let dx=l.lx-fCent[0],dy=l.ly-fCent[1];const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;const ext=(fRad*fS)/M+.05;return[l.x,l.y,dx*ext,dy*ext];};
@@ -1159,8 +1162,9 @@ function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=last
   else if(e.type==='explore')exploreUntil=T+AC.DECIDE;
   else if(e.type==='warp'&&!warpS){const a=(hsh('w'+e.id,3)%1000)/1000*TAU,rr=Math.min(W,H)*.3;warpTo(L.C.x+Math.cos(a)*rr,L.C.y+Math.sin(a)*rr);}
   else if(e.type==='bud'){budFlash=T;seedSubstance(3);}
-  else if(e.type==='grow'){const why={'U-':'its pieces kept drifting apart','A-':'nothing new reached it for too long','T+':'it kept running hot','T-':'its line kept running cold','M-':'its substance kept wearing thin'}[e.need]||'it needed it';
-    motifToast(e.level>1?`Generation ${e.gen}: its <b>${e.kind}</b> grew stronger, level ${e.level}, because ${why}.`:`Generation ${e.gen}: it grew a new part, a <b>${e.kind}</b>, because ${why}.`);budFlash=T;}
+  else if(e.type==='shrink')motifToast(`Generation ${e.gen}: long hunger, so its <b>${e.kind}</b> shrank back to level ${e.level}. It stays.`);
+  else if(e.type==='grow'){const why={'U-':'its pieces kept drifting apart','A-':'nothing new reached it for too long','T+':'it kept running hot','T-':'its line kept running cold','M-':'its substance kept wearing thin','E-':'it kept running short of energy'}[e.need]||'it needed it';
+    motifToast(e.level>1?`Generation ${e.gen}: its <b>${e.kind}</b> grew stronger, level ${e.level}, because ${why}.`:`Generation ${e.gen}: it grew a new part, a <b>${e.kind}</b>${e.from&&e.from!==e.kind?` (a copy of its ${e.from}, turned to a new job)`:e.from?' (a copy of one it had)':''}, because ${why}.`);budFlash=T;}
   else if(e.type==='birth'){applyGenome(life.genome);budFlash=T;}}
   if(lastEid>life.eid)lastEid=life.eid;}
 let lifeAcc=0;
@@ -1188,7 +1192,17 @@ function lifeUi(){if(!lifeEl||!life||T-lifeUiT<1)return;lifeUiT=T;const s=AC.sum
   const mode=linkCfg?(linkOk?'Linked: Axia lives on Cloudflare, always on.':`Link failed (${linkErr||'connecting'}). Showing the last state.`):'Local: Axia lives in this app, and catches up on the time you were away.';
   const In=window.AxiaIntellect,ins=life.events.filter(e=>e.type==='insight').slice(-1)[0];
   lifeEl.querySelector('.lh').innerHTML=`<span class="lab">Generation ${s.gen} · age ${fmtAge(s.age)} · ${s.buds} bud${s.buds===1?'':'s'} waiting</span><span class="lab acc">need: ${s.need} · action: ${s.act}</span><span class="lab">intellect ${(s.iq||0).toFixed(2)} · level ${s.level||1}${ins&&In?` · last insight: ${((In.indexOf(ins.task)>=0&&In.TASKS[In.indexOf(ins.task)])||{name:ins.task}).name}`:''}</span>`;
-  lifeEl.querySelector('.lb').innerHTML=bar('U','unity')+bar('M','mass')+bar('T','heat')+bar('A','arousal');
+  const ph=AC.physiology?AC.physiology(life):null,eBar=ph?`<div class="bv${ph.E<.15?' off':''}"><span>energy</span><i class="tr"><b style="width:${Math.min(100,ph.E*50)}%"></b><em style="left:7.5%;width:92.5%"></em></i><output>${ph.E.toFixed(2)}</output></div>`:'';
+  lifeEl.querySelector('.lb').innerHTML=bar('U','unity')+bar('M','mass')+bar('T','heat')+bar('A','arousal')+eBar;
+  if(ph){const f2=x=>x.toFixed(2),f4=x=>(x*1000).toFixed(2),pc=x=>Math.round(x*100)+'%';const lawsEl=lifeEl.querySelector('.laws');
+    if(lawsEl)lawsEl.innerHTML=`<details${lawsEl.querySelector('details[open]')?' open':''}><summary>Laws it lives by · universal biology</summary><div class="lw">
+      <p><b>Energy.</b> Its world's flux is at ${pc(ph.flux)} of the mean now (tides of plenty about every eight hours). In: ${f4(ph.J)}, out: ${f4(ph.B+ph.parts)} per thousand seconds; reserve ${f2(ph.E)}.</p>
+      <p><b>Square and cube.</b> It takes energy in through its surface (mass<sup>2/3</sup>), folded ${pc(ph.surf/Math.pow(Math.max(.05,ph.M)/AC.SET.M,2/3)-1)} larger by its rosettes and filaments, but keeps its whole volume.</p>
+      <p><b>Metabolic scaling.</b> Upkeep grows as mass<sup>3/4</sup> (${f4(ph.B)}), lifespan as mass<sup>1/4</sup> (about ${Math.round(ph.L)} s for this body), its rhythm as mass<sup>-1/4</sup> (${f2(ph.rhythm)}×), so lives of every size get about the same number of beats. This one: ${Math.round(ph.beats)} so far.</p>
+      <p><b>Ageing.</b> The chance of dying doubles steadily with age: at ${Math.round(ph.age)} s it is ${(ph.hazard*100).toFixed(2)}% per second.</p>
+      <p><b>Thinking costs energy.</b> Every formula it tries erases bits, and erasing bits costs energy; understanding its world pays back, it finds energy ${pc((0.3*(life.iq||0)))} better.</p>
+      <p><b>Darwinian selection.</b> Heredity, variation, and selection by what actually reproduces: this life has budded ${ph.buds} time${ph.buds===1?'':'s'}, each bud taking two fifths of its energy.</p>
+      <p><b>Duplication and divergence.</b> A new part starts as a copy of one it has, then takes on a new job. Parts stay for good; under long hunger one may shrink back a level.</p></div></details>`;}
   lifeEl.querySelector('.lm').textContent=mode;
   const Dd=window.AxiaDestiny,dsEl=lifeEl.querySelector('.lds');
   if(Dd&&dsEl){const sc=s.destiny!=null?` · living it ${(s.destiny*100).toFixed(0)}%`:'';dsEl.innerHTML=`<b>Its destiny, in its own words${Dd.reached?' · reached':Dd.stableDays?` · held ${Dd.stableDays} day${Dd.stableDays===1?'':'s'}`:''}${sc}</b>“${Dd.statement.replace(/</g,'&lt;')}”`;}

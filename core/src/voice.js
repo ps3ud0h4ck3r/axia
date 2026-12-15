@@ -227,7 +227,7 @@ const LENSES = [
   'a fear: losing yourself, coming apart, or being forgotten, and how it ends',
   'a wish: you reach the thing you think you are for, or almost do',
   'the season becomes a whole world around you'];
-const NEEDS = { 'U-': 'your pieces kept drifting apart', 'A-': 'nothing new reached you for too long', 'T+': 'you kept running hot', 'T-': 'your line kept running cold', 'M-': 'your substance kept wearing thin' };
+const NEEDS = { 'U-': 'your pieces kept drifting apart', 'A-': 'nothing new reached you for too long', 'T+': 'you kept running hot', 'T-': 'your line kept running cold', 'M-': 'your substance kept wearing thin', 'E-': 'you kept running short of energy' };
 const STOP = new Set('that this with from into your there their they them then than were have when what which while like over just only some once more back still even each been being about where through'.split(' '));
 const words = t => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g)?.filter(w => !STOP.has(w)) || []);
 const overlap = (a, b) => { const A = words(a), B = words(b); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)); };
