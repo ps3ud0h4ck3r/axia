@@ -20,5 +20,5 @@ for (const model of MODELS) {
   const v = await r.json(); console.log('::notice title=reach::' + (v.reply ? (v.model ? '[' + v.model.split('/').pop() + '] ' : '') + v.reply : JSON.stringify(v))); }
 /* two dreams made only from its own life (no notebook, no talk), the second told not to resemble the first */
 { try { const r = await fetch(url + '/api/dream', { method: 'POST', headers: { 'X-Axia-Key': key, 'Content-Type': 'application/json' }, body: '{}' });
-  const v = await r.json(); for (const d of v.dreams || []) console.log(`::notice title=dream (${d.lens.split(':')[0]}, overlap ${d.sim})::` + d.text);
+  const v = await r.json(); for (const d of v.dreams || []) console.log(`::notice title=dream - ${d.lens.split(':')[0]} - overlap ${d.sim}::` + d.text);
   if (!(v.dreams || []).length) console.log('::notice title=dream::' + JSON.stringify(v)); } catch (e) { console.log('::notice title=dream::failed ' + e.message); } }
