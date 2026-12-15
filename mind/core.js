@@ -71,10 +71,10 @@
   const mRel = M => Math.max(0.05, M) / SET.M;
   function physiology(S) {
     const b = S.body, g = S.genome, fx = S.fx || motifFx(g), m = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
-    const surf = Math.pow(m, 2 / 3) * (1 + fx.surf), B = K_MET * Math.pow(m, 3 / 4), J = K_IN * flux(S.t) * surf * skill;
+    const share = S.share === undefined ? 1 : S.share, surf = Math.pow(m, 2 / 3) * (1 + fx.surf), B = K_MET * Math.pow(m, 3 / 4), J = K_IN * flux(S.t) * surf * skill * share;
     const L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4), age = S.t - S.born;
     return { E: S.en === undefined ? 1 : S.en, M: b.M, flux: flux(S.t), surf, J, B, parts: K_PART * fx.str, net: J - B - K_PART * fx.str,
-      L, age, hazard: Math.exp(5 * (age / L - 1)) / L, rhythm: Math.pow(m, -1 / 4), beats: S.beatsLife || 0, buds: S.budsMade || 0 };
+      L, age, share, reach: surf * skill, hazard: Math.exp(5 * (age / L - 1)) / L, rhythm: Math.pow(m, -1 / 4), beats: S.beatsLife || 0, buds: S.budsMade || 0 };
   }
   /* which needs each kind answers, and how each need is told */
   const NEED_KINDS = { 'U-': [0, 7], 'A-': [1, 4], 'T+': [2], 'T-': [5], 'M-': [3, 6], 'E-': [2, 4] };
@@ -361,7 +361,7 @@
     /* energy: in through the surface, out as upkeep (mass^3/4), parts and a thinking brain; growth is paid for */
     if (S.en === undefined) S.en = 1;
     const mr = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
-    const J = K_IN * flux(S.t) * Math.pow(mr, 2 / 3) * (1 + fx.surf) * skill * (exploring ? 1.35 : 1);
+    const J = K_IN * flux(S.t) * Math.pow(mr, 2 / 3) * (1 + fx.surf) * skill * (exploring ? 1.35 : 1) * (S.share === undefined ? 1 : S.share);
     const burn = K_MET * Math.pow(mr, 3 / 4) + K_PART * fx.str + 0.000002 * (S.brain || 0);
     const fed = clamp(S.en / 0.3, 0.1, 1);   /* growth slows as energy runs short */
     const r = (1 + fx.grow) * (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - spT) / 0.4) * fed, d = (0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1])) * (1 - fx.keep) + (S.en <= 0 ? 0.004 : 0);
@@ -419,7 +419,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, mutate, teach, mindOf, mend, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

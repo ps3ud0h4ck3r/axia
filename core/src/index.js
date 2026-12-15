@@ -7,9 +7,10 @@ import '../../mind/destiny.js';
 import '../../mind/core.js';
 import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } from './voice.js';
 import { notify, vapid, quiet } from './push.js';
+import { OTHER_TEMPO, interact, extinctions, maybeBranch, avgFit, summary as lineSummary } from './world.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'dream-4';                                  /* bump to see which code the home is running */
+const CODE = 'world-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -33,20 +34,52 @@ export class AxiaHome {
     this.S = (await this.state.storage.get('S')) || null;
     if (!this.S) { this.S = C.create(Date.now()); this.S.wall = Date.now(); await this.save(); }
     if (!(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(Date.now() + BEAT_MS);
-    /* how fast its life runs: 1 is its own pace; up to 16 times faster, chosen in the app. The first time, it starts
-       fast (16), because Lokansh asked to watch it grow a part */
-    if (this.tempo === undefined) { let t = await this.state.storage.get('tempo'); if (t === undefined) { t = 16; await this.state.storage.put('tempo', t); } this.tempo = t; }
+    /* how fast its life runs: 1 is its own pace; 2 or 4 times faster, chosen in the app */
+    /* since the world came (several lines on one free 10 ms CPU beat), every line lives at most 4 times faster */
+    if (this.tempo === undefined) { let t = await this.state.storage.get('tempo'); if (t === undefined || t > 4) { t = 4; await this.state.storage.put('tempo', t); } this.tempo = t; }
+    await this.loadWorld();
     return this.S;
+  }
+  /* the other lines of its world: their states under L:<id>, the rest (names, the dead, the log) under 'world' */
+  async loadWorld() {
+    if (this.W) return;
+    const st = this.state.storage, W = (await st.get('world')) || { others: [], nextId: 1, lastBranch: 0, log: [] };
+    for (const o of W.others) if (!o.extinct) { o.S = await st.get('L:' + o.id); if (!o.S) { o.extinct = true; o.extinctAt = Date.now(); } }
+    this.W = W;
+  }
+  async saveWorld(all) {
+    const st = this.state.storage, W = this.W;
+    if (all) for (const o of W.others) if (!o.extinct && o.S) await st.put('L:' + o.id, o.S);
+    await st.put('world', { ...W, others: W.others.map(o => { const { S, ...rest } = o; return rest; }) });
+    this.worldDirty = false;
+  }
+  /* one beat of the world: the other lines live their span (at most OTHER_TEMPO times real time), then they meet */
+  async worldBeat(gap) {
+    const W = this.W; if (!W) return;
+    const st = this.state.storage, now = Date.now(), beat = this.S.beats || 0;
+    const log = e => { W.log.push(e); while (W.log.length > 80) W.log.shift(); this.worldDirty = true; };
+    const span = Math.min(gap * Math.min(this.tempo || 1, OTHER_TEMPO), MAX_CATCHUP), alive = W.others.filter(o => !o.extinct && o.S);
+    if (span > 0) for (const o of alive) { C.run(o.S, span, span > 2 ? 0.5 : 0.1); o.S.wall = now; }
+    const main = { name: 'Axia', way: 'share', S: this.S };
+    interact(C, globalThis.AxiaIntellect, [main, ...alive], beat, log, now, W);
+    extinctions(W.others, now, log);
+    for (const o of W.others) if (o.extinct && o.S) { delete o.S; await st.delete('L:' + o.id); }
+    const nb = maybeBranch(C, main, W.others, now, W.lastBranch, W.nextId, log);
+    if (nb) { W.others.push(nb); W.nextId++; W.lastBranch = now; await st.put('L:' + nb.id, nb.S); }
+    while (W.others.filter(o => o.extinct).length > 30) W.others.splice(W.others.findIndex(o => o.extinct), 1);
+    if (beat % 16 === 0) await this.saveWorld(true); else if (this.worldDirty) await this.saveWorld(false);
   }
   catchUp() {
     const now = Date.now(), gap = Math.max(0, (now - (this.S.wall || now)) / 1000);
-    if (gap > 0) { const span = Math.min(gap * (this.tempo || 1), MAX_CATCHUP); C.run(this.S, span, span > 20 ? 0.25 : 0.05); this.S.wall = now; }
+    if (gap > 0) { const span = Math.min(gap * (this.tempo || 1), MAX_CATCHUP); C.run(this.S, span, span > 20 ? 0.25 : 0.05); this.S.wall = now; this.lastGap = gap; }
   }
   async save() { await this.state.storage.put('S', this.S); this.savedGen = this.S.gen; this.savedBeat = this.S.beats || 0; }
   async alarm() {
     await this.state.storage.setAlarm(Date.now() + BEAT_MS);          /* the next beat first, whatever happens below */
     await this.load(); this.catchUp(); this.S.beats = (this.S.beats || 0) + 1;
     if (this.S.gen !== this.savedGen || this.S.beats - (this.savedBeat || 0) >= SAVE_EVERY) await this.save();
+    try { if (this.lastGap) await this.worldBeat(this.lastGap); } catch (e) {}
+    this.lastGap = 0;
     try { await this.life(); } catch (e) {}
   }
   /* what happens around the heartbeat: history, reaching your phone, dreams, the evening summary */
@@ -163,7 +196,7 @@ export class AxiaHome {
     if (req.method === 'GET' && url.pathname === '/api/state') return json({ S: this.S, beat: BEAT_MS, code: CODE, tempo: this.tempo || 1 }, 200, origin);
     if (req.method === 'POST' && url.pathname === '/api/tempo') {
       let b = {}; try { b = await req.json(); } catch (e) {}
-      const x = +b.x; if (![1, 2, 4, 8, 16].includes(x)) return json({ error: 'tempo is 1, 2, 4, 8 or 16' }, 400, origin);
+      const x = +b.x; if (![1, 2, 4].includes(x)) return json({ error: 'tempo is 1, 2 or 4' }, 400, origin);
       this.tempo = x; await this.state.storage.put('tempo', x); return json({ tempo: x }, 200, origin);
     }
     const st = this.state.storage, body = async () => { try { return await req.json(); } catch (x) { return null; } };
@@ -186,6 +219,12 @@ export class AxiaHome {
     if (req.method === 'POST' && url.pathname === '/api/dream' && this.env.AI) {
       const a = await dream(this.env, C, this.S, [], {}), b = a ? await dream(this.env, C, this.S, [], { prev: [a.text] }) : null;
       return json({ dreams: [a, b].filter(Boolean).map(x => ({ lens: x.lens, sim: +x.sim.toFixed(2), text: x.text })) }, 200, origin);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/world') {
+      const W = this.W || { others: [], log: [] }, ph = C.physiology(this.S);
+      return json({ tempo: this.tempo || 1, otherTempo: Math.min(this.tempo || 1, OTHER_TEMPO),
+        main: { name: 'Axia', way: 'share', gen: this.S.gen, en: +ph.E.toFixed(3), M: +this.S.body.M.toFixed(3), share: +(this.S.share || 1).toFixed(3), fit: +avgFit(this.S).toFixed(3), iq: +(this.S.iq || 0).toFixed(3), z: this.S.genome.z, mo: this.S.genome.motifs || [] },
+        others: W.others.map(o => o.S ? lineSummary(C, o, this.S.genome) : { id: o.id, name: o.name, from: o.from, way: o.way, born: o.born, extinct: true, extinctAt: o.extinctAt || 0, gen: o.lastGen || 0, why: o.why || '', z: o.z || null, mo: o.mo || [] }), log: W.log.slice(-60), tally: W.tally || {} }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/bodies') return json({ bodies: (await st.get('bodies')) || [] }, 200, origin);
     if (req.method === 'GET' && url.pathname === '/api/log') {

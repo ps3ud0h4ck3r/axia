@@ -22,8 +22,12 @@ const out = [
   `newest 8 genomes: ${L.slice(-8).map(l => `g${l.gen}[${l.z.map(i => i + 1).join(' ')}] fit ${l.fit}`).join('; ')}`
 ];
 const cnt = async p => { try { const r = await fetch(url + p, { headers: { 'X-Axia-Key': key } }); return r.ok ? await r.json() : {}; } catch (e) { return {}; } };
-const [dr, nb, ib] = await Promise.all([cnt('/api/dreams'), cnt('/api/notebook'), cnt('/api/inbox')]);
+const [dr, nb, ib, wd] = await Promise.all([cnt('/api/dreams'), cnt('/api/notebook'), cnt('/api/inbox'), cnt('/api/world')]);
 const lastDream = (dr.dreams || []).slice(-1)[0];
 /* counts and times only: what it dreams and knows about Lokansh stays private */
 out.push(`private parts: ${(dr.dreams || []).length} dream(s)${lastDream ? `, last at ${new Date(lastDream.t + 5.5 * 3600000).toISOString().slice(11, 16)} Delhi time` : ''}, ${(nb.facts || []).length} notebook fact(s), ${(ib.items || []).length} notification(s) in its inbox`);
+if (wd.main) {
+  const al = (wd.others || []).filter(o => !o.extinct), gone = (wd.others || []).filter(o => o.extinct), ta = wd.tally || {};
+  out.push(`world (tempo ${wd.tempo}x): Axia light ${wd.main.share} energy ${wd.main.en}; ${al.map(o => `${o.name} ${o.way} g${o.gen} en ${o.en} light ${o.share} fit ${o.fit} kin ${o.related}`).join('; ') || 'no other lines yet'}; died out ${gone.length}; gifts ${ta.share || 0}, thefts ${ta.take || 0} (fended ${ta.fend || 0}), formulas passed ${ta.learn || 0}; last: ${(wd.log || []).slice(-3).map(e => e.kind + (e.name ? ' ' + e.name : '')).join(', ')}`);
+}
 for (const l of out) console.log('::notice::' + l);

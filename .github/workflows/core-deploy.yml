@@ -45,6 +45,10 @@ jobs:
           else
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
+      - name: Check that its world holds together
+        if: steps.check.outputs.ready == 'yes'
+        working-directory: core
+        run: node world-test.mjs
       - name: Gather the app's files
         if: steps.check.outputs.ready == 'yes'
         run: node core/build.mjs

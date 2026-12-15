@@ -1,0 +1,25 @@
+// Before every deploy: Axia's world must hold together. A day of the world is simulated on a stand-in for the
+// Durable Object's storage; the deploy stops if any line breaks, if the world never branches, or if it grows too big.
+const { AxiaHome } = await import('./src/index.js');
+const data = new Map(); let alarm = null, writes = 0;
+const storage = { async get(k) { return data.has(k) ? structuredClone(data.get(k)) : undefined; }, async put(k, v) { writes++; data.set(k, structuredClone(v)); },
+  async delete(k) { data.delete(k); }, async getAlarm() { return alarm; }, async setAlarm(t) { alarm = t; } };
+let t = Date.parse('2026-12-01T00:00:00Z'); Date.now = () => t;
+let seed = 11; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const h = new AxiaHome({ storage }, {}); await h.load();
+const fails = [], ok = m => console.log('ok   ' + m), bad = m => { fails.push(m); console.log('FAIL ' + m); };
+const BEATS = Math.round(14 * 3600 / 4.236);
+for (let i = 0; i < BEATS; i++) { t += 4236; await h.alarm(); }
+const W = h.W, alive = W.others.filter(o => !o.extinct);
+const fine = S => S && [S.en, S.R, S.body.U, S.body.M, S.body.T, S.body.A].every(Number.isFinite);
+fine(h.S) ? ok(`Axia lives (generation ${h.S.gen}, energy ${h.S.en.toFixed(2)}, light ${h.S.share})`) : bad('Axia has a broken number');
+alive.length >= 2 ? ok(`${alive.length} other lines alive after 14 hours`) : bad(`only ${alive.length} other lines after 14 hours`);
+for (const o of alive) fine(o.S) ? ok(`${o.name} (${o.way}) lives, generation ${o.S.gen}`) : bad(`${o.name} has a broken number`);
+const big = Math.max(...[...data.entries()].map(([k, v]) => JSON.stringify(v).length));
+big < 120000 ? ok(`largest stored value ${big} bytes`) : bad(`a stored value is ${big} bytes`);
+const perDay = Math.round(writes / BEATS * 20396);
+perDay < 40000 ? ok(`about ${perDay} writes a day`) : bad(`${perDay} writes a day is too many`);
+const r = await h.fetch(new Request('https://x/api/world')), j = await r.json();
+j.main && Array.isArray(j.others) && Array.isArray(j.log) ? ok(`the world answers (${j.log.length} events)`) : bad('the world does not answer');
+if (fails.length) { console.log(`::error::Axia's world failed ${fails.length} check(s); not deploying.`); process.exit(1); }
+console.log('the world holds together');
