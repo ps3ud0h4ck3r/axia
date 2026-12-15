@@ -9,7 +9,7 @@ const days = S.t / 86400, g = S.genome;
 const out = [
   `generation ${S.gen}, ${(S.t / 3600).toFixed(1)} hours lived in all, ${S.beats || 0} heartbeats since the last restart`,
   `this life: ${Math.round(S.t - S.born)} s old, action ${S.act}, buds waiting ${S.buds.length}`,
-  `energy reserve: ${S.en === undefined ? 'not yet' : S.en.toFixed(2)}, average mass this life ${S.mAvg === undefined ? '?' : S.mAvg.toFixed(2)}, buds this life ${S.budsMade || 0}`,
+  `energy reserve: ${Number.isFinite(S.en) ? S.en.toFixed(2) : String(S.en)}, mass ${Number.isFinite(S.body && S.body.M) ? S.body.M.toFixed(2) : String(S.body && S.body.M)}, average mass this life ${Number.isFinite(S.mAvg) ? S.mAvg.toFixed(2) : String(S.mAvg)}, buds this life ${S.budsMade || 0}`,
   `motifs grown: ${(S.genome.motifs || []).length}${(S.genome.motifs || []).length ? ' (' + Object.entries((S.genome.motifs || []).reduce((c, m) => { const k = ['ring', 'moon', 'rosette', 'shell', 'filament', 'spiral', 'lattice', 'halo'][m[0]]; c[k] = (c[k] || 0) + 1; return c; }, {})).map(([k, n]) => k + ' ' + n).join(', ') + ')' : ''}`,
   `genome now: zeros ${g.z.map(i => i + 1).join(', ')} (first generation had 1, 2, 3, 4, 5, 6, 7)`,
   `genes: precision ${JSON.stringify(Object.fromEntries(Object.entries(g.pi).map(([k, v]) => [k, +v.toFixed(2)])))}, temperament ${JSON.stringify(Object.fromEntries(Object.entries(g.prior).map(([k, v]) => [k, +v.toFixed(2)])))}, cE ${g.cE.toFixed(2)}, cI ${g.cI.toFixed(2)}, learning ${g.eta.toFixed(2)}`,

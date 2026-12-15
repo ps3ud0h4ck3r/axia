@@ -9,7 +9,7 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'bio-1';                                  /* bump to see which code the home is running */
+const CODE = 'bio-2';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the

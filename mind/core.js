@@ -333,7 +333,11 @@
   function step(S, dt) {
     if (S.iq === undefined) think(S);     /* a home that woke from older code learns its own mind */
     S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
-    S.t += dt; const b = S.body, g = S.genome, fx = S.fx || (S.fx = motifFx(g));
+    S.t += dt; const b = S.body, g = S.genome, fx = S.fx && S.fx.str !== undefined ? S.fx : (S.fx = motifFx(g));
+    /* a state saved by older code may lack a field or hold a broken number: mend it before living on */
+    if (!Number.isFinite(S.en)) S.en = 0.5;
+    for (const v of VARS) if (!Number.isFinite(b[v])) b[v] = SET[v];
+    if (S.mAvg !== undefined && !Number.isFinite(S.mAvg)) S.mAvg = undefined;
     const sn = S.strain || (S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0 });
     if (b.U < BAND.U[0]) sn['U-'] += dt; if (b.A < BAND.A[0]) sn['A-'] += dt; if (b.M < BAND.M[0]) sn['M-'] += dt;
     if (b.T > BAND.T[1]) sn['T+'] += dt; else if (b.T < BAND.T[0]) sn['T-'] += dt;
