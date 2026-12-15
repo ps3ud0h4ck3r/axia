@@ -335,9 +335,7 @@
     S.thinkT = (S.thinkT || 0) + dt; while (S.thinkT >= THINK) { S.thinkT -= THINK; ponder(S); }
     S.t += dt; const b = S.body, g = S.genome, fx = S.fx && S.fx.str !== undefined ? S.fx : (S.fx = motifFx(g));
     /* a state saved by older code may lack a field or hold a broken number: mend it before living on */
-    if (!Number.isFinite(S.en)) S.en = 0.5;
-    for (const v of VARS) if (!Number.isFinite(b[v])) b[v] = SET[v];
-    if (S.mAvg !== undefined && !Number.isFinite(S.mAvg)) S.mAvg = undefined;
+    if (!Number.isFinite(S.en) || !Number.isFinite(S.R) || !Number.isFinite(b.U + b.M + b.T + b.A)) mend(S);
     const sn = S.strain || (S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0 });
     if (b.U < BAND.U[0]) sn['U-'] += dt; if (b.A < BAND.A[0]) sn['A-'] += dt; if (b.M < BAND.M[0]) sn['M-'] += dt;
     if (b.T > BAND.T[1]) sn['T+'] += dt; else if (b.T < BAND.T[0]) sn['T-'] += dt;
@@ -391,6 +389,19 @@
     if (S.nonviable > DEATH_S) succeed(S, 'dissolved');
     else { const age = S.t - S.born, L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4);   /* lifespan grows as mass^1/4 */
       if (age > 2 * L || rng(S) < dt * Math.exp(5 * (age / L - 1)) / L) succeed(S, 'age'); }
+  }
+  /* a broken number spreads: one NaN in a phase makes unity, heat and mass NaN on every later step. Put every broken
+     number back to a healthy value: the body to its set points, phases to their first positions, the rest to rest. */
+  function mend(S) {
+    const b = S.body, fin = Number.isFinite;
+    for (const v of VARS) if (!fin(b[v])) b[v] = SET[v];
+    if (!fin(S.en)) S.en = 0.5;
+    if (S.mAvg !== undefined && !fin(S.mAvg)) S.mAvg = undefined;
+    for (let i = 0; i < 21; i++) if (!fin(S.kth[i])) S.kth[i] = (i * 2.399963229728653) % TAU;
+    for (const k of ['K', 'R', 'sense', 'pred', 'recall', 'value', 'avgU', 'avgSurprise', 'company', 'beatsLife']) if (S[k] !== undefined && !fin(S[k])) S[k] = k === 'K' ? 0.1 : 0;
+    for (const arr of [S.E, S.I]) if (arr) for (let i = 0; i < arr.length; i++) if (!fin(arr[i])) arr[i] = 0.05;
+    if (S.W) for (let i = 0; i < S.W.length; i++) if (!fin(S.W[i])) S.W[i] = 0;
+    for (const k of ['V', 'Vbud', 'inBandT', 'nonviable', 'hungry']) if (!fin(S[k])) S[k] = 0;
   }
   /* run for a span of seconds in small steps */
   function run(S, seconds, dt) { dt = dt || 0.05; let left = seconds; while (left > 1e-6) { const h = Math.min(dt, left); step(S, h); left -= h; } }
