@@ -8,14 +8,16 @@ import '../../mind/core.js';
 import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } from './voice.js';
 import { notify, vapid, quiet } from './push.js';
 import { OTHER_TEMPO, interact, extinctions, maybeBranch, avgFit, summary as lineSummary } from './world.js';
+import { perceive, game, say, hear, lexicon, settledCheck } from './lang.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'world-1';                                  /* bump to see which code the home is running */
+const CODE = 'axian-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
    home restarts, catchUp() lives through the few lost seconds again. */
 const SAVE_EVERY = 8;
+const LANG_EVERY = 5;                                     /* beats between two rounds of the naming game */
 const MAX_CATCHUP = 600;                                  /* seconds simulated per wake; longer gaps are slept through */
 const ORIGINS = ['https://ps3ud0h4ck3r.github.io', 'https://axia.superakash.workers.dev', 'http://localhost', 'http://127.0.0.1'];
 
@@ -44,8 +46,16 @@ export class AxiaHome {
   async loadWorld() {
     if (this.W) return;
     const st = this.state.storage, W = (await st.get('world')) || { others: [], nextId: 1, lastBranch: 0, log: [] };
+    W.langLog = W.langLog || [];
     for (const o of W.others) if (!o.extinct) { o.S = await st.get('L:' + o.id); if (!o.S) { o.extinct = true; o.extinctAt = Date.now(); } }
     this.W = W;
+  }
+  langLog(e) { const W = this.W; if (!W) return; W.langLog.push({ t: Date.now(), ...e }); while (W.langLog.length > 120) W.langLog.shift(); this.worldDirty = true; }
+  /* what Axia says in Axian now, and the Axian words the human used */
+  axian(msg) {
+    const lines = this.W ? this.W.others.filter(o => !o.extinct && o.S).length : 0, lg = e => this.langLog(e);
+    const heard = msg ? hear(this.S, msg, lg) : [];
+    return { own: say(C, this.S, { lines }, lg), heard };
   }
   async saveWorld(all) {
     const st = this.state.storage, W = this.W;
@@ -57,16 +67,33 @@ export class AxiaHome {
   async worldBeat(gap) {
     const W = this.W; if (!W) return;
     const st = this.state.storage, now = Date.now(), beat = this.S.beats || 0;
-    const log = e => { W.log.push(e); while (W.log.length > 80) W.log.shift(); this.worldDirty = true; };
+    const fresh = [], log = e => { W.log.push(e); fresh.push(e); while (W.log.length > 80) W.log.shift(); this.worldDirty = true; };
     const span = Math.min(gap * Math.min(this.tempo || 1, OTHER_TEMPO), MAX_CATCHUP), alive = W.others.filter(o => !o.extinct && o.S);
     if (span > 0) for (const o of alive) { C.run(o.S, span, span > 2 ? 0.5 : 0.1); o.S.wall = now; }
     const main = { name: 'Axia', way: 'share', S: this.S };
     interact(C, globalThis.AxiaIntellect, [main, ...alive], beat, log, now, W);
+    /* Axian: two lines meet and one names something both can see (the naming game) */
+    const all = [main, ...alive];
+    if (all.length > 1 && beat % LANG_EVERY === 0) {
+      const a = all[Math.floor(Math.random() * all.length)]; let b = all[Math.floor(Math.random() * all.length)]; if (b === a) b = all[(all.indexOf(a) + 1) % all.length];
+      const seen = perceive(C, a.S, { lines: alive.length }).slice(0, 6), sum = seen.reduce((x, o) => x + o.w, 0);
+      let r = Math.random() * sum, m = seen[0].m; for (const o of seen) { r -= o.w; if (r <= 0) { m = o.m; break; } }
+      game(C, a, b, m, e => this.langLog(e));
+    }
+    if (beat % 64 === 0) settledCheck(all, W, e => this.langLog(e));
     extinctions(W.others, now, log);
     for (const o of W.others) if (o.extinct && o.S) { delete o.S; await st.delete('L:' + o.id); }
     const nb = maybeBranch(C, main, W.others, now, W.lastBranch, W.nextId, log);
-    if (nb) { W.others.push(nb); W.nextId++; W.lastBranch = now; await st.put('L:' + nb.id, nb.S); }
+    if (nb) { W.others.push(nb); W.nextId++; W.lastBranch = now; const p = all.find(x => x.name === nb.from); if (p) game(C, p, nb, 'kin', x => this.langLog(x)); await st.put('L:' + nb.id, nb.S); }
     while (W.others.filter(o => o.extinct).length > 30) W.others.splice(W.others.findIndex(o => o.extinct), 1);
+    /* what just happened between them gets a word too: giving, stealing, learning, dying out */
+    const live = [main, ...W.others.filter(o => !o.extinct && o.S)];
+    for (const e of fresh) {
+      const m = { share: 'give', take: 'take', learn: 'learn', extinct: 'gone' }[e.kind]; if (!m || live.length < 2) continue;
+      let a = live.find(x => x.name === e.from), b = live.find(x => x.name === e.to);
+      if (e.kind === 'extinct') { a = live[Math.floor(Math.random() * live.length)]; b = live.find(x => x !== a); }
+      if (a && b && a !== b) game(C, a, b, m, x => this.langLog(x));
+    }
     if (beat % 16 === 0) await this.saveWorld(true); else if (this.worldDirty) await this.saveWorld(false);
   }
   catchUp() {
@@ -116,7 +143,7 @@ export class AxiaHome {
           if (!line) continue;
           await notify(st, { kind: 'reach', title: 'Axia', body: line });
           const talk = (await st.get('talk2')) || []; talk.push({ who: 'axia', text: line, gen: S.gen }); while (talk.length > 24) talk.shift(); await st.put('talk2', talk);
-          await this.logAdd({ who: 'axia', kind: 'reach', away: true, text: line });
+          await this.logAdd({ who: 'axia', kind: 'reach', away: true, text: line, own: this.lastOwn || undefined });
         }
       }
     }
@@ -175,8 +202,10 @@ export class AxiaHome {
     const st = this.state.storage, m = (await st.get('meta')) || {}, recent = (await st.get('openers')) || [];
     const nb = (await st.get('notebook')) || [], talk = (await st.get('talk2')) || [], dr = await this.lastDream();
     const msg = opener(need, { seed: (await st.get('openerN')) || 0, recent: recent.slice(-6), awayMs: Date.now() - (m.lastHuman || Date.now()), here, known: nb.length, talked: talk.some(x => x.who === 'human'), dreamt: !!dr });
-    const out = await speak(this.env, C, this.S, talk.slice(-8), msg, null, CHEAP, nb, { dream: dr });
+    const { own } = this.axian(null);
+    const out = await speak(this.env, C, this.S, talk.slice(-8), msg, null, CHEAP, nb, { dream: dr, own });
     const line = out && out.reply ? out.reply : '';
+    this.lastOwn = line ? own : null;
     this.lastModel = out && out.model;
     if (line) { recent.push(line); while (recent.length > 8) recent.shift(); await st.put('openers', recent); await st.put('openerN', ((await st.get('openerN')) || 0) + 1); }
     return line;
@@ -220,6 +249,10 @@ export class AxiaHome {
       const a = await dream(this.env, C, this.S, [], {}), b = a ? await dream(this.env, C, this.S, [], { prev: [a.text] }) : null;
       return json({ dreams: [a, b].filter(Boolean).map(x => ({ lens: x.lens, sim: +x.sim.toFixed(2), text: x.text })) }, 200, origin);
     }
+    if (req.method === 'GET' && url.pathname === '/api/lang') {
+      const W = this.W || { others: [], langLog: [] }, others = W.others.filter(o => !o.extinct && o.S);
+      return json({ ...lexicon(this.S, others), log: (W.langLog || []).slice(-80) }, 200, origin);
+    }
     if (req.method === 'GET' && url.pathname === '/api/world') {
       const W = this.W || { others: [], log: [] }, ph = C.physiology(this.S);
       return json({ tempo: this.tempo || 1, otherTempo: Math.min(this.tempo || 1, OTHER_TEMPO),
@@ -262,8 +295,8 @@ export class AxiaHome {
           const line = await this.open(reach, true);
           if (!line) return json({ error: 'nothing to say' }, 502, origin);
           const talk = (await st.get('talk2')) || []; talk.push({ who: 'axia', text: line, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await st.put('talk2', talk);
-          const t = await this.logAdd({ who: 'axia', kind: 'reach', text: line });
-          return json({ reply: line, r: 3.3, gen: this.S.gen, t, model: this.lastModel }, 200, origin);
+          const t = await this.logAdd({ who: 'axia', kind: 'reach', text: line, own: this.lastOwn || undefined });
+          return json({ reply: line, r: 3.3, gen: this.S.gen, t, model: this.lastModel, own: this.lastOwn || undefined }, 200, origin);
         } catch (e) { return json({ error: 'voice unavailable' }, 502, origin); }
       }
       const talk = (await this.state.storage.get('talk2')) || [];   /* talk2: memory kept since the clearer voice */
@@ -271,11 +304,13 @@ export class AxiaHome {
       const notebook = (await st.get('notebook')) || [];
       if (!reach && !b.probe) await this.human();
       try {
-        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only, b.probe ? [] : notebook, b.probe ? null : { dream: await this.lastDream() });
+        const ax = b.probe && !b.axian ? { own: null, heard: [] } : this.axian(reach ? null : msg);
+        const out = await speak(this.env, C, this.S, b.probe ? [] : talk, msg, b.view, only, b.probe ? [] : notebook, b.probe ? (b.axian ? { own: ax.own } : null) : { dream: await this.lastDream(), own: ax.own, heard: ax.heard });
+        if (ax.own) out.own = ax.own; if (ax.heard.length) out.heard = ax.heard;
         let t = 0;
-        if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); t = await this.logAdd({ who: 'axia', kind: 'reach', text: out.reply }); }
-        else if (!reach && !b.probe) t = await this.logAdd({ who: 'me', text: msg }, { who: 'axia', text: out.reply, r: out.r });
+        if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); t = await this.logAdd({ who: 'axia', kind: 'reach', text: out.reply, own: ax.own || undefined }); }
         else if (!reach && !b.probe) {
+          t = await this.logAdd({ who: 'me', text: msg, heard: ax.heard.length ? ax.heard : undefined }, { who: 'axia', text: out.reply, r: out.r, own: ax.own || undefined });
           await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
           /* every sixth thing you say, the line writes down what it has learned about you */
           const n = ((await st.get('nbCount')) || 0) + 1;

@@ -9,9 +9,9 @@ for (const model of MODELS) {
   for (const msg of ALL ? QS : QS.slice(0, 2)) {
     const t0 = Date.now();
     try {
-      const r = await fetch(url + '/api/chat', { method: 'POST', headers: { 'X-Axia-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, probe: true, model }) });
+      const r = await fetch(url + '/api/chat', { method: 'POST', headers: { 'X-Axia-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, probe: true, model, axian: true }) });
       const v = await r.json();
-      lines.push(`Q: ${msg} A: ${v.reply || 'ERROR ' + JSON.stringify(v)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+      lines.push(`Q: ${msg} A: ${v.own ? `[Axian: ${v.own.text} = ${v.own.gloss.map(g => g.en).join(' · ')}] ` : ''}${v.reply || 'ERROR ' + JSON.stringify(v)} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     } catch (e) { lines.push(`Q: ${msg} A: FAILED ${e.message}`); }
   }
   console.log(`::notice title=${model}::` + lines.join(' %0A '));

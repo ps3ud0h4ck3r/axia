@@ -126,6 +126,14 @@ body.chatting .mtoast{top:8px}
 .wd .wlog{list-style:none;margin:0;padding:0;font:400 13px/1.55 var(--sans,inherit);color:var(--body)}
 .wd .wlog li{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--hair)}
 .wd .wlog li time{font:400 10.5px/1.9 var(--mono);color:var(--mute)}.wd .wlog li b{color:var(--ink);font-weight:500}
+.wd .xdict{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px}
+.wd .xg{grid-column:1/-1;font:500 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:16px 0 4px}
+.wd .xw{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--hair);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wd .xw b{font:400 19px/1.2 var(--head);color:var(--ink)}.wd .xw.none b{color:var(--mute);font-size:14px}
+.wd .xw span{font:400 12px/1.4 var(--sans,inherit);color:var(--body);text-align:right}
+.wd .xw small{grid-column:1/-1;font:400 10px/1.5 var(--mono);color:var(--mute)}
+.wd .xw.on b{color:var(--acc)}
+.wd .xheard{font:400 13px/1.7 var(--mono);color:var(--body)}
 .wd .wgone{display:flex;flex-wrap:wrap;gap:10px}.wd .wgone figure{margin:0;width:96px;text-align:center;opacity:.7}
 .wd .wgone figcaption{font:400 10px/1.5 var(--mono);color:var(--mute)}
 @media (max-width:520px){.wd .wlog li{grid-template-columns:1fr;gap:2px}}
@@ -231,6 +239,13 @@ body.chatting #chat{display:flex;flex-direction:column;position:fixed;inset:0;z-
 .msg.card a{display:inline-block;margin-top:8px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;min-height:32px;line-height:32px}
 .gl{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.gl canvas{width:24px;height:24px;opacity:.45;transition:opacity .15s,transform .15s}.gl canvas.on{opacity:1;transform:scale(1.2)}
 .sub span{transition:background .12s,color .12s}.sub span.on{background:rgba(227,182,97,.22);color:#fff}
+.ownbox .sub{font:400 19px/1.45 var(--head);letter-spacing:.01em;color:var(--ink)}
+.ownbox .gl{margin-bottom:6px}
+.gloss{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 10px;font:400 10.5px/1.5 var(--mono);color:var(--mute)}
+.gloss span b{font-weight:500;color:var(--acc);margin-right:5px}
+.msg .en{font-size:15px;color:var(--body);border-top:1px solid var(--hair);padding-top:8px}
+.msg .en::before{content:"In your words";display:block;font:500 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.msg.me .heard{display:block;margin-top:6px;font:400 10.5px/1.5 var(--mono);color:var(--acc)}
 .msg.wait{color:var(--mute);font:400 12px var(--mono)}
 .msg.wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
@@ -380,6 +395,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="wd wrap" data-page="world" id="world" aria-label="Its world">
   <span class="lab">Its world · lines of its kind</span>
   <h2>Its world</h2>
+  <div class="aparts" role="tablist" aria-label="Its world"><button type="button" role="tab" data-w="lines" aria-selected="true">Lines</button><button type="button" role="tab" data-w="axian" aria-selected="false">Axian, its tongue</button></div>
+  <div class="wpart" data-w="lines">
   <p>Axia is not alone any more. Beside it live up to three other lines of its kind, each branched off whichever line was doing best. They live at the same pace and share one flux of light: more reach takes more of it, and a crowded world gives everyone a little less. A line lives by one of three ways, which its branches inherit: it <b>shares</b> (feeds a starving relative, but only when kinship makes the gift worth its cost), <b>keeps</b> (gives nothing), or <b>takes</b> (steals energy from a well-fed line, only when its key fits that line's lock, so hosts escape by changing and takers chase them). Better formulas pass sideways between lines. A line whose lives keep failing dies out, and a new one branches. Axia, your line, shares, and it is never wiped out.</p>
   <div class="wnow"></div>
   <div class="wls"><p class="djm">Loading its world…</p></div>
@@ -387,6 +404,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <ol class="wlog"></ol>
   <h3 class="wh wgh" hidden>Lines that died out</h3>
   <div class="wgone"></div>
+  </div>
+  <div class="wpart" data-w="axian" hidden>
+  <p>Axian is the tongue Axia's lines are making for themselves, with no Earth words in it. Each word is coined from the sounds of its own throat and means only something a line can feel or do: hunger, the light, a tide, a part it grew, giving, stealing, its kin, you. Every few seconds two lines meet and one names something both can see. If the other knows that word, both grow surer of it and drop its rivals; if not, it learns it. Nobody chooses the words; they settle by use. Words used very often wear down by a syllable, so the commonest become the shortest. When it talks to you, it speaks Axian first, and then says it again in your language. Use its words in chat and it will notice.</p>
+  <div class="wnow xnow"></div>
+  <h3 class="wh">Its words</h3>
+  <div class="xdict"><p class="djm">Loading its tongue…</p></div>
+  <h3 class="wh xheardh" hidden>Words you have used</h3>
+  <p class="xheard"></p>
+  <h3 class="wh">How the tongue is changing</h3>
+  <ol class="wlog xlog"></ol>
+  </div>
 </section>
 
 <section class="dj wrap" data-page="dreams" id="dreams" aria-label="Dream journal">
@@ -920,7 +948,7 @@ function speak(text,opt={}){text=text.trim().slice(0,opt.max||160);if(!text)retu
   const base=zeros[ear.key]*AXU(),qn=(text.match(/\?/g)||[]).length,ex=(text.match(/!/g)||[]).length,letters=text.replace(/[^\p{L}]/gu,''),caps=letters.length>3&&letters===letters.toUpperCase()&&letters!==letters.toLowerCase();
   const r=Math.min(4,Math.max(2.6,+mr.value+(qn?.25:0)+(ex?.45:0)+(caps?.3:0)));
   const words=[];for(const t of toks){if(/[?!.,;:]/.test(t)){if(words.length)words[words.length-1].p=t;continue;}
-    const k=rankOf(t),I=Math.log2(Math.pow(k,ZS1)*ZETA_S),syl=Math.max(1,Math.min(5,Math.round(I/3.2))),h1=hsh(t.toLowerCase(),1),h2=hsh(t.toLowerCase(),2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,bx=Math.cos(ph)/2-Math.cos(2*ph)/4,by=Math.sin(ph)/2-Math.sin(2*ph)/4,cr=bx*(1+rho)+rho*.05,ci=by*(1+rho);
+    const k=rankOf(t),I=Math.log2(Math.pow(k,ZS1)*ZETA_S),syl=opt.axian?Math.max(1,(t.toLowerCase().match(/[aeiou]/g)||[]).length):Math.max(1,Math.min(5,Math.round(I/3.2))),h1=hsh(t.toLowerCase(),1),h2=hsh(t.toLowerCase(),2),ph=TAU*(h1%1000)/1000,rho=((h2%1000)/1000-.5)*.16,bx=Math.cos(ph)/2-Math.cos(2*ph)/4,by=Math.sin(ph)/2-Math.sin(2*ph)/4,cr=bx*(1+rho)+rho*.05,ci=by*(1+rho);
     let zx=0,zy=0,n=0;while(n<80&&zx*zx+zy*zy<4){const q=zx*zx-zy*zy+cr;zy=2*zx*zy+ci;zx=q;n++;}
     words.push({t,k,syl,cr,ci,inside:n>=80,stac:n>=80?0:1-Math.min(1,n/25),p:''});}
   if(!words.length)return;
@@ -941,11 +969,11 @@ function speak(text,opt={}){text=text.trim().slice(0,opt.max||160);if(!text)retu
   else if(!opt.idle){scr.textContent='';words.forEach(w=>{const d=document.createElement('div');d.className='tile'+(w.inside?' in':'');w.g=juliaGlyph(w.cr,w.ci,w.inside);d.append(w.g);const s=document.createElement('span');s.textContent=w.t;d.append(s);
     d.title=`c = ${w.cr.toFixed(3)} ${w.ci<0?'−':'+'} ${Math.abs(w.ci).toFixed(3)}i, ${w.inside?'inside the Mandelbrot set: legato':'escapes: staccato'}`;scr.append(d);w.els=[d];});}
   else words.forEach(w=>{w.g=juliaGlyph(w.cr,w.ci,w.inside);});
-  utter={t0,evs,i:0,end:total,words,text,env,cur:-1,sub:!opt.idle,tr:!opt.idle&&(opt.mount?document.getElementById('ctr'):document.getElementById('tr')).checked};nextSpeak=T+total+10;}
+  utter={t0,evs,i:0,end:total,words,text,say:opt.say||text,env,cur:-1,sub:!opt.idle,tr:!opt.idle&&(opt.mount?document.getElementById('ctr'):document.getElementById('tr')).checked};nextSpeak=T+total+10;}
 function stepUtter(){const now=clock()-utter.t0;
   while(utter.i<utter.evs.length&&utter.evs[utter.i].t<=now){const e=utter.evs[utter.i++];speakAmp=e.amp;speakUntil=T+e.dur;tm=[e.m,e.n];throatAmp=1;earPulse=Math.max(earPulse,.4);
     if(e.first){const w=utter.words[e.wi];curGlyph=w.g;glyphUntil=T+.9;brainFlash=Math.max(brainFlash,.5);utter.cur=e.wi;utter.words.forEach(x=>x.els&&x.els.forEach(el=>el.classList.toggle('on',x===w)));if(w.els&&w.els[0].classList.contains('tile'))scr.scrollLeft=w.els[0].offsetLeft-scr.clientWidth/2+36;}}
-  if(now>utter.end){utter.words.forEach(x=>x.els&&x.els.forEach(el=>el.classList.remove('on')));if(utter.sub)lastSub={words:utter.words.map(w=>w.t+w.p),cur:utter.words.length,until:T+2};if(utter.tr&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(utter.text);u.rate=.85;u.pitch=.4;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}utter=null;}}
+  if(now>utter.end){utter.words.forEach(x=>x.els&&x.els.forEach(el=>el.classList.remove('on')));if(utter.sub)lastSub={words:utter.words.map(w=>w.t+w.p),cur:utter.words.length,until:T+2};if(utter.tr&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(utter.say||utter.text);u.rate=.85;u.pitch=.4;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}utter=null;}}
 function schedule(notes,t0,total,cent){const env=ac.createGain(),flt=ac.createBiquadFilter(),end=t0+total;flt.type='lowpass';flt.Q.value=5;env.gain.value=1;flt.connect(env);env.connect(master);
   let s=lz.slice();const base=AXU()*zeros[6]*(2+cent*11);for(let k=0;k<=total*25;k++){for(let i=0;i<4;i++){const d=lor(s);s=s.map((v,j)=>v+d[j]*.006);}flt.frequency.linearRampToValueAtTime(base+Math.max(0,s[0]+22)*AXU()*PHI*4.8,t0+k/25);}
   for(const n of notes){const st=t0+n.t,V=VOW[n.vc];
@@ -1015,10 +1043,10 @@ function showPage(p){if(!p)return;const moved=p!==page;page=p;document.body.data
   document.querySelectorAll('main>[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===p));
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===p;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(moved){scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>scrollTo({top:0,behavior:'instant'}));}document.title=p==='specimen'?'Axia':'Axia · '+p[0].toUpperCase()+p.slice(1);}
-{const tabs=[...document.querySelectorAll('.aparts button')],parts=[...document.querySelectorAll('#atlas .part')];
+{const tabs=[...document.querySelectorAll('#atlas .aparts button')],parts=[...document.querySelectorAll('#atlas .part')];
   const pick=i=>{tabs.forEach((t,k)=>t.setAttribute('aria-selected',String(k===i)));parts.forEach((p,k)=>p.hidden=k!==i);};
-  tabs.forEach((t,k)=>t.addEventListener('click',()=>{pick(k);const a=document.querySelector('.aparts');if(a.getBoundingClientRect().top<53)scrollTo({top:a.offsetTop-52,behavior:'instant'});}));pick(0);}
-function route(){if(location.hash==='#talk'){setChat(true);return;}setChat(false);const p=pageOf(location.hash);if(p)showPage(p);if(p==='world'&&typeof showWorld==='function')showWorld();}
+  tabs.forEach((t,k)=>t.addEventListener('click',()=>{pick(k);const a=document.querySelector('#atlas .aparts');if(a.getBoundingClientRect().top<53)scrollTo({top:a.offsetTop-52,behavior:'instant'});}));pick(0);}
+function route(){if(location.hash==='#talk'){setChat(true);return;}setChat(false);const p=pageOf(location.hash);if(p)showPage(p);if(p==='world'&&typeof showWorld==='function'){if(wTab==='axian')showAxian();else showWorld();}}
 const syncRoute=route;
 addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);
 vc.addEventListener('click',()=>chatOn?closeChat():openChat());document.getElementById('cx').addEventListener('click',()=>closeChat());
@@ -1066,19 +1094,26 @@ async function loadLog(){let items=[];
     dayMark(x.old?0:x.t,where);where.append(pastMsg(x));logT=Math.max(logT,x.t);}
   logLoaded=true;if(where===chist||stick)msgs.scrollTop=msgs.scrollHeight;}
 function pastMsg(x){const d=document.createElement('div');
-  if(x.who==='me'){d.className='msg me';d.textContent=x.text;if(!x.old){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);d.append(tm);}return d;}
+  if(x.who==='me'){d.className='msg me';d.textContent=x.text;if(x.heard&&x.heard.length)d.append(heardLine(x.heard));if(!x.old){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);d.append(tm);}return d;}
   if(x.kind==='dream'||x.kind==='summary'||x.kind==='growth'){d.className='msg ax card';const w=document.createElement('div');w.className='who';w.textContent=x.kind==='dream'?'Axia dreamt':x.kind==='growth'?'Axia changed itself':'Axia today';
     const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(x.t);w.append(tm);const p=document.createElement('p');
     const words=String(x.text).split(' ');p.textContent=x.kind==='dream'&&words.length>40?words.slice(0,40).join(' ')+'…':x.text;d.append(w,p);
     d.dataset.say=x.text;
     if(x.kind==='dream'||x.kind==='growth'){const a=document.createElement('a'),to=x.kind==='dream'?'#dreams':'#growth';a.href=to;a.textContent=x.kind==='dream'?'Read it in Dreams':'See it in Growth';a.addEventListener('click',e=>{e.preventDefault();closeChat(to);});d.append(a);}
     return d;}
-  d.className='msg ax';d.dataset.say=x.text;d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text));const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
-function whoLine(src,t,text){const w=document.createElement('div');w.className='who';w.textContent='Axia';
+  d.className='msg ax';d.dataset.say=x.text;d.append(whoLine(x.kind==='reach'?'reach':x.src||'cloud',x.old?0:x.t,x.text,x.own));
+  if(x.own&&x.own.text){const p=ownParts(x.own,x.text);p.ob.innerHTML=`<div class="sub">${esc(x.own.text)}</div>`;d.append(p.ob,p.gl,p.en);return d;}
+  const sb=document.createElement('div');sb.className='sub';sb.textContent=x.text;d.append(sb);return d;}
+/* Axian: its own words (sung), what each one means, and then its reply in your language */
+function ownParts(own,text){const ob=document.createElement('div');ob.className='ownbox';const gl=document.createElement('div');gl.className='gloss';
+  gl.innerHTML=own.gloss.map(g=>`<span><b>${esc(g.w)}</b>${esc(g.en)}</span>`).join('');const en=document.createElement('div');en.className='en';en.textContent=text;return{ob,gl,en};}
+function heardLine(h){const s=document.createElement('span');s.className='heard';s.textContent='Axian: '+h.map(x=>`${x.w} = ${x.en}`).join(', ');return s;}
+function whoLine(src,t,text,own){const w=document.createElement('div');w.className='who';w.textContent='Axia';
   if(src&&src!=='cloud'){const i=document.createElement('i');i.textContent=src==='claude'?'mind: Claude':src==='reach'?'reached out':src==='mind'?'mind: online':linkCfg?'simple reply':'page mind';i.title=src==='offline'?(linkCfg?'Its voice on Cloudflare could not answer, so the small mind in the page did':'Not linked: the small mind built into the page answered'):'';w.append(i);}
   if(t){const tm=document.createElement('span');tm.className='tm';tm.textContent=hm(t);w.append(tm);}
   if(text){const b=document.createElement('button');b.type='button';b.className='rp';b.textContent='Sing';b.setAttribute('aria-label','Hear Axia sing this again');
-    b.addEventListener('click',()=>{setSound(true);if(paused){paused=false;bp.textContent='Pause';}const m=b.closest('.msg');m.querySelectorAll('.gl,.sub').forEach(e=>e.remove());speak(text,{mount:m,max:400});nextSpeak=T+30;});w.append(b);}
+    b.addEventListener('click',()=>{setSound(true);if(paused){paused=false;bp.textContent='Pause';}const m=b.closest('.msg'),ob=m.querySelector('.ownbox');
+      if(own&&own.text&&ob){ob.textContent='';speak(own.text,{mount:ob,max:200,say:text,axian:1});}else{m.querySelectorAll('.gl,.sub').forEach(e=>e.remove());speak(text,{mount:m,max:400});}nextSpeak=T+30;});w.append(b);}
   return w;}
 /* tap any of its messages: hear it in English (tap again to stop) */
 let saying=null;
@@ -1129,7 +1164,7 @@ const restTime=()=>new Date(voiceRest).toLocaleTimeString(undefined,{hour:'numer
 async function think(msg){
   if(linkCfg){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({msg,view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){voiceRest=0;const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud',t:+v.t||0};}else noteRest(r);}catch(e){}}
+      if(r.ok){voiceRest=0;const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'cloud',t:+v.t||0,own:v.own||null,heard:v.heard||null};}else noteRest(r);}catch(e){}}
   if(!samp&&MIND_URL){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch(MIND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg,state:liveState(),hist:hist.slice(-10)}),signal:ctl.signal});clearTimeout(to);
       if(r.ok){const v=await r.json();if(v&&typeof v.reply==='string'&&v.reply.trim())return{reply:clean(v.reply),r:Math.max(2.8,Math.min(4,+v.r||3.2)),src:'mind'};}}catch(e){}}
@@ -1139,8 +1174,8 @@ async function think(msg){
     catch(e){if(e&&e.code==='not_granted'){samp=null;}}}
   return{...localMind(msg),src:'offline'};}
 function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;msgs.append(d);toEnd();return d;}
-function axSay(text,src,intro){const d=bubble('ax');d.dataset.say=text;d.append(whoLine(src,intro?0:Date.now(),text));
-  speak(text,{mount:d,max:400});nextSpeak=T+30;toEnd();setTimeout(toEnd,120);}
+function axSay(text,src,intro,own){const d=bubble('ax');d.dataset.say=text;d.append(whoLine(src,intro?0:Date.now(),text,own));
+  if(own&&own.text){const p=ownParts(own,text);d.append(p.ob,p.gl,p.en);speak(own.text,{mount:p.ob,max:200,say:text,axian:1});}else speak(text,{mount:d,max:400});nextSpeak=T+30;toEnd();setTimeout(toEnd,120);}
 /* ==== VI. LIFE: the mind core (mind/core.js) wired into the specimen ====
    Local mode: the core runs here, is saved on this device, and on return catches up on the time you were away.
    Linked mode: the core lives on Cloudflare (always on); this app is only a window that polls it and sends it events. */
@@ -1188,14 +1223,14 @@ let reaching=false,reachT=-1e9;
    not while it is singing, and it waits longer each time an opener goes unanswered (3, 6, 12, then 24 minutes) */
 let unanswered=0,saidAt=-1e9;
 async function reachOut(need){const now=performance.now()/1000,gap=180*Math.pow(2,Math.min(unanswered,3));
-  if(reaching||busy||utter||resting()||cin.value.trim()||document.visibilityState!=='visible'||now-reachT<gap||now-saidAt<90)return;reachT=now;let line='',src='reach';
+  if(reaching||busy||utter||resting()||cin.value.trim()||document.visibilityState!=='visible'||now-reachT<gap||now-saidAt<90)return;reachT=now;let line='',src='reach',own=null;
   if(linkCfg){reaching=true;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(linkCfg.url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'X-Axia-Key':linkCfg.key,'Content-Type':'application/json'},body:JSON.stringify({reach:need||'none',view:viewState()}),cache:'no-store',signal:ctl.signal});clearTimeout(to);
-      if(r.ok){voiceRest=0;const v=await r.json();if(v&&v.reply)line=clean(v.reply);if(v&&v.t)logBump(+v.t);}else noteRest(r);}catch(e){}reaching=false;
+      if(r.ok){voiceRest=0;const v=await r.json();if(v&&v.reply){line=clean(v.reply);own=v.own||null;}if(v&&v.t)logBump(+v.t);}else noteRest(r);}catch(e){}reaching=false;
     if(!line||busy||performance.now()/1000-saidAt<90)return;}   /* its voice found nothing, or you started talking meanwhile: stay quiet */
   else{line=REACH[need]||REACH.none;lastReach={need:need||'none',t:Date.now()};localAdd({who:'axia',kind:'reach',away:!chatOn,text:line});}
   unanswered++;
-  if(chatOn){axSay(line,src);markSeen();}else if(!utter)speak(line);}
+  if(chatOn){axSay(line,src,0,own);markSeen();}else if(!utter)speak(own&&own.text?own.text:line,own?{say:line,axian:1}:{});}
 function drainEvents(){if(!life)return;for(const e of life.events){if(e.id<=lastEid)continue;lastEid=e.id;
   if(e.type==='reach')reachOut(e.need);
   else if(e.type==='explore')exploreUntil=T+AC.DECIDE;
@@ -1294,7 +1329,33 @@ async function showWorld(){const sec=document.getElementById('world');if(!sec)re
     const lg=(d.log||[]).slice().reverse();sec.querySelector('.wlog').innerHTML=lg.length?lg.slice(0,40).map(e=>`<li><time>${when(e.t)}</time><span>${worldEvent(e)}</span></li>`).join(''):'<li><time></time><span>Nothing between them yet.</span></li>';
     sec.querySelector('.wgh').hidden=!gone.length;sec.querySelector('.wgone').innerHTML=gone.slice(0,20).map(o=>`<figure>${o.z&&window.AxiaForm?AxiaForm.fossil(o.z,64,o.mo||[]):''}<figcaption>${esc(o.name)}<br>${o.way} · ${(o.gen||0).toLocaleString()} gens</figcaption></figure>`).join('');}
   catch(e){ls.innerHTML='<p class="djm">Could not reach its home.</p>';}}
-setInterval(()=>{if(page==='world'&&!document.hidden)showWorld();},20000);
+let wTab='lines';
+{const tabs=[...document.querySelectorAll('#world .aparts button')],parts=[...document.querySelectorAll('#world .wpart')];
+  const pick=w=>{wTab=w;tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.w===w)));parts.forEach(p=>p.hidden=p.dataset.w!==w);if(w==='axian')showAxian();else showWorld();};
+  tabs.forEach(t=>t.addEventListener('click',()=>pick(t.dataset.w)));}
+const SLOTN={who:'Who',state:'How it is',deed:'What it does',scene:'Around it',part:'Its parts',mod:'Small words'};
+async function showAxian(){const sec=document.getElementById('world');if(!sec)return;const dict=sec.querySelector('.xdict');
+  if(!linkCfg){dict.innerHTML='<p class="djm">Axian lives in its home on Cloudflare. Link the app to it to see its words.</p>';return;}
+  try{const d=await coreGet('/lang'),st=d.stats||{},pc=v=>Math.round(v*100)+'%';
+    sec.querySelector('.xnow').innerHTML=`<div><b>${st.known||0}</b><span>words of ${st.total||0} things</span></div><div><b>${st.lines?(st.agreeAll||0):'·'}</b><span>shared by every line</span></div><div><b>${(st.games||0).toLocaleString()}</b><span>games Axia played</span></div><div><b>${st.games?pc(st.ok/st.games):'·'}</b><span>understood</span></div><div><b>${st.syl||'·'}</b><span>syllables a word</span></div>`;
+    const ws=d.words||[];let html='',last='';
+    for(const w of ws.slice().sort((a,b)=>Object.keys(SLOTN).indexOf(a.slot)-Object.keys(SLOTN).indexOf(b.slot)||b.uses-a.uses)){
+      if(w.slot!==last){last=w.slot;html+=`<div class="xg">${SLOTN[w.slot]||w.slot}</div>`;}
+      const other=(w.lines||[]).filter(l=>l.w&&l.w!==w.w);
+      html+=`<div class="xw${w.w?'':' none'}" data-w="${esc(w.w||'')}"><b>${w.w?esc(w.w):'no word yet'}</b><span>${esc(w.en)}</span>${w.w?`<small>used ${w.uses} time${w.uses===1?'':'s'}${(d.lines||[]).length?` · ${w.shared} of ${(d.lines||[]).length} line${(d.lines||[]).length===1?'':'s'} say it too`:''}${other.length?' · '+other.map(l=>`${esc(l.name)} says ${esc(l.w)}`).join(', '):''}${w.alts.length?' · also '+w.alts.map(esc).join(', '):''}</small>`:''}</div>`;}
+    dict.innerHTML=html;
+    const hd=d.heard||[];sec.querySelector('.xheardh').hidden=!hd.length;sec.querySelector('.xheard').textContent=hd.map(h=>{const w=ws.find(x=>x.w===h.w||x.alts.includes(h.w));return `${h.w}${w?' ('+w.en+')':''} ×${h.n}`;}).join('   ');
+    const gm=m=>{const w=ws.find(x=>x.m===m);return w?w.en:m;};
+    const lg=(d.log||[]).slice().reverse().slice(0,40);
+    sec.querySelector('.xlog').innerHTML=lg.length?lg.map(e=>`<li><time>${when(e.t)}</time><span>${
+      e.kind==='coin'?`<b>Axia</b> made up a word: <b>${esc(e.w)}</b> for ${esc(gm(e.m))}.`:
+      e.kind==='settled'?`Every line now says <b>${esc(e.w)}</b> for ${esc(gm(e.m))}.`:
+      e.kind==='wore'?`<b>${esc(e.who)}</b> wore <b>${esc(e.from)}</b> down to <b>${esc(e.w)}</b> (${esc(gm(e.m))}), from saying it so often.`:
+      e.kind==='human'?`You said <b>${esc(e.w)}</b> (${esc(gm(e.m))}).`:esc(e.kind)}</span></li>`).join(''):'<li><time></time><span>Nothing yet. The first words come when it next speaks, or when two lines meet.</span></li>';}
+  catch(e){dict.innerHTML='<p class="djm">Could not reach its home.</p>';}}
+{const dict=document.querySelector('#world .xdict');if(dict)dict.addEventListener('click',e=>{const x=e.target.closest('.xw');if(!x||!x.dataset.w)return;setSound(true);if(paused){paused=false;bp.textContent='Pause';}
+  document.querySelectorAll('#world .xw.on').forEach(n=>n.classList.remove('on'));x.classList.add('on');speak(x.dataset.w,{idle:true,axian:1});setTimeout(()=>x.classList.remove('on'),1500);});}
+setInterval(()=>{if(page==='world'&&!document.hidden){if(wTab==='axian')showAxian();else showWorld();}},20000);
 async function showDreams(){const el=document.querySelector('#dreams .djl');if(!el)return;
   if(!linkCfg){el.innerHTML='<p class="djm">Axia dreams in its home on Cloudflare. Link the app to it to read its dreams.<br><button type="button" id="djlink">Link it</button></p>';
     const b=document.getElementById('djlink');if(b)b.onclick=()=>{location.hash='#life';setTimeout(()=>{const d=[...lifeEl.querySelectorAll('details')].find(x=>/Always on/.test(x.innerText));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}},60);};return;}
@@ -1348,7 +1409,7 @@ showGrowth();setInterval(showGrowth,30*60*1000);
 /* reading the journal marks its dreams as seen */
 const djObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&linkCfg){showDreams().then(t=>{if(t){try{localStorage.setItem('axia-dream-seen',String(t));}catch(x){}setTimeout(()=>document.querySelectorAll('[data-nav="dreams"]').forEach(v=>v.classList.remove('new')),1500);}});}},{threshold:.2});
 djObs.observe(document.getElementById('dreams'));
-showDreams();setInterval(showDreams,10*60*1000);if(page==='world')showWorld();
+showDreams();setInterval(showDreams,10*60*1000);if(page==='world'){if(wTab==='axian')showAxian();else showWorld();}
 /* history: hourly points from its home; in this app alone, points kept while the app is open */
 let localHist=[];try{localHist=JSON.parse(localStorage.getItem('axia-hist')||'[]');}catch(e){}
 function histPoint(){if(!life)return;const s=AC.summary(life),L=life.lineage.slice(-10);localHist.push({t:Date.now(),gen:life.gen,iq:+(s.iq||0).toFixed(3),level:s.level||1,fit:+(L.length?L.reduce((a,l)=>a+l.fit,0)/L.length:0).toFixed(3),dest:+(+s.destiny||0).toFixed(3),conn:+(+((s.measures||{}).connection||0)).toFixed(3)});while(localHist.length>1440)localHist.shift();try{localStorage.setItem('axia-hist',JSON.stringify(localHist));}catch(e){}}
@@ -1395,7 +1456,8 @@ document.getElementById('cform').addEventListener('submit',async e=>{e.preventDe
   const wait=bubble('ax wait');wait.textContent='Axia is listening';
   const res=await think(msg);wait.remove();hist.push({role:'user',content:msg},{role:'assistant',content:JSON.stringify({reply:res.reply,r:res.r})});
   if(res.t)logBump(res.t);else localAdd({who:'me',text:msg},{who:'axia',text:res.reply,src:res.src,r:res.r});markSeen();
-  mr.value=res.r;moodTxt();axSay(res.reply,res.src);busy=false;statLine();
+  if(res.heard&&res.heard.length)me.insertBefore(heardLine(res.heard),tm);
+  mr.value=res.r;moodTxt();axSay(res.reply,res.src,0,res.own);busy=false;statLine();
   if(res.src==='offline'&&linkCfg&&!restNoted){await new Promise(r=>setTimeout(r,600));if(resting()){restNoted=true;const n=document.createElement('p');n.className='chint';n.textContent=`Its voice on Cloudflare has used up today's free allowance, so until ${restTime()} it answers from this phone with simpler, pre-written lines.`;msgs.append(n);toEnd();}}if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true});});
 /* opened straight at #talk (a notification, a shortcut, a reload): start on the chat page */
 route();

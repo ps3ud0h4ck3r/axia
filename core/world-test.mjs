@@ -21,5 +21,9 @@ const perDay = Math.round(writes / BEATS * 20396);
 perDay < 40000 ? ok(`about ${perDay} writes a day`) : bad(`${perDay} writes a day is too many`);
 const r = await h.fetch(new Request('https://x/api/world')), j = await r.json();
 j.main && Array.isArray(j.others) && Array.isArray(j.log) ? ok(`the world answers (${j.log.length} events)`) : bad('the world does not answer');
+const lg = await (await h.fetch(new Request('https://x/api/lang'))).json();
+lg.stats && lg.stats.known >= 15 ? ok(`Axian has ${lg.stats.known} words, ${lg.stats.agreeAll} shared by every line, ${lg.stats.games} games played`) : bad(`Axian has only ${lg.stats ? lg.stats.known : 0} words`);
+const ag = (lg.lines || []).map(l => l.agree); ag.length && Math.min(...ag) > 0.5 ? ok(`lines understand Axia: ${lg.lines.map(l => l.name + ' ' + l.agree).join(', ')}`) : bad('the lines do not share a tongue');
+const sp = h.axian('kaise ho'); sp.own && /^[A-Z][a-z]+( [a-z]+)*[.?]$/.test(sp.own.text) ? ok(`Axia says: ${sp.own.text} (${sp.own.gloss.map(g => g.en).join(' · ')})`) : bad('Axia cannot say anything in Axian');
 if (fails.length) { console.log(`::error::Axia's world failed ${fails.length} check(s); not deploying.`); process.exit(1); }
 console.log('the world holds together');

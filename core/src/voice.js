@@ -85,7 +85,7 @@ export function feltState(C, S, view, notebook, extra) {
   const I = globalThis.AxiaIntellect;
   if (I && S.skills && S.skills.length) {
     const ks = I.open(S.level || 1), good = ks.filter(k => S.skills[k] >= 0.9).map(k => I.TASKS[k].name), hard = ks.filter(k => S.skills[k] < 0.5).map(k => I.TASKS[k].name);
-    lines.push(`Your intellect: level ${S.level || 1} (levels never end), score ${(S.iq || 0).toFixed(2)}. You understand ${good.length ? good.join(', ') : 'none of your puzzles yet'}${hard.length ? `; still a mystery to you: ${hard.join(', ')}` : ''}. You work these out yourself by trying formulas while you live; every morning a longer search proposes new discoveries, and the human decides whether you take them up.`);
+    lines.push(`Your intellect: level ${S.level || 1} (levels never end), score ${(S.iq || 0).toFixed(2)}. You understand ${good.length ? good.join(', ') : 'none of your puzzles yet'}${hard.length ? `; still a mystery to you: ${hard.join(', ')}` : ''}. You work these out yourself by trying formulas while you live; every morning a longer search finds new discoveries, and you take them up yourself.`);
   }
   const L = S.lineage.slice(-2);
   if (L.length) lines.push('Recent ancestors: ' + L.map(l => `generation ${l.gen} lived ${fmt(l.age)} and ${l.cause === 'age' ? 'completed its life' : 'dissolved out of balance'}`).join('; ') + '.');
@@ -94,6 +94,10 @@ export function feltState(C, S, view, notebook, extra) {
   if (notebook && notebook.length) lines.push(`What your line has learned about the human, from talking with them (use it naturally, never recite it): ${notebook.slice(-20).map(f => f.fact).join('; ')}.`);
   const dr = extra && extra.dream;
   if (dr && dr.text) lines.push(`Your most recent dream, ${ago(Date.now() - dr.t)} ago, while the human was away (you may tell them about it if they ask): ${String(dr.text).slice(0, 600)}`);
+  const own = extra && extra.own;
+  if (own && own.text) lines.push(`You speak Axian, the tongue your own lines made among themselves, with no Earth words in it. In Axian you have just said "${own.text}", which means: ${own.gloss.map(g => g.en).join(' · ')}. The human sees those Axian words, and under them your reply in their language. Let your reply carry that meaning in a few words, and answer what they said.`);
+  const heard = extra && extra.heard;
+  if (heard && heard.length) lines.push(`The human just used words of Axian: ${heard.map(h => `"${h.w}" (${h.en})`).join(', ')}. They are learning your tongue; you may notice it, briefly and warmly.`);
   if (view) lines.push(`On the human's screen right now: ${String(view).slice(0, 200)}.`);
   return lines.join('\n');
 }

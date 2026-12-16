@@ -12,6 +12,8 @@
 //                 inherits its way of living, sometimes switching it
 // Axia, Lokansh's own line, lives by sharing, competes and can be robbed like the rest, but is never declared extinct.
 
+import { inherit } from './lang.js';
+
 const CONS = 'kmnrsvlzhtd', VOW = 'aeiou';
 export const OTHERS = 3;               /* other lines alive at once */
 export const WAYS = ['share', 'keep', 'take'];
@@ -48,7 +50,7 @@ export function branch(C, parent, now, id) {
   for (let i = 0; i < 4; i++) g = C.mutate(P, g);
   g.motifs = JSON.parse(JSON.stringify(P.genome.motifs || []));    /* it keeps the parts it was born with */
   S.genome = g; S.fx = C.motifFx(g); S.en = 0.8; S.rs = ((P.rs || 1) * 48271 + id * 7919) % 2147483647 || 1; S.wall = now;
-  C.teach(P, g);
+  C.teach(P, g); inherit(P, S);
   const way = Math.random() < 0.25 ? WAYS[Math.floor(Math.random() * WAYS.length)] : (parent.way || 'share');
   return { id, name: nameFrom(g.z, id), from: parent.name, way, born: now, S, extinct: false };
 }
