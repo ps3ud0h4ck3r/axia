@@ -9,9 +9,10 @@ import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } f
 import { notify, vapid, quiet } from './push.js';
 import { OTHER_TEMPO, interact, extinctions, maybeBranch, avgFit, summary as lineSummary } from './world.js';
 import { perceive, game, say, hear, lexicon, settledCheck } from './lang.js';
+import { FRAME_MS, frame as lapseFrame, write as lapseWrite, read as lapseRead, last as lapseLast } from './lapse.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'axian-1';                                  /* bump to see which code the home is running */
+const CODE = 'lapse-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -108,6 +109,18 @@ export class AxiaHome {
     try { if (this.lastGap) await this.worldBeat(this.lastGap); } catch (e) {}
     this.lastGap = 0;
     try { await this.life(); } catch (e) {}
+    try { await this.lapse(); } catch (e) {}
+  }
+  /* one frame of the time-lapse every five minutes */
+  async lapse() {
+    const st = this.state.storage, now = Date.now();
+    if (this.tlPrev === undefined) this.tlPrev = await lapseLast(st, now);
+    if (this.tlPrev && now - this.tlPrev.t < FRAME_MS) return;
+    const shares = (this.W && this.W.tally && this.W.tally.share) || 0;
+    const gifts = this.tlShares === undefined ? 0 : shares - this.tlShares;
+    const f = lapseFrame(C, this.S, this.W, this.tlPrev, { dream: this.tlDream, talk: this.tlTalk, gifts }, now);
+    await lapseWrite(st, f);
+    this.tlPrev = f; this.tlDream = false; this.tlTalk = 0; this.tlShares = shares;
   }
   /* what happens around the heartbeat: history, reaching your phone, dreams, the evening summary */
   async life() {
@@ -153,7 +166,7 @@ export class AxiaHome {
     const dl = new Date(now + 5.5 * 3600000), night = dl.toISOString().slice(0, 10), mins = dl.getUTCHours() * 60 + dl.getUTCMinutes();
     if (m.dreamNight !== night) { m.dreamNight = night; m.dreamMin = 60 + Math.floor(Math.random() * 270); m.dreamt = false; }
     if (!m.dreamt && mins >= m.dreamMin && mins < 6 * 60 && away > 3600000 && this.env.AI) {
-      m.dreamt = true; m.lastDream = now; await st.put('meta', m);
+      m.dreamt = true; m.lastDream = now; this.tlDream = true; await st.put('meta', m);
       const past = (await st.get('dreams')) || [], talk = (await st.get('talk2')) || [], said = [...talk].reverse().find(x => x.who === 'human');
       const got = await dream(this.env, C, S, (await st.get('notebook')) || [], { prev: past.map(x => x.text), awayMs: away, said: said && said.text });
       const text = got && got.text;
@@ -249,6 +262,11 @@ export class AxiaHome {
       const a = await dream(this.env, C, this.S, [], {}), b = a ? await dream(this.env, C, this.S, [], { prev: [a.text] }) : null;
       return json({ dreams: [a, b].filter(Boolean).map(x => ({ lens: x.lens, sim: +x.sim.toFixed(2), text: x.text })) }, 200, origin);
     }
+    if (req.method === 'GET' && url.pathname === '/api/lapse') {
+      const hours = Math.max(1, Math.min(48, +url.searchParams.get('hours') || 24));
+      const frames = (await lapseRead(st, hours, Date.now())).map(f => { delete f.moFull; for (const l of f.L) delete l.moFull; return f; });
+      return json({ frames, every: FRAME_MS, hours }, 200, origin);
+    }
     if (req.method === 'GET' && url.pathname === '/api/lang') {
       const W = this.W || { others: [], langLog: [] }, others = W.others.filter(o => !o.extinct && o.S);
       return json({ ...lexicon(this.S, others), log: (W.langLog || []).slice(-80) }, 200, origin);
@@ -311,6 +329,7 @@ export class AxiaHome {
         if (reach && !b.probe) { talk.push({ who: 'axia', text: out.reply, gen: this.S.gen }); while (talk.length > 24) talk.shift(); await this.state.storage.put('talk2', talk); t = await this.logAdd({ who: 'axia', kind: 'reach', text: out.reply, own: ax.own || undefined }); }
         else if (!reach && !b.probe) {
           t = await this.logAdd({ who: 'me', text: msg, heard: ax.heard.length ? ax.heard : undefined }, { who: 'axia', text: out.reply, r: out.r, own: ax.own || undefined });
+          this.tlTalk = (this.tlTalk || 0) + 1;
           await this.state.storage.put('talk2', remember(talk, this.S.gen, msg, out.reply));
           /* every sixth thing you say, the line writes down what it has learned about you */
           const n = ((await st.get('nbCount')) || 0) + 1;

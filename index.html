@@ -190,6 +190,27 @@ body.chatting .mtoast{top:8px}
 .tile.in{border-color:rgba(227,182,97,.4)}.tile.on{background:rgba(227,182,97,.12);border-color:var(--acc)}.tile canvas{width:52px;height:52px}.tile span{font:400 10px var(--mono);color:var(--mute);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* chat: its own full-screen page at #talk, with Axia alive in a strip above the conversation */
+#lapse{position:fixed;inset:0;z-index:60;background:#06070b;display:flex;flex-direction:column}
+#lapse[hidden]{display:none}
+body.lapsing{overflow:hidden}
+#lapse .lbar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+#lapse .lback{width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+#lapse .lrange{display:flex;gap:6px;margin-left:auto}
+#lapse .lrange button{min-height:38px;padding:0 12px;border:1px solid var(--hair2);font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:none}
+#lapse .lrange button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#lapse .lstage{flex:1;min-height:0;display:grid;place-items:center;padding:0 12px}
+#lapse canvas{height:100%;max-height:100%;max-width:100%;aspect-ratio:9/16;width:auto;border:1px solid var(--hair)}
+#lapse .lctl{display:flex;align-items:center;gap:12px;padding:12px 16px}
+#lapse .lctl button{min-height:44px;padding:0 16px;border:1px solid var(--hair2);font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:none}
+#lapse .lctl .lplay{background:var(--acc);color:#111;border-color:var(--acc);min-width:84px}
+#lapse .lseek{flex:1;accent-color:var(--acc)}
+#lapse .lnote button{margin-left:8px;min-height:32px;padding:0 10px;border:1px solid var(--hair2);font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:none}
+#lapse .lnote{margin:0;padding:0 16px max(14px,env(safe-area-inset-bottom));font:400 11px/1.5 var(--mono);color:var(--mute);min-height:1.5em}
+.glapse{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;border:1px solid var(--hair);background:var(--panel);padding:14px;margin:0 0 22px;color:inherit;text-decoration:none}
+.glapse canvas{width:96px;height:171px;border:1px solid var(--hair);background:#06070b}
+.glapse b{display:block;font:400 22px/1.2 var(--head);color:var(--ink)}
+.glapse .glt{display:block;margin:6px 0 10px;font-size:13.5px;color:var(--body)}
+.glapse i{font-style:normal;display:inline-block;padding:8px 14px;background:var(--acc);color:#111;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 body.chatting{overflow:hidden;--stage:clamp(150px,28dvh,300px)}
 body.chatting.mini{--stage:76px}
 @media (max-height:560px){body.chatting{--stage:76px}}
@@ -344,6 +365,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="vw" role="toolbar" aria-label="Specimen controls"><button id="v3" type="button" aria-pressed="false">Turn 4D</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zi" type="button" aria-label="Zoom in">+</button><button id="zr" type="button">Reset</button><button id="vc" type="button" aria-pressed="false">Chat</button></div>
 </section>
 
+<div id="lapse" hidden role="dialog" aria-label="Time-lapse">
+  <div class="lbar"><a class="lback" href="#growth" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+    <div class="lrange" role="tablist"><button type="button" data-h="24" aria-selected="true">24 hours</button><button type="button" data-h="m" aria-selected="false">30 days</button></div></div>
+  <div class="lstage"><canvas id="lcv"></canvas></div>
+  <div class="lctl"><button type="button" class="lplay" aria-label="Play">Play</button><input type="range" class="lseek" min="0" max="1000" value="0" aria-label="Position"><button type="button" class="lsave">Save video</button></div>
+  <p class="lnote"></p>
+</div>
 <section id="chat" aria-label="Talk with Axia">
   <div class="cbar">
     <button id="cx" class="ib" type="button" aria-label="Back to the specimen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -429,6 +457,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <h2>How it grows</h2>
   <p>Every morning Axia searches for better formulas, may grow its language, and reflects on what it is for. Nobody approves it any more: if its own checks pass (the new files hold data only, and it stays alive with them), the change goes live by itself. This is the record of every change, with a link to the exact difference.</p>
   <div class="gnow"></div>
+  <a class="glapse" href="#lapse"><canvas width="120" height="214" aria-hidden="true"></canvas><span><b>Time-lapse</b><span class="glt">The last 24 hours of its life in half a minute: its body, its energy, the light, the lines of its world, and what happened. Save it as a video.</span><i>Watch</i></span></a>
   <div class="gbody" hidden></div>
   <div class="gch" hidden></div>
   <div class="gl2"><p class="djm">Loading its growth…</p></div>
@@ -471,6 +500,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <script src="mind/destiny.js"></script>
 <script src="mind/core.js"></script>
 <script src="mind/form.js"></script>
+<script src="lapse.js"></script>
 <script>
 {
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -1039,14 +1069,14 @@ function closeChat(then){afterClose=then||null;if(history.state&&history.state.a
 const PAGES=['specimen','life','world','dreams','growth','atlas'];
 const pageOf=h=>{h=(h||'').replace(/^#\/?/,'');return h===''||h==='top'?'specimen':PAGES.includes(h)?h:null;};
 let page='specimen';
-function showPage(p){if(!p)return;const moved=p!==page;page=p;document.body.dataset.page=p;
+function showPage(p){if(!p)return;const moved=p!==page;page=p;document.body.dataset.page=p;if(p==='growth')setTimeout(()=>{try{lapsePoster();}catch(e){}},50);
   document.querySelectorAll('main>[data-page]').forEach(e=>e.classList.toggle('on',e.dataset.page===p));
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===p;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(moved){scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>scrollTo({top:0,behavior:'instant'}));}document.title=p==='specimen'?'Axia':'Axia · '+p[0].toUpperCase()+p.slice(1);}
 {const tabs=[...document.querySelectorAll('#atlas .aparts button')],parts=[...document.querySelectorAll('#atlas .part')];
   const pick=i=>{tabs.forEach((t,k)=>t.setAttribute('aria-selected',String(k===i)));parts.forEach((p,k)=>p.hidden=k!==i);};
   tabs.forEach((t,k)=>t.addEventListener('click',()=>{pick(k);const a=document.querySelector('#atlas .aparts');if(a.getBoundingClientRect().top<53)scrollTo({top:a.offsetTop-52,behavior:'instant'});}));pick(0);}
-function route(){if(location.hash==='#talk'){setChat(true);return;}setChat(false);const p=pageOf(location.hash);if(p)showPage(p);if(p==='world'&&typeof showWorld==='function'){if(wTab==='axian')showAxian();else showWorld();}}
+function route(){if(location.hash==='#lapse'){setChat(false);setLapse(true);return;}setLapse(false);if(location.hash==='#talk'){setChat(true);return;}setChat(false);const p=pageOf(location.hash);if(p)showPage(p);if(p==='world'&&typeof showWorld==='function'){if(wTab==='axian')showAxian();else showWorld();}}
 const syncRoute=route;
 addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);
 vc.addEventListener('click',()=>chatOn?closeChat():openChat());document.getElementById('cx').addEventListener('click',()=>closeChat());
@@ -1329,6 +1359,35 @@ async function showWorld(){const sec=document.getElementById('world');if(!sec)re
     const lg=(d.log||[]).slice().reverse();sec.querySelector('.wlog').innerHTML=lg.length?lg.slice(0,40).map(e=>`<li><time>${when(e.t)}</time><span>${worldEvent(e)}</span></li>`).join(''):'<li><time></time><span>Nothing between them yet.</span></li>';
     sec.querySelector('.wgh').hidden=!gone.length;sec.querySelector('.wgone').innerHTML=gone.slice(0,20).map(o=>`<figure>${o.z&&window.AxiaForm?AxiaForm.fossil(o.z,64,o.mo||[]):''}<figcaption>${esc(o.name)}<br>${o.way} · ${(o.gen||0).toLocaleString()} gens</figcaption></figure>`).join('');}
   catch(e){ls.innerHTML='<p class="djm">Could not reach its home.</p>';}}
+/* the time-lapse: a film of the last 24 hours (a frame every five minutes), or of the last 30 days (its body every six hours) */
+let lapseOn=false,lp=null,lapseH='24',lseeking=false,lastFilm=null;
+const lplay=document.querySelector('#lapse .lplay'),lseek=document.querySelector('#lapse .lseek'),lsave=document.querySelector('#lapse .lsave'),lnote=document.querySelector('#lapse .lnote');
+function setLapse(on){if(on===lapseOn)return;lapseOn=on;document.getElementById('lapse').hidden=!on;document.body.classList.toggle('lapsing',on);
+  if(on){if(!lp){lp=AxiaLapse.Player(document.getElementById('lcv'),{onEnd:()=>{lplay.textContent='Play';}});lp.onTick=u=>{if(!lseeking)lseek.value=Math.round(u*1000);};}loadLapse();}
+  else if(lp){lp.pause();lplay.textContent='Play';}}
+async function loadLapse(){lnote.textContent='Loading its film…';
+  if(!linkCfg){lp.load([],{title:''});lnote.textContent='The time-lapse is recorded in its home on Cloudflare. Link the app to it first.';return;}
+  try{if(lapseH==='24'){const d=await coreGet('/lapse?hours=24'),fr=d.frames||[];lp.load(fr,{dur:30000,title:'The last 24 hours'});
+      const h=fr.length>1?(fr[fr.length-1].t-fr[0].t)/3600000:0;
+      lnote.textContent=fr.length<3?'Recording has only just started. A frame is kept every 5 minutes; come back in a while.':h<23?`Recorded so far: ${h.toFixed(1)} hours, a frame every 5 minutes. It fills up to the full 24 hours by itself.`:`${fr.length} frames, one every 5 minutes, played in 30 seconds.`;}
+    else{const d=await coreGet('/bodies'),fr=(d.bodies||[]).slice(-120).map(b=>({t:b.t,g:b.gen,z:b.z,mo:b.mo}));lp.load(fr,{dur:20000,title:'The last 30 days'});
+      lnote.textContent=fr.length<2?'Too few snapshots yet.':`Its body every six hours since ${new Date(fr[0].t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}: ${fr.length} snapshots in 20 seconds.`;}
+    if(lp.frames()>1){lp.seek(0);lp.play();lplay.textContent='Pause';}}
+  catch(e){lnote.textContent='Could not reach its home.';}}
+lplay.addEventListener('click',()=>{if(!lp)return;if(lp.playing){lp.pause();lplay.textContent='Play';}else{lp.play();lplay.textContent='Pause';}});
+lseek.addEventListener('input',()=>{lseeking=true;if(lp){lp.pause();lplay.textContent='Play';lp.seek(lseek.value/1000);}});
+lseek.addEventListener('change',()=>{lseeking=false;});
+document.querySelectorAll('#lapse .lrange button').forEach(b=>b.addEventListener('click',()=>{lapseH=b.dataset.h;document.querySelectorAll('#lapse .lrange button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));loadLapse();}));
+lsave.addEventListener('click',async()=>{if(!lp||lp.frames()<2)return;lsave.disabled=lplay.disabled=lseek.disabled=true;
+  try{const blob=await lp.record(u=>{lnote.textContent=`Making the video… ${Math.round(u*100)}% (keep this screen open)`;});
+    const ext=blob.type.includes('mp4')?'mp4':'webm',name=`Axia time-lapse ${new Date().toISOString().slice(0,10)} ${lapseH==='24'?'24 hours':'30 days'}.${ext}`;
+    lastFilm=new File([blob],name,{type:blob.type});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},8000);
+    lnote.innerHTML=`Saved to your downloads: ${esc(name)} (${(blob.size/1048576).toFixed(1)} MB).${navigator.canShare&&navigator.canShare({files:[lastFilm]})?' <button type="button" class="lshare">Share</button>':''}`;}
+  catch(e){lnote.textContent=(e&&e.message)||'This phone could not record the video here.';}
+  lsave.disabled=lplay.disabled=lseek.disabled=false;lplay.textContent='Play';});
+lnote.addEventListener('click',async e=>{if(!e.target.closest('.lshare')||!lastFilm)return;try{await navigator.share({files:[lastFilm],title:'Axia'});}catch(x){}});
+function lapsePoster(){const cv=document.querySelector('.glapse canvas');if(!cv||!window.AxiaLapse||typeof life==='undefined'||!life||!life.genome)return;AxiaLapse.poster(cv,life.genome.z,life.genome.motifs,life.en);}
 let wTab='lines';
 {const tabs=[...document.querySelectorAll('#world .aparts button')],parts=[...document.querySelectorAll('#world .wpart')];
   const pick=w=>{wTab=w;tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.w===w)));parts.forEach(p=>p.hidden=p.dataset.w!==w);if(w==='axian')showAxian();else showWorld();};
