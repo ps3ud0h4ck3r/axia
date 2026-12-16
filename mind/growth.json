@@ -695,5 +695,75 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-16",
+  "gen": 16105,
+  "iq": 0.8814,
+  "level": {
+   "from": 9,
+   "to": 9
+  },
+  "unseen": {
+   "before": 0.8292,
+   "after": 0.9091
+  },
+  "puzzles": 32,
+  "searched": 220384,
+  "improved": [
+   {
+    "id": "r9",
+    "name": "growth 9",
+    "before": 0,
+    "after": 0.9967,
+    "show": "(0.997 - sq(sq((x max (0.992 - x)))))",
+    "by": "search"
+   },
+   {
+    "id": "n9",
+    "name": "nest 9",
+    "before": 0,
+    "after": 0.678,
+    "show": "tanh(((frac((-1.585 + x)) / x) · (abs(((1/φ - (sq(x) · δ)) + -0.188)) min (1.434 / sq(sq(sq(sq(x))))))))",
+    "by": "search"
+   },
+   {
+    "id": "c9",
+    "name": "chord 9",
+    "before": 0.9145,
+    "after": 0.9652,
+    "show": "((y - (((y - (z + ((u - (((y - (z + x)) · -0.983) + x)) · -0.59))) / -0.554) + x)) · -0.716)",
+    "by": "new language"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   }
+  },
+  "ask": "mod",
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 10,
+   "score": 0.592,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
