@@ -8,9 +8,10 @@
 //                 (matching alleles in the last three zeros), and theft wastes energy. Hosts escape by changing their
 //                 zeros, parasites follow: the Red Queen race
 //   transfer      a formula passes sideways from a line that understands a puzzle better (horizontal gene transfer)
-//   extinction    a line whose lives keep coming apart is gone; a new line branches off the most successful one and
-//                 inherits its way of living, sometimes switching it
-// Axia, Lokansh's own line, lives by sharing, competes and can be robbed like the rest, but is never declared extinct.
+//   extinction    a line whose lives keep coming apart, or that stays poorly fed, is gone
+//   spores        a well-fed life may send off a spore that starts a new line, paying half its energy for it; how
+//                 readily is a gene (disp) that evolves, and so is a line's way (share, keep, take)
+// Axia, Lokansh's own line, started out sharing; it competes and can be robbed like the rest, but is never declared extinct.
 
 import { inherit } from './lang.js';
 
@@ -22,7 +23,8 @@ const CROWD = 3.4;                     /* the world feeds this many lines fully;
 const EXTINCT_RUN = 8;                 /* lives in a row that came apart: the line is gone */
 const EXTINCT_FIT = 0.4, GRACE = 12 * 3600000;   /* or its last 20 lives did this badly, after its first twelve hours */
 const QUIET = 6 * 3600000;             /* the same gift between the same two lines is written down at most this often */
-const BRANCH_EVERY = 3 * 3600000;      /* a new line may branch off at most this often (real time) */
+const SPORE_EN = 1.0;                  /* only a life with this much energy to spare can send off a spore */
+const SPORE_RATE = 0.002;              /* chance per beat, times its disp gene, while it is that well fed */
 const LEARN_EVERY = 120, MEET_EVERY = 30;   /* beats */
 
 export function nameFrom(z, salt) {
@@ -43,17 +45,18 @@ const fits = (key, lock) => { let n = 0; for (let i = 4; i < 7; i++) if (key.z[i
 export const avgFit = S => { const L = (S.lineage || []).slice(-20); return L.length ? L.reduce((a, l) => a + (l.fit || 0), 0) / L.length : 0; };
 export const cameApart = S => { let n = 0; for (let i = (S.lineage || []).length - 1; i >= 0 && S.lineage[i].cause === 'dissolved'; i--) n++; return n; };
 
-/* a new line: a founder spore of a parent line, pushed further than an ordinary bud (a few mutations at once) */
-export function branch(C, parent, now, id) {
-  const S = C.create(now), P = parent.S;
-  let g = JSON.parse(JSON.stringify(P.genome));
-  for (let i = 0; i < 4; i++) g = C.mutate(P, g);
+/* a new line: a spore of a well-fed life. It is born like any bud (one round of mutation), carries the parent's
+   parts, culture and tongue, and takes half the parent's energy with it */
+export function branch(C, parent, now, id, en) {
+  const S = C.create(now), P = parent.S, g = C.mutate(P, P.genome);
   g.motifs = JSON.parse(JSON.stringify(P.genome.motifs || []));    /* it keeps the parts it was born with */
-  S.genome = g; S.fx = C.motifFx(g); S.en = 0.8; S.rs = ((P.rs || 1) * 48271 + id * 7919) % 2147483647 || 1; S.wall = now;
+  if (!g.way) g.way = parent.way || 'share';
+  S.genome = g; S.fx = C.motifFx(g); S.en = en; S.rs = ((P.rs || 1) * 48271 + id * 7919) % 2147483647 || 1; S.wall = now;
   C.teach(P, g); inherit(P, S);
-  const way = Math.random() < 0.25 ? WAYS[Math.floor(Math.random() * WAYS.length)] : (parent.way || 'share');
-  return { id, name: nameFrom(g.z, id), from: parent.name, way, born: now, S, extinct: false };
+  return { id, name: nameFrom(g.z, id), from: parent.name, way: g.way, born: now, S, extinct: false };
 }
+export const wayOf = S => (S && S.genome && S.genome.way) || 'share';
+export const dispOf = S => (S && S.genome && S.genome.disp !== undefined) ? S.genome.disp : 0.3;
 
 /* one beat of the world, after every line has lived its share of time */
 export function interact(C, I, all, beat, log, now, W) {
@@ -97,17 +100,23 @@ export function extinctions(others, now, log) {
     }
   }
 }
-/* a new line branches off the most successful one, when there is room */
-export function maybeBranch(C, mainLine, others, now, last, nextId, log) {
-  const alive = others.filter(o => !o.extinct);
-  if (alive.length >= OTHERS || (alive.length > 0 && last && now - last < BRANCH_EVERY)) return null;
-  const parent = [mainLine, ...alive].sort((p, q) => avgFit(q.S) - avgFit(p.S))[0], o = branch(C, parent, now, nextId);
-  log({ t: now, kind: 'branch', name: o.name, from: parent.name, way: o.way });
-  return o;
+/* spores: any well-fed life may send one off, if the world has room for another line. How often is its own gene
+   (disp): a spore costs the life half its energy, so a line that sends too many weakens itself, and one that sends
+   none never spreads. Evolution finds the balance; nobody picks the parent */
+export function spores(C, all, others, now, nextId, log) {
+  if (others.filter(o => !o.extinct).length >= OTHERS) return null;
+  for (const x of all) {
+    const S = x.S; if (!S || !(S.en > SPORE_EN) || Math.random() > dispOf(S) * SPORE_RATE) continue;
+    const give = S.en * 0.5; S.en -= give;
+    const o = branch(C, x, now, nextId, give);
+    log({ t: now, kind: 'branch', name: o.name, from: x.name, way: o.way, en: +give.toFixed(2), disp: +dispOf(S).toFixed(2) });
+    return o;
+  }
+  return null;
 }
 export function summary(C, o, mainGenome) {
   const S = o.S, ph = C.physiology(S);
-  return { id: o.id, name: o.name, from: o.from, way: o.way, born: o.born, extinct: false, gen: S.gen,
+  return { id: o.id, name: o.name, from: o.from, way: wayOf(S), disp: +dispOf(S).toFixed(3), born: o.born, extinct: false, gen: S.gen,
     en: +ph.E.toFixed(3), M: +S.body.M.toFixed(3), share: +(S.share || 1).toFixed(3), fit: +avgFit(S).toFixed(3), iq: +(S.iq || 0).toFixed(3),
     related: mainGenome ? related(S.genome, mainGenome) : 1, z: S.genome.z, mo: S.genome.motifs || [], cameApart: cameApart(S) };
 }

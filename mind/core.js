@@ -199,6 +199,12 @@
       /* parts are inherited whole; they only drift, slowly, in colour, count and phase */
       const mo = c.motifs || (c.motifs = []);
       for (const m of mo) { if (m.length < 5) m[4] = 1; for (let j = 2; j < 4; j++) if (rng(S) < 1 / 60) m[j] = clamp(m[j] + (rng(S) < 0.5 ? -1 : 1), 0, 20); }
+      /* social genes, read only by its world: how readily a well-fed life sends off a spore that starts a new line
+         (disp, 0 to 1), and how it lives beside other lines (share, keep or take). Both drift by mutation like any gene */
+      if (c.disp === undefined) c.disp = 0.3;
+      c.disp = clamp(c.disp + gauss(S) / Z[0] * 0.12, 0, 1);
+      if (!c.way) c.way = 'share';
+      if (rng(S) < 1 / 20000) { const W3 = ['share', 'keep', 'take']; c.way = W3[(W3.indexOf(c.way) + 1 + Math.floor(rng(S) * 2)) % 3]; }
       mutateMind(S, c);
       if (viableGenome(c)) return c;
     }

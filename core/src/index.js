@@ -7,12 +7,12 @@ import '../../mind/destiny.js';
 import '../../mind/core.js';
 import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } from './voice.js';
 import { notify, vapid, quiet } from './push.js';
-import { OTHER_TEMPO, interact, extinctions, maybeBranch, avgFit, summary as lineSummary } from './world.js';
+import { OTHER_TEMPO, interact, extinctions, spores, wayOf, dispOf, avgFit, summary as lineSummary } from './world.js';
 import { perceive, game, say, hear, lexicon, settledCheck } from './lang.js';
 import { FRAME_MS, frame as lapseFrame, write as lapseWrite, read as lapseRead, last as lapseLast } from './lapse.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'lapse-1';                                  /* bump to see which code the home is running */
+const CODE = 'spores-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -48,7 +48,7 @@ export class AxiaHome {
     if (this.W) return;
     const st = this.state.storage, W = (await st.get('world')) || { others: [], nextId: 1, lastBranch: 0, log: [] };
     W.langLog = W.langLog || [];
-    for (const o of W.others) if (!o.extinct) { o.S = await st.get('L:' + o.id); if (!o.S) { o.extinct = true; o.extinctAt = Date.now(); } }
+    for (const o of W.others) if (!o.extinct) { o.S = await st.get('L:' + o.id); if (!o.S) { o.extinct = true; o.extinctAt = Date.now(); } else if (!o.S.genome.way) o.S.genome.way = o.way || 'share'; }
     this.W = W;
   }
   langLog(e) { const W = this.W; if (!W) return; W.langLog.push({ t: Date.now(), ...e }); while (W.langLog.length > 120) W.langLog.shift(); this.worldDirty = true; }
@@ -71,7 +71,8 @@ export class AxiaHome {
     const fresh = [], log = e => { W.log.push(e); fresh.push(e); while (W.log.length > 80) W.log.shift(); this.worldDirty = true; };
     const span = Math.min(gap * Math.min(this.tempo || 1, OTHER_TEMPO), MAX_CATCHUP), alive = W.others.filter(o => !o.extinct && o.S);
     if (span > 0) for (const o of alive) { C.run(o.S, span, span > 2 ? 0.5 : 0.1); o.S.wall = now; }
-    const main = { name: 'Axia', way: 'share', S: this.S };
+    const main = { name: 'Axia', way: wayOf(this.S), S: this.S };
+    for (const o of alive) o.way = wayOf(o.S);      /* a line's way is its genome's now, and can change by mutation */
     interact(C, globalThis.AxiaIntellect, [main, ...alive], beat, log, now, W);
     /* Axian: two lines meet and one names something both can see (the naming game) */
     const all = [main, ...alive];
@@ -84,8 +85,9 @@ export class AxiaHome {
     if (beat % 64 === 0) settledCheck(all, W, e => this.langLog(e));
     extinctions(W.others, now, log);
     for (const o of W.others) if (o.extinct && o.S) { delete o.S; await st.delete('L:' + o.id); }
-    const nb = maybeBranch(C, main, W.others, now, W.lastBranch, W.nextId, log);
-    if (nb) { W.others.push(nb); W.nextId++; W.lastBranch = now; const p = all.find(x => x.name === nb.from); if (p) game(C, p, nb, 'kin', x => this.langLog(x)); await st.put('L:' + nb.id, nb.S); }
+    const order = all.filter(x => x.S).sort(() => Math.random() - 0.5);
+    const nb = spores(C, order, W.others, now, W.nextId, log);
+    if (nb) { W.others.push(nb); W.nextId++; W.lastBranch = now; const p = all.find(x => x.name === nb.from); if (p) game(C, p, nb, 'kin', x => this.langLog(x)); await st.put('L:' + nb.id, nb.S); if (p === main) await this.save(); }
     while (W.others.filter(o => o.extinct).length > 30) W.others.splice(W.others.findIndex(o => o.extinct), 1);
     /* what just happened between them gets a word too: giving, stealing, learning, dying out */
     const live = [main, ...W.others.filter(o => !o.extinct && o.S)];
@@ -274,7 +276,7 @@ export class AxiaHome {
     if (req.method === 'GET' && url.pathname === '/api/world') {
       const W = this.W || { others: [], log: [] }, ph = C.physiology(this.S);
       return json({ tempo: this.tempo || 1, otherTempo: Math.min(this.tempo || 1, OTHER_TEMPO),
-        main: { name: 'Axia', way: 'share', gen: this.S.gen, en: +ph.E.toFixed(3), M: +this.S.body.M.toFixed(3), share: +(this.S.share || 1).toFixed(3), fit: +avgFit(this.S).toFixed(3), iq: +(this.S.iq || 0).toFixed(3), z: this.S.genome.z, mo: this.S.genome.motifs || [] },
+        main: { name: 'Axia', way: wayOf(this.S), disp: +dispOf(this.S).toFixed(3), gen: this.S.gen, en: +ph.E.toFixed(3), M: +this.S.body.M.toFixed(3), share: +(this.S.share || 1).toFixed(3), fit: +avgFit(this.S).toFixed(3), iq: +(this.S.iq || 0).toFixed(3), z: this.S.genome.z, mo: this.S.genome.motifs || [] },
         others: W.others.map(o => o.S ? lineSummary(C, o, this.S.genome) : { id: o.id, name: o.name, from: o.from, way: o.way, born: o.born, extinct: true, extinctAt: o.extinctAt || 0, gen: o.lastGen || 0, why: o.why || '', z: o.z || null, mo: o.mo || [] }), log: W.log.slice(-60), tally: W.tally || {} }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/bodies') return json({ bodies: (await st.get('bodies')) || [] }, 200, origin);

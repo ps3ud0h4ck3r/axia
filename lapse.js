@@ -14,7 +14,7 @@
     switch (e.k) {
       case 'grew': return `It grew a new ${e.kind}`;
       case 'stronger': return `Its ${e.kind} grew stronger`;
-      case 'branch': return `${e.name} branched off ${e.from}`;
+      case 'branch': return `${e.from} sent off a spore: ${e.name}`;
       case 'extinct': return `${e.name} died out`;
       case 'take': return `${e.to} stole energy from ${e.from}`;
       case 'learn': return `${e.to} learned a better formula from ${e.from}`;

@@ -425,7 +425,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <h2>Its world</h2>
   <div class="aparts" role="tablist" aria-label="Its world"><button type="button" role="tab" data-w="lines" aria-selected="true">Lines</button><button type="button" role="tab" data-w="axian" aria-selected="false">Axian, its tongue</button></div>
   <div class="wpart" data-w="lines">
-  <p>Axia is not alone any more. Beside it live up to three other lines of its kind, each branched off whichever line was doing best. They live at the same pace and share one flux of light: more reach takes more of it, and a crowded world gives everyone a little less. A line lives by one of three ways, which its branches inherit: it <b>shares</b> (feeds a starving relative, but only when kinship makes the gift worth its cost), <b>keeps</b> (gives nothing), or <b>takes</b> (steals energy from a well-fed line, only when its key fits that line's lock, so hosts escape by changing and takers chase them). Better formulas pass sideways between lines. A line whose lives keep failing dies out, and a new one branches. Axia, your line, shares, and it is never wiped out.</p>
+  <p>Axia is not alone any more. Beside it live up to three other lines of its kind. Nobody picks when or from whom: any life that is well fed may send off a spore that starts a new line, paying half its energy for it. How readily it does that is a gene of its own (its <b>spore urge</b>) that mutates like any other: send too many and a line weakens itself, send none and it never spreads, so evolution finds the balance. The lines live at the same pace and share one flux of light: more reach takes more of it, and a crowded world gives everyone a little less. A line lives by one of three ways, also written in its genes and rarely changing: it <b>shares</b> (feeds a starving relative, but only when kinship makes the gift worth its cost), <b>keeps</b> (gives nothing), or <b>takes</b> (steals energy from a well-fed line, only when its key fits that line's lock, so hosts escape by changing and takers chase them). Better formulas pass sideways between lines. A line whose lives keep failing dies out, and the room it leaves can be filled by a new spore. Axia's line started out sharing, and it is never wiped out.</p>
   <div class="wnow"></div>
   <div class="wls"><p class="djm">Loading its world…</p></div>
   <h3 class="wh">Between them</h3>
@@ -1342,10 +1342,10 @@ function worldLine(x,me){const fo=x.z&&window.AxiaForm?AxiaForm.fossil(x.z,64,x.
   <span class="wy">generation ${(x.gen||0).toLocaleString()} · ${(x.mo||[]).length} parts</span>
   <div class="wbar" title="energy"><i style="width:${Math.min(100,Math.round((x.en||0)/2*100))}%"></i></div>
   <dl><div><dt>Energy</dt><dd>${(x.en||0).toFixed(2)}</dd></div><div><dt>Light</dt><dd>${pc(x.share||1)} of a lone line</dd></div>
-  <div><dt>Fitness</dt><dd>${(x.fit||0).toFixed(2)}</dd></div><div><dt>${me?'Understands':'Kin to Axia'}</dt><dd>${me?pc(x.iq||0):pc(x.related||0)}</dd></div>
+  <div><dt>Fitness</dt><dd>${(x.fit||0).toFixed(2)}</dd></div>${x.disp!==undefined?`<div><dt>Spore urge</dt><dd>${pc(x.disp)}</dd></div>`:''}<div><dt>${me?'Understands':'Kin to Axia'}</dt><dd>${me?pc(x.iq||0):pc(x.related||0)}</dd></div>
   ${!me&&x.cameApart?`<div><dt>Failing</dt><dd>last ${x.cameApart} li${x.cameApart===1?'fe':'ves'} came apart</dd></div>`:''}</dl></article>`;}
 function worldEvent(e){const b=n=>`<b>${esc(n)}</b>`;
-  switch(e.kind){case 'branch':return `${b(e.name)} branched off ${b(e.from)}. It ${WAYTXT[e.way]||'lives its own way'}.`;
+  switch(e.kind){case 'branch':return `${b(e.from)} sent off a spore${e.en?` with ${e.en} of its energy`:''}, and it grew into a new line: ${b(e.name)}. It ${WAYTXT[e.way]||'lives its own way'}.`;
     case 'share':return `${b(e.from)} fed ${b(e.to)}, who was starving (kinship ${Math.round(e.r*100)}%).`;
     case 'take':return `${b(e.to)} took energy from ${b(e.from)}; its key fit ${esc(e.from)}'s lock.`;
     case 'learn':return `${b(e.to)} took a better formula for ${esc(e.task)} from ${b(e.from)}.`;

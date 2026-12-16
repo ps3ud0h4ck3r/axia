@@ -13,7 +13,8 @@ for (let i = 0; i < BEATS; i++) { t += 4236; await h.alarm(); }
 const W = h.W, alive = W.others.filter(o => !o.extinct);
 const fine = S => S && [S.en, S.R, S.body.U, S.body.M, S.body.T, S.body.A].every(Number.isFinite);
 fine(h.S) ? ok(`Axia lives (generation ${h.S.gen}, energy ${h.S.en.toFixed(2)}, light ${h.S.share})`) : bad('Axia has a broken number');
-alive.length >= 2 ? ok(`${alive.length} other lines alive after 14 hours`) : bad(`only ${alive.length} other lines after 14 hours`);
+alive.length >= 1 ? ok(`${alive.length} other line(s) alive after 14 hours, every one from a spore`) : bad('no line sent off a spore in 14 hours');
+const br = W.log.filter(e => e.kind === 'branch'); br.length && br.every(e => e.en > 0.4) ? ok(`spores: ${br.map(e => `${e.from} gave ${e.en} to ${e.name}`).join('; ')}`) : bad('spores were free or missing');
 for (const o of alive) fine(o.S) ? ok(`${o.name} (${o.way}) lives, generation ${o.S.gen}`) : bad(`${o.name} has a broken number`);
 const big = Math.max(...[...data.entries()].map(([k, v]) => JSON.stringify(v).length));
 big < 120000 ? ok(`largest stored value ${big} bytes`) : bad(`a stored value is ${big} bytes`);
