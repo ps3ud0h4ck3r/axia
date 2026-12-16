@@ -51,7 +51,7 @@ export function branch(C, parent, now, id, en) {
   const S = C.create(now), P = parent.S, g = C.mutate(P, P.genome);
   g.motifs = JSON.parse(JSON.stringify(P.genome.motifs || []));    /* it keeps the parts it was born with */
   if (!g.way) g.way = parent.way || 'share';
-  S.genome = g; S.fx = C.motifFx(g); S.en = en; S.rs = ((P.rs || 1) * 48271 + id * 7919) % 2147483647 || 1; S.wall = now;
+  S.genome = g; S.fx = C.motifFx(g); S.dim = C.dimOf(g); S.en = en; S.rs = ((P.rs || 1) * 48271 + id * 7919) % 2147483647 || 1; S.wall = now;
   C.teach(P, g); inherit(P, S);
   return { id, name: nameFrom(g.z, id), from: parent.name, way: g.way, born: now, S, extinct: false };
 }
@@ -118,5 +118,5 @@ export function summary(C, o, mainGenome) {
   const S = o.S, ph = C.physiology(S);
   return { id: o.id, name: o.name, from: o.from, way: wayOf(S), disp: +dispOf(S).toFixed(3), born: o.born, extinct: false, gen: S.gen,
     en: +ph.E.toFixed(3), M: +S.body.M.toFixed(3), share: +(S.share || 1).toFixed(3), fit: +avgFit(S).toFixed(3), iq: +(S.iq || 0).toFixed(3),
-    related: mainGenome ? related(S.genome, mainGenome) : 1, z: S.genome.z, mo: S.genome.motifs || [], cameApart: cameApart(S) };
+    dim: Number.isFinite(S.dim) ? +S.dim.toFixed(3) : undefined, related: mainGenome ? related(S.genome, mainGenome) : 1, z: S.genome.z, mo: S.genome.motifs || [], cameApart: cameApart(S) };
 }

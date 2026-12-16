@@ -54,11 +54,13 @@
      chemistry. Every constant is again from the zeta zeros or the golden ratio.
      1 Energy: life is a dissipative structure. It runs on a free-energy flux from its world (here, tides of plenty about
        eight hours long) and every act costs some of it: keeping the body, keeping parts, moving, thinking, reproducing.
-     2 Square and cube: it takes energy in through its surface (mass^2/3) but must keep its whole volume, so large bodies
-       starve unless they fold their surface (rosettes, filaments) or divide. Large bodies also hold heat better.
-     3 Metabolic scaling: upkeep grows as mass^3/4, lifespan as mass^1/4, the inner rhythm as mass^-1/4, so every
-       life gets roughly the same number of heartbeats, whatever its size.
-     4 Senescence: the chance of dying doubles steadily with age (a Gompertz law) instead of a fixed last minute.
+     2 Surface and volume: it takes energy in through its boundary (mass^((d-1)/d), in its own dimension d) but must
+       keep its whole volume, so large bodies starve unless they fold their surface (rosettes, filaments) or divide.
+       Large bodies also hold heat better (mass^(1/d)).
+     3 Network scaling: upkeep grows as mass^(d/(d+1)), lifespan as mass^(1/(d+1)), the inner rhythm as
+       mass^(-1/(d+1)), so every life gets roughly the same number of heartbeats, whatever its size.
+     4 Senescence: weakest-link failure (a Weibull law whose shape is d) instead of a fixed last minute.
+     The dimension d comes from its own zeros (see "its own dimension" below); no exponent is an Earth measurement.
      5 Information costs energy: every thought (a formula tried and kept or thrown away) erases bits, and erasing bits
        costs energy (Landauer). Understanding its world pays back: it finds energy better.
      6 Darwinian evolution: heredity, variation, and selection by what actually reproduces.
@@ -69,12 +71,35 @@
   const K_IN = 0.0085, K_MET = 0.0042, K_PART = 0.00008, K_THINK = 0.0004, K_GROW = 0.5;
   const E_COST = { reach: 0.002, gather: 0.001, rest: 0, explore: 0.004, warp: 0.015, bud: 0 };
   const mRel = M => Math.max(0.05, M) / SET.M;
+  /* ---- its own dimension: no Earth exponents ----
+     A body lives in some number of dimensions d, and d is not taken from Earth: it is the mean height of the seven
+     zeros it carries, measured in its first zero (d = mean Z[z] / Z[0]), so it lies between about 2 and 5, can be
+     fractional, and changes whenever a zero mutates. Everything that scales with size follows from d by geometry alone:
+       surface (light it can take in)     m^((d-1)/d)     the boundary of a d-dimensional body
+       upkeep                             m^(d/(d+1))     a supply network that fills d-dimensional space
+       time (lifespan, and the beat)      m^(1/(d+1))     the same network, read as how long its flows take
+       heat kept                          m^(1/d)         volume over surface
+     Ageing is weakest-link failure: a body of many parts gives way at its weakest one, and the minimum of many such
+     lifetimes tends to the Weibull law (Fisher, Tippett and Gnedenko; mathematics, not a measurement). Its shape is d:
+     the more dimensions a body has, the more sharply it ages near the end. At d = 3 every exponent is the familiar one. */
+  const dimOf = g => { let s = 0; for (const k of g.z) s += Z[k]; return s / g.z.length / Z[0]; };
+  const dim = S => (S.dim === undefined || !Number.isFinite(S.dim)) ? (S.dim = dimOf(S.genome)) : S.dim;
+  function gammaFn(x) {   /* Lanczos approximation, for the Weibull mean */
+    const p = [676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.PI / (Math.sin(Math.PI * x) * gammaFn(1 - x));
+    x -= 1; let a = 0.99999999999980993; const t = x + 7.5; for (let i = 0; i < 8; i++) a += p[i] / (x + i + 1);
+    return Math.sqrt(2 * Math.PI) * Math.pow(t, x + 0.5) * Math.exp(-t) * a;
+  }
+  const lifeOf = (S, M) => MAX_AGE * Math.pow(mRel(M), 1 / (dim(S) + 1));
+  /* the Weibull hazard with shape d, scaled so that the mean lifespan is L */
+  const hazardOf = (S, age, L) => { const k = dim(S), lam = L / gammaFn(1 + 1 / k); return (k / lam) * Math.pow(Math.max(0, age) / lam, k - 1); };
   function physiology(S) {
     const b = S.body, g = S.genome, fx = S.fx || motifFx(g), m = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
-    const share = S.share === undefined ? 1 : S.share, surf = Math.pow(m, 2 / 3) * (1 + fx.surf), B = K_MET * Math.pow(m, 3 / 4), J = K_IN * flux(S.t) * surf * skill * share;
-    const L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4), age = S.t - S.born;
+    const d = dim(S), share = S.share === undefined ? 1 : S.share, surf = Math.pow(m, (d - 1) / d) * (1 + fx.surf), B = K_MET * Math.pow(m, d / (d + 1)), J = K_IN * flux(S.t) * surf * skill * share;
+    const L = lifeOf(S, S.mAvg || b.M), age = S.t - S.born;
     return { E: S.en === undefined ? 1 : S.en, M: b.M, flux: flux(S.t), surf, J, B, parts: K_PART * fx.str, net: J - B - K_PART * fx.str,
-      L, age, share, reach: surf * skill, hazard: Math.exp(5 * (age / L - 1)) / L, rhythm: Math.pow(m, -1 / 4), beats: S.beatsLife || 0, buds: S.budsMade || 0 };
+      L, age, share, reach: surf * skill, hazard: hazardOf(S, age, L), rhythm: Math.pow(m, -1 / (d + 1)), beats: S.beatsLife || 0, buds: S.budsMade || 0,
+      dim: d, exp: { surf: (d - 1) / d, upkeep: d / (d + 1), time: 1 / (d + 1), heat: 1 / d } };
   }
   /* which needs each kind answers, and how each need is told */
   const NEED_KINDS = { 'U-': [0, 7], 'A-': [1, 4], 'T+': [2], 'T-': [5], 'M-': [3, 6], 'E-': [2, 4] };
@@ -222,7 +247,7 @@
   function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
 
   function birth(S, genome, t, cause) {
-    S.genome = genome; S.fx = motifFx(genome); S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0, 'E-': 0 }; S.budsMade = 0; S.hungry = 0; S.beatsLife = 0; S.mAvg = undefined; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
+    S.genome = genome; S.fx = motifFx(genome); S.dim = dimOf(genome); S.strain = { 'U-': 0, 'A-': 0, 'T+': 0, 'T-': 0, 'M-': 0, 'E-': 0 }; S.budsMade = 0; S.hungry = 0; S.beatsLife = 0; S.mAvg = undefined; S.born = t; S.V = 0; S.Vbud = 0; S.inBandT = 0; S.nonviable = 0;
     S.E = new Array(7).fill(0.05); S.I = new Array(7).fill(0.05); S.W = freshWeights(S); S.out = freshOutcomes();
     S.act = 'rest'; S.actAt = t; S.actBody = null; S.nextDecide = t + DECIDE; S.restT = 0; S.exploreT = 0; S.lastReach = -1e9;
     S.body = { U: S.body ? S.body.U : 0.3, M: setPoint(S, 'M'), T: setPoint(S, 'T'), A: 0.06 };
@@ -355,20 +380,20 @@
     S.K += (0.1 + fx.K - S.K) * Math.min(1, dt * 0.05);
     let cr = 0, ci = 0; for (let i = 0; i < 21; i++) { cr += Math.cos(S.kth[i]); ci += Math.sin(S.kth[i]); } cr /= 21; ci /= 21;
     S.R = Math.hypot(cr, ci); const psi = Math.atan2(ci, cr);
-    const rhythm = Math.pow(mRel(b.M), -1 / 4); S.beatsLife = (S.beatsLife || 0) + dt * 0.4 * rhythm;
+    const rhythm = Math.pow(mRel(b.M), -1 / (dim(S) + 1)); S.beatsLife = (S.beatsLife || 0) + dt * 0.4 * rhythm;
     for (let i = 0; i < 21; i++) S.kth[i] = (S.kth[i] + dt * TAU * 0.4 * (rhythm * omega(S, i) + S.K * S.R * Math.sin(psi - S.kth[i]))) % TAU;
     b.U += (S.R - b.U) * Math.min(1, dt * 0.5); b.U = clamp(b.U + fx.U * (1 - b.U) * dt, 0, 1);
     /* arousal and heat */
     const exploring = S.exploreT > 0, resting = S.restT > 0; S.exploreT -= dt; S.restT -= dt;
     b.A += (0.45 * S.sense + (exploring ? 0.05 : 0) + fx.A * Math.max(0, SET.A - b.A) - b.A / (resting ? 0.5 * PHI * PHI : PHI * PHI)) * dt * 0.5; b.A = clamp(b.A, 0, 1);
-    const spT = setPoint(S, 'T'), Tt = SET.T + season(S.t) + 0.06 * (Math.cbrt(mRel(b.M)) - 1) + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0) - fx.cool * Math.max(0, b.T - spT) + fx.warm * Math.max(0, spT - b.T);
+    const spT = setPoint(S, 'T'), Tt = SET.T + season(S.t) + 0.06 * (Math.pow(mRel(b.M), 1 / dim(S)) - 1) + 1.2 * (b.A - SET.A) + 0.15 * (SET.U - b.U) - (resting ? 0.12 : 0) - fx.cool * Math.max(0, b.T - spT) + fx.warm * Math.max(0, spT - b.T);
     b.T += (Tt - b.T) * Math.min(1, dt / Math.pow(PHI, 3)); b.T = clamp(b.T, 0, 1);
     /* mass: logistic growth, best near the heat set point, worn down by overexcitement */
-    /* energy: in through the surface, out as upkeep (mass^3/4), parts and a thinking brain; growth is paid for */
+    /* energy: in through the surface (mass^((d-1)/d)), out as upkeep (mass^(d/(d+1))), parts and a thinking brain; growth is paid for */
     if (S.en === undefined) S.en = 1;
     const mr = mRel(b.M), skill = 0.7 + 0.3 * (S.iq || 0);
-    const J = K_IN * flux(S.t) * Math.pow(mr, 2 / 3) * (1 + fx.surf) * skill * (exploring ? 1.35 : 1) * (S.share === undefined ? 1 : S.share);
-    const burn = K_MET * Math.pow(mr, 3 / 4) + K_PART * fx.str + 0.000002 * (S.brain || 0);
+    const dd = dim(S), J = K_IN * flux(S.t) * Math.pow(mr, (dd - 1) / dd) * (1 + fx.surf) * skill * (exploring ? 1.35 : 1) * (S.share === undefined ? 1 : S.share);
+    const burn = K_MET * Math.pow(mr, dd / (dd + 1)) + K_PART * fx.str + 0.000002 * (S.brain || 0);
     const fed = clamp(S.en / 0.3, 0.1, 1);   /* growth slows as energy runs short */
     const r = (1 + fx.grow) * (1 / (Z[g.z[0]] * PHI * PHI)) * Math.max(0, 1 - Math.abs(b.T - spT) / 0.4) * fed, d = (0.0015 + 0.02 * Math.max(0, b.A - BAND.A[1])) * (1 - fx.keep) + (S.en <= 0 ? 0.004 : 0);
     const gain = r * b.M * (1 - b.M);
@@ -393,8 +418,8 @@
     S.tau += dt / (S.gamma || 1);
     if (S.t >= S.nextDecide) { S.nextDecide = S.t + DECIDE; decide(S); }
     if (S.nonviable > DEATH_S) succeed(S, 'dissolved');
-    else { const age = S.t - S.born, L = MAX_AGE * Math.pow(mRel(S.mAvg || b.M), 1 / 4);   /* lifespan grows as mass^1/4 */
-      if (age > 2 * L || rng(S) < dt * Math.exp(5 * (age / L - 1)) / L) succeed(S, 'age'); }
+    else { const age = S.t - S.born, L = lifeOf(S, S.mAvg || b.M);   /* lifespan grows as mass^(1/(d+1)) */
+      if (age > 2 * L || rng(S) < dt * hazardOf(S, age, L)) succeed(S, 'age'); }
   }
   /* a broken number spreads: one NaN in a phase makes unity, heat and mass NaN on every later step. Put every broken
      number back to a healthy value: the body to its set points, phases to their first positions, the rest to rest. */
@@ -425,7 +450,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, mutate, teach, mindOf, mend, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, dimOf, mutate, teach, mindOf, mend, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
