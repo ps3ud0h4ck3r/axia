@@ -24,7 +24,7 @@ export function frame(C, S, W, prev, extra, now) {
     }
   }
   const since = prev ? prev.t : now - FRAME_MS;
-  for (const e of (W && W.log) || []) if (e.t > since && ['branch', 'extinct', 'take', 'learn'].includes(e.kind)) ev.push({ k: e.kind, name: e.name, from: e.from, to: e.to, way: e.way, task: e.task });
+  for (const e of (W && W.log) || []) if (e.t > since && ['branch', 'extinct', 'take', 'learn', 'tune', 'split'].includes(e.kind)) ev.push({ k: e.kind, name: e.name, from: e.from, to: e.to, way: e.way, task: e.task, a: e.a, b: e.b });
   for (const e of (W && W.langLog) || []) if (e.t > since && ['settled', 'wore', 'human'].includes(e.kind)) ev.push({ k: 'w-' + e.kind, w: e.w, en: gloss(e.m), from: e.from });
   if (extra.dream) ev.push({ k: 'dream' });
   if (extra.talk) ev.push({ k: 'talk', n: extra.talk });

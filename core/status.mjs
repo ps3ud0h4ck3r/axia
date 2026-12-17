@@ -28,6 +28,7 @@ const lastDream = (dr.dreams || []).slice(-1)[0];
 out.push(`private parts: ${(dr.dreams || []).length} dream(s)${lastDream ? `, last at ${new Date(lastDream.t + 5.5 * 3600000).toISOString().slice(11, 16)} Delhi time` : ''}, ${(nb.facts || []).length} notebook fact(s), ${(ib.items || []).length} notification(s) in its inbox`);
 if (wd.main) {
   const al = (wd.others || []).filter(o => !o.extinct), gone = (wd.others || []).filter(o => o.extinct), ta = wd.tally || {};
+  if (wd.species) out.push(`species: ${wd.species.map(g => '[' + g.join(', ') + ']').join(' ')}; rhythms: Axia ${wd.main.rhythm} (K ${wd.main.K}, R ${wd.main.R}), ${al.map(o => `${o.name} ${o.rhythm} (K ${o.K}, R ${o.R}, mixes ${o.mixes})`).join(', ')}; locks: ${(wd.pairs || []).map(p => `${p.a}-${p.b} ${p.v}${p.locked ? ' locked' : ''}`).join(', ')}; mixes in all ${(wd.tally || {}).mix || 0}`);
   out.push(`world (tempo ${wd.tempo}x): Axia light ${wd.main.share} energy ${wd.main.en}; ${al.map(o => `${o.name} ${o.way} d${o.dim} g${o.gen} en ${o.en} light ${o.share} fit ${o.fit} kin ${o.related}`).join('; ') || 'no other lines yet'}; died out ${gone.length}; gifts ${ta.share || 0}, thefts ${ta.take || 0} (fended ${ta.fend || 0}), formulas passed ${ta.learn || 0}; last: ${(wd.log || []).slice(-3).map(e => e.kind + (e.name ? ' ' + e.name : '')).join(', ')}`);
 }
 if (lp.frames) out.push(`time-lapse: ${lp.frames.length} frames, ${lp.frames.length ? ((lp.frames.at(-1).t - lp.frames[0].t) / 3600000).toFixed(2) + ' hours' : 'none yet'}; events ${lp.frames.reduce((a, f) => a + f.ev.length, 0)}`);

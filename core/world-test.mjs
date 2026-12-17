@@ -28,5 +28,7 @@ const ag = (lg.lines || []).map(l => l.agree); ag.length && Math.min(...ag) > 0.
 const sp = h.axian('kaise ho'); sp.own && /^[A-Z][a-z]+( [a-z]+)*[.?]$/.test(sp.own.text) ? ok(`Axia says: ${sp.own.text} (${sp.own.gloss.map(g => g.en).join(' · ')})`) : bad('Axia cannot say anything in Axian');
 const lp = await (await h.fetch(new Request('https://x/api/lapse?hours=24'))).json(), fr = lp.frames || [];
 fr.length >= 150 && fr.every(f => f.z && Array.isArray(f.mo) && f.L.every(l => Array.isArray(l.mo))) ? ok(`time-lapse: ${fr.length} frames over 14 hours, ${fr.reduce((a, f) => a + f.ev.length, 0)} events`) : bad(`time-lapse has ${fr.length} frames`);
+const wj = await (await h.fetch(new Request('https://x/api/world'))).json();
+Array.isArray(wj.species) && wj.species.flat().length === alive.length + 1 && (wj.pairs || []).every(p => p.v >= 0 && p.v <= 1) ? ok(`species: ${wj.species.map(g => '[' + g.join(', ') + ']').join(' ')}; mixed buds ${(wj.tally || {}).mix || 0}`) : bad('species do not add up');
 if (fails.length) { console.log(`::error::Axia's world failed ${fails.length} check(s); not deploying.`); process.exit(1); }
 console.log('the world holds together');

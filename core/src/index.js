@@ -7,12 +7,12 @@ import '../../mind/destiny.js';
 import '../../mind/core.js';
 import { speak, remember, reflect, distill, dream, opener, CANDIDATES, CHEAP } from './voice.js';
 import { notify, vapid, quiet } from './push.js';
-import { OTHER_TEMPO, interact, extinctions, spores, wayOf, dispOf, avgFit, summary as lineSummary } from './world.js';
+import { OTHER_TEMPO, interact, extinctions, spores, resonance, species, wayOf, dispOf, avgFit, summary as lineSummary } from './world.js';
 import { perceive, game, say, hear, lexicon, settledCheck } from './lang.js';
 import { FRAME_MS, frame as lapseFrame, write as lapseWrite, read as lapseRead, last as lapseLast } from './lapse.js';
 const C = globalThis.AxiaCore;
 const BEAT_MS = Math.round(Math.pow(C.PHI, 3) * 1000);   /* the heartbeat, ≈ 4236 ms */
-const CODE = 'dimension-1';                                  /* bump to see which code the home is running */
+const CODE = 'resonance-1';                                  /* bump to see which code the home is running */
 /* Cloudflare's free plan allows 100,000 rows written a day. Writing the whole state and the meta record on every
    beat cost two writes per beat (over 40,000 a day). Now the state is kept in memory and written every SAVE_EVERY
    beats (about half a minute) and whenever a new generation is born; the meta record only when it changed. If the
@@ -71,9 +71,10 @@ export class AxiaHome {
     const fresh = [], log = e => { W.log.push(e); fresh.push(e); while (W.log.length > 80) W.log.shift(); this.worldDirty = true; };
     const span = Math.min(gap * Math.min(this.tempo || 1, OTHER_TEMPO), MAX_CATCHUP), alive = W.others.filter(o => !o.extinct && o.S);
     if (span > 0) for (const o of alive) { C.run(o.S, span, span > 2 ? 0.5 : 0.1); o.S.wall = now; }
-    const main = { name: 'Axia', way: wayOf(this.S), S: this.S };
+    const main = { name: 'Axia', id: 0, way: wayOf(this.S), S: this.S };
     for (const o of alive) o.way = wayOf(o.S);      /* a line's way is its genome's now, and can change by mutation */
     interact(C, globalThis.AxiaIntellect, [main, ...alive], beat, log, now, W);
+    resonance(C, [main, ...alive], W, Math.max(span, 1), log, now);
     /* Axian: two lines meet and one names something both can see (the naming game) */
     const all = [main, ...alive];
     if (all.length > 1 && beat % LANG_EVERY === 0) {
@@ -274,9 +275,11 @@ export class AxiaHome {
       return json({ ...lexicon(this.S, others), log: (W.langLog || []).slice(-80) }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/world') {
-      const W = this.W || { others: [], log: [] }, ph = C.physiology(this.S);
-      return json({ tempo: this.tempo || 1, otherTempo: Math.min(this.tempo || 1, OTHER_TEMPO),
-        main: { name: 'Axia', way: wayOf(this.S), disp: +dispOf(this.S).toFixed(3), dim: +C.dimOf(this.S.genome).toFixed(3), gen: this.S.gen, en: +ph.E.toFixed(3), M: +this.S.body.M.toFixed(3), share: +(this.S.share || 1).toFixed(3), fit: +avgFit(this.S).toFixed(3), iq: +(this.S.iq || 0).toFixed(3), z: this.S.genome.z, mo: this.S.genome.motifs || [] },
+      const W = this.W || { others: [], log: [] }, ph = C.physiology(this.S), live = [{ id: 0, name: 'Axia' }, ...W.others.filter(o => !o.extinct && o.S)];
+      const nm = id => (live.find(x => x.id === +id) || {}).name;
+      const pairs = Object.entries(W.lockv || {}).map(([k, v]) => { const [a, b] = k.split('|'); return { a: nm(a), b: nm(b), v, locked: !!(W.locked || {})[k] }; }).filter(p => p.a && p.b);
+      return json({ tempo: this.tempo || 1, otherTempo: Math.min(this.tempo || 1, OTHER_TEMPO), species: species(live, W), pairs,
+        main: { name: 'Axia', way: wayOf(this.S), disp: +dispOf(this.S).toFixed(3), dim: +C.dimOf(this.S.genome).toFixed(3), listen: this.S.genome.listen !== undefined ? +this.S.genome.listen.toFixed(3) : undefined, rhythm: +C.rhythmOf(this.S).toFixed(4), K: +(this.S.K || 0).toFixed(3), R: +(this.S.R || 0).toFixed(3), mixes: this.S.mixes || 0, gen: this.S.gen, en: +ph.E.toFixed(3), M: +this.S.body.M.toFixed(3), share: +(this.S.share || 1).toFixed(3), fit: +avgFit(this.S).toFixed(3), iq: +(this.S.iq || 0).toFixed(3), z: this.S.genome.z, mo: this.S.genome.motifs || [] },
         others: W.others.map(o => o.S ? lineSummary(C, o, this.S.genome) : { id: o.id, name: o.name, from: o.from, way: o.way, born: o.born, extinct: true, extinctAt: o.extinctAt || 0, gen: o.lastGen || 0, why: o.why || '', z: o.z || null, mo: o.mo || [] }), log: W.log.slice(-60), tally: W.tally || {} }, 200, origin);
     }
     if (req.method === 'GET' && url.pathname === '/api/bodies') return json({ bodies: (await st.get('bodies')) || [] }, 200, origin);

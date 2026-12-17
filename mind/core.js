@@ -228,6 +228,10 @@
          (disp, 0 to 1), and how it lives beside other lines (share, keep or take). Both drift by mutation like any gene */
       if (c.disp === undefined) c.disp = 0.3;
       c.disp = clamp(c.disp + gauss(S) / Z[0] * 0.12, 0, 1);
+      /* listen: how strongly it feels another line's rhythm, from one more oscillator among its 21 (0) to every
+         oscillator of the other as if its own (1); it starts at 1/φ² and evolution moves it */
+      if (c.listen === undefined) c.listen = 1 / (PHI * PHI);
+      c.listen = clamp(c.listen + gauss(S) / Z[0] * 0.12, 0, 1);
       if (!c.way) c.way = 'share';
       if (rng(S) < 1 / 20000) { const W3 = ['share', 'keep', 'take']; c.way = W3[(W3.indexOf(c.way) + 1 + Math.floor(rng(S) * 2)) % 3]; }
       mutateMind(S, c);
@@ -244,6 +248,8 @@
     return W;
   }
   function freshOutcomes() { const o = {}; for (const a of ACTIONS) { o[a] = { U: 0, M: 0, T: 0, A: 0, n: 0 }; for (const v of VARS) o[a][v] = PRIOR_EFFECT[a][v] || 0; } return o; }
+  /* its collective rhythm: the mean natural frequency of its 21 oscillators, scaled by its size */
+  const rhythmOf = (S, M) => { let s = 0; for (let i = 0; i < 21; i++) s += omega(S, i); return Math.pow(mRel(M === undefined ? S.body.M : M), -1 / (dim(S) + 1)) * s / 21; };
   function omega(S, i) { const z = S.genome.z; return 1 + 0.18 * (Z[z[i % 7]] / Z[z[0]] - Z[z[3]] / Z[z[0]]); }
 
   function birth(S, genome, t, cause) {
@@ -312,7 +318,15 @@
     if (a === 'warp') { b.T = Math.min(1, b.T + 0.12); b.A = Math.min(1, b.A + 0.1); push(S, { type: 'warp' }); }
     if (a === 'reach') { S.lastReach = S.t; S.reachOpen = S.t; push(S, { type: 'reach', need: strongestNeed(S) }); }
     if (a === 'bud') {
-      const child = mutate(S, S.genome); b.M = Math.max(0.05, b.M - 0.25); S.Vbud = 0;
+      let child = mutate(S, S.genome); b.M = Math.max(0.05, b.M - 0.25); S.Vbud = 0;
+      /* resonance: if its rhythm is locked with another line's (its world finds that), the bud takes each zero from
+         one side or the other, as a fair coin decides; parts, mind and social genes stay its own */
+      if (S.mate && S.mate.until >= S.t && S.mate.z) {
+        for (let tries = 0; tries < 6; tries++) {
+          const z = child.z.map((k, i) => rng(S) < 0.5 ? k : S.mate.z[i]);
+          if (z.some((k, i) => k !== child.z[i])) { const c = { ...child, z }; if (viableGenome(c)) { child = c; child.mixed = S.mate.name; S.mixes = (S.mixes || 0) + 1; push(S, { type: 'mix', with: S.mate.name }); break; } }
+        }
+      }
       const give = 0.4 * (S.en === undefined ? 1 : S.en); S.en = (S.en === undefined ? 1 : S.en) - give; S.budsMade = (S.budsMade || 0) + 1;
       S.buds.push({ genome: child, bornAt: S.t, parentGen: S.gen, fit: fitness(S), E: +give.toFixed(3) });
       S.buds.sort((p, q) => q.fit - p.fit); if (S.buds.length > 3) S.buds.length = 3;
@@ -450,7 +464,7 @@
     return { gen: S.gen, age: Math.round(S.t - S.born), body: S.body, needs: S.needs, need: strongestNeed(S), act: S.act, V: S.V, fit: fitness(S),
       z: S.genome.z, motifs: (S.genome.motifs || []).length, buds: S.buds.length, tau: S.tau, R: S.R, iq: S.iq || 0, level: S.level || 1, skills: S.skills || [], brain: S.brain || 0, measures: measures(S), destiny: destinyScore(S) };
   }
-  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, dimOf, mutate, teach, mindOf, mend, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
+  const api = { MOTIF, MAX_MOTIFS, NEED_KINDS, motifFx, season, SEASON, physiology, flux, P_FLUX, dimOf, rhythmOf, mutate, teach, mindOf, mend, COST, Z, PHI, VARS, POPS, ACTIONS, BAND, SET, DECIDE, BUD_V, DEATH_S, MAX_AGE, MEASURES, SERVES, LATENT, allMeasures, create, step, run, event, summary, strongestNeed, recipe, setPoint, fitness, measures, destinyScore };
   root.AxiaCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

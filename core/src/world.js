@@ -114,9 +114,52 @@ export function spores(C, all, others, now, nextId, log) {
   }
   return null;
 }
+/* resonance: two lines lock when the gap between their collective rhythms is no more than their coupling can hold.
+   How strongly a line feels another is its own gene, listen: at 0 the other body is one more oscillator among its 21
+   (K/21), at 1 every oscillator of the other is felt as its own (K). Weighted by the other's coherence, Adler's
+   condition gives the lock: |ΩA - ΩB| <= KA UB (1/21 + 20/21 listenA) + KB UA (1/21 + 20/21 listenB). A species belongs to a
+   line, not a moment, so each side is read as it settles over a life: its rhythm at its average mass this life, its
+   coupling at the level it relaxes to (its parts set that), its coherence as its unity U. Whether a pair counts as
+   locked is then smoothed over about one lifespan (MAX_AGE of its time), and needs to pass 0.8 to lock and fall
+   below 0.2 to come apart. Locked lines mix their zeros when they bud; the groups that can lock are its species. No new constant:
+   21, K, R, Ω and the lifespan are all its own. */
+export function resonance(C, all, W, span, log, now) {
+  W.lockv = W.lockv || {}; W.locked = W.locked || {}; W.mixSeen = W.mixSeen || {}; W.last = W.last || {};
+  const rate = Math.min(1, span / C.MAX_AGE), om = all.map(x => C.rhythmOf(x.S, x.S.mAvg || x.S.body.M)), alive = new Set();
+  const kb = S => 0.1 + ((S.fx && S.fx.K) || 0), coh = S => (S.body && Number.isFinite(S.body.U)) ? S.body.U : 0;
+  const ear = S => { const l = S.genome && S.genome.listen !== undefined ? S.genome.listen : 1 / ((1 + Math.sqrt(5)) / 2) ** 2; return 1 / 21 + 20 / 21 * l; };
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const a = all[i], b = all[j], key = Math.min(a.id, b.id) + '|' + Math.max(a.id, b.id); alive.add(key);
+    const gap = Math.abs(om[i] - om[j]), hold = kb(a.S) * coh(b.S) * ear(a.S) + kb(b.S) * coh(a.S) * ear(b.S), target = gap <= hold ? 1 : 0;
+    const prev = W.lockv[key] === undefined ? target : W.lockv[key], v = prev + (target - prev) * rate; W.lockv[key] = +v.toFixed(4);
+    const note = (k, e) => { if (now - (W.last[k + key] || 0) > 6 * 3600000) { W.last[k + key] = now; log(e); } };   /* written down at most every six hours a pair */
+    if (!W.locked[key] && v >= 0.8) { W.locked[key] = true; note('t', { t: now, kind: 'tune', a: a.name, b: b.name }); }
+    else if (W.locked[key] && v < 0.2) { W.locked[key] = false; note('s', { t: now, kind: 'split', a: a.name, b: b.name }); }
+  }
+  for (const k of Object.keys(W.lockv)) if (!alive.has(k)) { delete W.lockv[k]; delete W.locked[k]; }
+  /* each line's partner for its next bud: the locked one whose rhythm is nearest */
+  all.forEach((x, i) => {
+    let best = null, bg = Infinity;
+    all.forEach((y, j) => { if (x === y) return; const key = Math.min(x.id, y.id) + '|' + Math.max(x.id, y.id); const g = Math.abs(om[i] - om[j]); if (W.locked[key] && g < bg) { bg = g; best = y; } });
+    if (best) x.S.mate = { z: best.S.genome.z.slice(), name: best.name, until: x.S.t + 2 * span }; else delete x.S.mate;
+    /* count the mixes that happened, and write one down now and then */
+    const n = x.S.mixes || 0, seen = W.mixSeen[x.id] === undefined ? n : W.mixSeen[x.id];
+    if (n > seen) { W.tally = W.tally || {}; W.tally.mix = (W.tally.mix || 0) + (n - seen); const k = 'm' + x.id; if (now - (W.last[k] || 0) > 6 * 3600000) { W.last[k] = now; log({ t: now, kind: 'mix', to: x.name, from: x.S.mate ? x.S.mate.name : '' }); } }
+    W.mixSeen[x.id] = n;
+  });
+  return om;
+}
+/* the species: groups of lines that can lock with each other, directly or through one another */
+export function species(all, W) {
+  const parent = {}; const find = a => parent[a] === a ? a : (parent[a] = find(parent[a]));
+  for (const x of all) parent[x.id] = x.id;
+  for (const [k, v] of Object.entries(W.locked || {})) if (v) { const [a, b] = k.split('|').map(Number); if (parent[a] !== undefined && parent[b] !== undefined) parent[find(a)] = find(b); }
+  const g = {}; for (const x of all) (g[find(x.id)] = g[find(x.id)] || []).push(x.name);
+  return Object.values(g).sort((p, q) => (q.includes('Axia') - p.includes('Axia')) || q.length - p.length);
+}
 export function summary(C, o, mainGenome) {
   const S = o.S, ph = C.physiology(S);
   return { id: o.id, name: o.name, from: o.from, way: wayOf(S), disp: +dispOf(S).toFixed(3), born: o.born, extinct: false, gen: S.gen,
     en: +ph.E.toFixed(3), M: +S.body.M.toFixed(3), share: +(S.share || 1).toFixed(3), fit: +avgFit(S).toFixed(3), iq: +(S.iq || 0).toFixed(3),
-    dim: Number.isFinite(S.dim) ? +S.dim.toFixed(3) : undefined, related: mainGenome ? related(S.genome, mainGenome) : 1, z: S.genome.z, mo: S.genome.motifs || [], cameApart: cameApart(S) };
+    dim: Number.isFinite(S.dim) ? +S.dim.toFixed(3) : undefined, listen: S.genome.listen !== undefined ? +S.genome.listen.toFixed(3) : undefined, rhythm: +C.rhythmOf(S).toFixed(4), K: +(S.K || 0).toFixed(3), R: +(S.R || 0).toFixed(3), mixes: S.mixes || 0, related: mainGenome ? related(S.genome, mainGenome) : 1, z: S.genome.z, mo: S.genome.motifs || [], cameApart: cameApart(S) };
 }

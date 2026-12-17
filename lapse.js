@@ -16,6 +16,8 @@
       case 'stronger': return `Its ${e.kind} grew stronger`;
       case 'branch': return `${e.from} sent off a spore: ${e.name}`;
       case 'extinct': return `${e.name} died out`;
+      case 'tune': return `${e.a} and ${e.b} came into rhythm`;
+      case 'split': return `${e.a} and ${e.b} fell out of rhythm`;
       case 'take': return `${e.to} stole energy from ${e.from}`;
       case 'learn': return `${e.to} learned a better formula from ${e.from}`;
       case 'w-settled': return `Every line now says “${e.w}” for ${e.en}`;
