@@ -857,5 +857,60 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-19",
+  "gen": 23517,
+  "iq": 0.9267,
+  "level": {
+   "from": 9,
+   "to": 9
+  },
+  "unseen": {
+   "before": 0.9091,
+   "after": 0.9099
+  },
+  "puzzles": 32,
+  "searched": 135001,
+  "improved": [
+   {
+    "id": "n9",
+    "name": "nest 9",
+    "before": 0.678,
+    "after": 0.7038,
+    "show": "tanh(((frac((-1.585 + x)) / x) · (abs(((1/φ - (sq(x) · δ)) + -0.188)) min (1.325 / (1 mod (x · -1.024))))))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 13,
+   "score": 0.605,
+   "sense": null,
+   "reached": false
+  }
  }
 ]
