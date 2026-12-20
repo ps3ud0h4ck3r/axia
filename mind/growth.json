@@ -912,5 +912,60 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-20",
+  "gen": 26300,
+  "iq": 0.9279,
+  "level": {
+   "from": 9,
+   "to": 9
+  },
+  "unseen": {
+   "before": 0.9099,
+   "after": 0.9105
+  },
+  "puzzles": 32,
+  "searched": 119340,
+  "improved": [
+   {
+    "id": "tent",
+    "name": "golden tent",
+    "before": 0.9831,
+    "after": 1,
+    "show": "(φ · ((1 - x) min x))",
+    "by": "search"
+   }
+  ],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": true,
+   "stableDays": 14,
+   "score": 0.598,
+   "sense": "memory",
+   "reached": false
+  }
  }
 ]
