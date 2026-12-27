@@ -1243,5 +1243,51 @@
    "sense": null,
    "reached": false
   }
+ },
+ {
+  "day": "2026-12-27",
+  "gen": 45598,
+  "iq": 0.9286,
+  "level": {
+   "from": 9,
+   "to": 9
+  },
+  "unseen": {
+   "before": 0.9105,
+   "after": 0.9105
+  },
+  "puzzles": 32,
+  "searched": 172454,
+  "improved": [],
+  "lang": {
+   "from": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   },
+   "to": {
+    "inputs": 4,
+    "ops": [
+     "max",
+     "log",
+     "min",
+     "mod"
+    ]
+   }
+  },
+  "ask": null,
+  "changed": true,
+  "destiny": {
+   "statement": "Discover and adapt",
+   "kept": false,
+   "stableDays": 0,
+   "score": 0.59,
+   "sense": "growth",
+   "reached": false
+  }
  }
 ]
